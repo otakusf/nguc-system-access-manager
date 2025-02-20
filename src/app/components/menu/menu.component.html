@@ -1,0 +1,77 @@
+<aside class="flex flex-col layout-menu gap-3">
+
+    <div class="logos-section"> 
+        <img src="favicon.png" alt="Ucuenca favicon">
+        <img class="logo" src="LogoU.png" alt="Ucuenca favicon">
+    </div>
+
+    <div class="search-bar flex gap-2 items-center">
+        <input class="" type="text" placeholder="Buscar" pInputText [dt]="searchButtonTheme" />
+        <i class="pi pi-search" style="font-size: 1.15rem" ></i>
+    </div>
+
+
+
+    @if (menu()) {
+        @for (menuData of menu(); track $index) {
+            @if (menuData.menusVisibles) {
+                <menu-entry [menuData]="menuData"></menu-entry>  
+            }
+        }
+    }@else{
+        <p-progress-spinner ariaLabel="loading" />
+    }
+
+
+    <!-- <div class="config-section">
+        <span class="icon material-icons material-symbols-outlined">
+            manufacturing
+        </span>
+        <span class="title">
+            Configuración
+        </span>
+    </div> -->
+
+    <button 
+    (click)="op.toggle($event)"
+        class="profile-section">
+        <!-- <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png" class="mr-2" size="large" shape="circle" /> -->
+        @if(person()?.photoId){
+            <p-avatar [image]="photoUrl" class="avatar" size="large" shape="circle" />
+        }@else{
+            <p-avatar [label]="avatarLabel" class="avatar" size="large" shape="circle" />
+        }
+        <div class="user-data">
+            <p class="name">{{person()?.names}}</p>
+            <p class="charge">{{roleString}}</p>
+        </div>
+        <span class="icon icon material-icons material-symbols-outlined">
+                chevron_right
+        </span>
+    </button >
+
+    <p-divider />
+
+    <div>
+        <span class="long-serv-text">
+            Mesa de Servicios:
+        </span>
+        <span>
+            ext: 1515
+        </span>
+    </div>
+
+</aside>
+
+
+
+<p-popover #op>
+    <div class="flex flex-col gap-4">
+        <p-button [severity]="'danger'" (onClick)="logOut()" size="small">
+            <span class=" icon material-icons material-symbols-outlined">
+                logout
+            </span>
+            Cerrar sesión
+        </p-button>
+    </div>
+</p-popover>

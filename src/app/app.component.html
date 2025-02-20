@@ -1,0 +1,8 @@
+
+@if (guardLoadingService.auth_loading() || guardLoadingService.access_loading()) {
+    <div class="w-screen h-screen flex items-center justify-center">
+        <loading-frog></loading-frog>
+    </div>
+}@else{
+    <router-outlet></router-outlet>
+}

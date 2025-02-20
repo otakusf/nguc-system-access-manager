@@ -1,0 +1,136 @@
+@if (menuData()?.subMenus && menuData()?.subMenus!.length>0  ) {
+    <p-accordion 
+        class="accordeon"
+        value="0" 
+        [dt]="accordeonTheme" >
+        <p-accordion-panel value="0">
+            <p-accordion-header>
+                <ng-template #toggleicon let-active="active">
+
+                    <span class="order-first inline-flex items-center">
+
+                        <span class="icon material-icons material-symbols-outlined">
+                            @if (active) {
+                                remove
+                            }@else {
+                                add
+                            }
+                        </span>
+                        <!-- <span 
+                            [ngClass]="{
+                                'border-b': active,
+                                'border-red-500': active,
+                            }"
+                            class="ml-6 ">
+                            {{ menuData()!.nombre }} 
+                        </span> -->
+
+                        <span 
+                            class="ml-6 ">
+                            {{ menuData()!.nombre }} 
+                        </span>
+                    </span>
+
+                </ng-template>
+            </p-accordion-header>
+            <p-accordion-content>
+                <div class="flex flex-col ml-12">
+                    <!-- @if(depth == 0){
+                        <menu-entry [depth]="1"></menu-entry>
+                        <a href="/">Link 2</a>
+                        <a href="/">Link 3</a>
+                    }@else { -->
+                        <!-- <a href="/">Link 2.1</a>
+                        <a href="/">Link 3.1</a> -->
+                    <!-- } -->
+                     @for (subMenu of menuData()!.subMenus; track $index) {
+
+                        @if(subMenu.menusVisibles){
+                        <button 
+                            [ngClass]="{
+                                'active': active()
+                            }"
+                            (click)="redirect(subMenu)"
+                            class="menu-btn-link">
+
+                            <!-- <span [class]="buildIconClass()" >
+                                @if (isMaterialIcon()) {
+                                    {{subMenu.icono}}
+                                }
+                            </span> -->
+
+                            <div class="text">
+                                {{ subMenu.nombre }} 
+                            </div>
+                        </button>
+
+                        }
+
+                        
+                     }
+
+                    
+                </div>
+            </p-accordion-content>
+        </p-accordion-panel>
+
+    </p-accordion>
+
+    
+    <!-- This is only shown when the screen is kinda narrow -->
+    <p-button
+        class="popover-menu-btn-sm"
+        (click)="op.toggle($event)"
+        [text]="true"
+        >
+        <span [class]="buildIconClass() " >
+            @if (isMaterialIcon()) {
+                {{menuData()!.icono}}
+            }
+        </span>
+    </p-button>
+
+
+    <p-popover #op>
+        <div class="flex flex-col gap-4">
+                     @for (subMenu of menuData()!.subMenus; track $index) {
+                        <button 
+                            [ngClass]="{
+                                'active': active()
+                            }"
+                            (click)="redirect(subMenu)"
+                            class="menu-btn-popover">
+
+                            <span [class]="buildIconClass()" >
+                                @if (isMaterialIcon()) {
+                                    {{subMenu.icono}}
+                                }
+                            </span>
+
+                            <div class="text">
+                                {{ subMenu.nombre }} 
+                            </div>
+                        </button>
+                     }
+        </div>
+    </p-popover>
+
+}@else{
+    <button 
+        [ngClass]="{
+            'active': active()
+        }"
+        (click)="redirect(menuData()!)"
+        class="menu-btn-link">
+
+        <span [class]="buildIconClass()" >
+            @if (isMaterialIcon()) {
+                {{menuData()!.icono}}
+            }
+        </span>
+
+        <div class="text">
+            {{ menuData()!.nombre }} 
+        </div>
+    </button>
+}

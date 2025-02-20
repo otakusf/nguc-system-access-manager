@@ -1,0 +1,89 @@
+<!-- <p-button (click)="showDialog()" icon="pi pi-user" label="Probar input" /> -->
+
+
+
+<p-table
+    [value]="users()"
+    [rows]="5"
+    [paginator]="true"
+    [showCurrentPageReport]="true"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [rowsPerPageOptions]="[5,10, 25, 50]"
+>
+    <ng-template #caption>
+        <div class="flex">
+            <!-- <p-floatlabel variant="on">
+                <input pInputText id="on_label"  autocomplete="off" />
+                <label for="on_label">
+                    <span class="pi pi-search"></span>
+                    On Label
+                </label>
+            </p-floatlabel> -->
+            <p-button (onClick)="onNewUser()" label="New user"></p-button>
+        </div>
+    </ng-template>
+    <ng-template #header>
+        <tr>
+            <!-- <th style="width: 4rem"><p-tableHeaderCheckbox /></th> -->
+            <th pSortableColumn="name" style="">
+                <span class="w-full inline-flex">
+                    Name <p-sortIcon class="ml-auto" field="name" />
+                </span>
+            </th>
+            <th pSortableColumn="company" style="">
+                <span class="w-full inline-flex">
+                    Email <p-sortIcon class="ml-auto" field="company" />
+                </span>
+            </th>
+            <th  style="">
+                <span class="w-full inline-flex">
+                    Actions
+                </span>
+            </th>
+        </tr>
+    </ng-template>
+    <ng-template #body let-user>
+        <tr>
+            <!-- <td>
+                <p-tableCheckbox [value]="customer" />
+            </td> -->
+            <td>{{ user.name }}</td>
+            <td>{{ user.email}}</td>
+            <td>
+                <p-button [rounded]="true" [text]="true" (onClick)="showUserEdit(user)">
+                    <ng-template #icon>
+                        <span class="material-icons material-symbols-outlined">
+                            edit
+                        </span>
+                    </ng-template>
+                </p-button>
+                <!-- <p-button [rounded]="true" [text]="true">
+                    <ng-template #icon>
+                        <span class="material-icons material-symbols-outlined">
+                            toggle_on
+                        </span>
+                    </ng-template>
+                </p-button> -->
+                <p-button  [rounded]="true" [text]="true" (onClick)="onUserDelete(user.id)">
+                    <ng-template #icon>
+                        <span class="material-icons material-symbols-outlined">
+                            delete
+                        </span>
+                    </ng-template>
+                </p-button>
+            </td>
+        </tr>
+    </ng-template>
+    <ng-template #paginatorleft>
+    </ng-template>
+</p-table>
+
+<p-dialog 
+    header="Edit User"
+    maskStyleClass="bg-graywhite/20 backdrop-blur-sm" 
+    [(visible)]="visible" >
+
+    <app-user-example-form [user]="userEdit()" (onConfirm)="onDialogConfirm($event)" ></app-user-example-form>
+
+</p-dialog>

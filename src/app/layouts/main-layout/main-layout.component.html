@@ -1,0 +1,59 @@
+    <div class="main-layout">
+
+        <app-menu 
+            [roles]="roles"
+            [person]="person"
+            [menu]="menu"
+            class="layout-menu">
+        </app-menu>
+
+        <header class="layout-header">
+            <!-- <p-button [outlined]="true" aria-label="Save">
+                <ng-template #icon>
+                    <span class="light-icon material-icons material-symbols-outlined">
+                        light_mode
+                    </span>
+                </ng-template>
+            </p-button> -->
+            <p-select 
+                [ngModel]="unitInfoService.currentUnit()"
+                (onChange)="changeCurrentUnit($event)"
+                [options]="unitInfoService.unitList()" 
+                [disabled]="!unitInfoService.currentUnit() && unitInfoService.unitList().length == 0"
+                optionLabel="nombre"
+                placeholder="Seleccione una unidad" 
+                class="w-56" />
+        </header>
+        <main class="layout-main">
+            <router-outlet></router-outlet>
+        </main>
+        
+    </div>
+
+<p-dialog [modal]="true" [draggable]="false" [closable]="false" [visible]="activityService.showActivityWarning()" [style]="{ width: '30rem' }">
+    <div class="inline-flex gap-4">
+        <span class="modal-icon material-icons material-symbols-outlined ">
+            warning
+        </span>
+        ADVERTENCIA: No ha habido actividad durante 40 minutos. Si la inactividad continúa, la sesión se cerrará automáticamente.
+        <br>
+        TODA la información que no haya sido guardada se perderá
+    </div>
+    <div class="flex justify-end gap-2">
+        <p-button label="Continuar" (onClick)="closeActivityWarning()" />
+    </div>
+</p-dialog>
+
+<p-dialog [modal]="true" [draggable]="false" [closable]="false" [visible]="activityService.showSessionEnd()" [style]="{ width: '30rem' }">
+    <div class="inline-flex gap-4">
+        <span class="modal-icon material-icons material-symbols-outlined ">
+            priority_high
+        </span>
+        ADVERTENCIA: Debido a la falta de actividad del usuario, la sesión se ha cerrado automáticamente.
+    </div>
+    <div class="flex justify-end gap-2">
+        <p-button label="Continuar" (onClick)="logOut()" />
+    </div>
+</p-dialog>
+
+<p-toast key="layout-toast" />

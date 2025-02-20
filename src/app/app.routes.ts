@@ -1,0 +1,38 @@
+import { Routes } from '@angular/router';
+import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
+import { TestPageComponent } from './pages/test-page/test-page.component';
+import { accessGuard } from './guards/access-guard/access-guard.guard';
+import { SsoCallbackComponent } from './pages/sso-callback/sso-callback/sso-callback.component';
+import { authGuard } from './guards/auth-guard/auth-guard.guard';
+import { ErrorComponent } from './pages/error/error/error.component';
+
+export const routes: Routes = [
+
+  {
+    path: '', 
+    component: MainLayoutComponent, // Use layout component
+    canActivateChild: [authGuard,accessGuard],
+    children: [
+      // this path redirects the root page to another one, dont forget to
+      // configure a proper path
+      {
+        path: '',  
+        redirectTo: 'search',  
+        pathMatch: 'full'  
+      }, 
+      {
+        path: 'search',
+        component: TestPageComponent
+      } 
+    ]
+  },
+  {
+    path: 'error',
+    component: ErrorComponent 
+  },
+  {
+    path: 'sso_callback',
+    component: SsoCallbackComponent
+  },
+  { path: '**', redirectTo: '/error', pathMatch: 'full' },
+];

@@ -1,0 +1,139 @@
+.accordeon{
+    @media screen and (max-width: 1250px) {
+        display: none;
+    }
+}
+
+.popover-menu-btn-sm{
+
+    .icon{
+        font-size: 2rem;
+    }
+
+    @media screen and ( min-width: 1250px) {
+        display: none;
+    }
+}
+
+.menu-btn-link{
+    font-weight: 700;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+
+
+    &.active{
+        .icon{
+            color: #A31008;
+        }
+
+        .text{
+            // Clicked state
+            &::after {
+                width: 100%;
+            }
+        }
+    }
+
+    .icon{
+        margin-left: 0.75rem;
+        margin-right: 1.5rem;
+        color: #A8B0B9;
+    }
+
+    .text{
+
+        position: relative;
+        font-weight: 400;
+        // Initial state of the border
+        &::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background-color: #A31008; // Change to your desired color
+            transition: width 0.3s ease;
+        }
+
+        // Hover animation
+        &:hover::after {
+            width: 100%;
+        }
+    }
+
+    @media screen and (max-width: 1250px) {
+
+        .text{
+            display: none;
+        }
+
+        .icon{
+            font-size: 2.5rem;
+            color: #192C55;
+            margin:0;
+        }
+    }
+}
+
+
+.menu-btn-popover{
+    font-weight: 500;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+
+
+    &.active{
+        .icon{
+            color: #A31008;
+        }
+
+        .text{
+            // Clicked state
+            &::after {
+                width: 100%;
+            }
+        }
+    }
+
+    .icon{
+        margin-left: 0.75rem;
+        margin-right: 1.5rem;
+        color: #A8B0B9;
+    }
+
+    .text{
+
+        position: relative;
+        // Initial state of the border
+        &::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background-color: #A31008; // Change to your desired color
+            transition: width 0.3s ease;
+        }
+
+        // Hover animation
+        &:hover::after {
+            width: 100%;
+        }
+    }
+}
+
+:host{
+    @media screen and (max-width: 1250px) {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
