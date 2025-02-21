@@ -9,26 +9,30 @@ import { ErrorComponent } from './pages/error/error/error.component';
 export const routes: Routes = [
 
   {
-    path: '', 
+    path: '',
     component: MainLayoutComponent, // Use layout component
-    canActivateChild: [authGuard,accessGuard],
+    canActivateChild: [authGuard, accessGuard],
     children: [
       // this path redirects the root page to another one, dont forget to
       // configure a proper path
       {
-        path: '',  
-        redirectTo: 'search',  
-        pathMatch: 'full'  
-      }, 
+        path: '',
+        redirectTo: 'application',
+        pathMatch: 'full'
+      },
       {
-        path: 'search',
+        path: 'application',
         component: TestPageComponent
-      } 
+      },
+      {
+        path: 'listApplications',
+        component: TestPageComponent
+      }
     ]
   },
   {
     path: 'error',
-    component: ErrorComponent 
+    component: ErrorComponent
   },
   {
     path: 'sso_callback',

@@ -1,6 +1,6 @@
 export const environment = {
-    ENV_APP_ID: 46,
-    ENV_APP_CODE: '99d96ab2f3447007d3d437e49099a4f7',
+    ENV_APP_ID: 49,
+    ENV_APP_CODE: 'c80319a1f3d296eba6ce1c0d8bbc086e',
     ENV_APP_BASE_URL: 'localhost:4200/', // Depende de donde se despliega
     ENV_NEW_GAS_URL: 'https://desa-k8s.ucuenca.edu.ec/ms/system-access/api',
     ENV_API_URL_NEW_PERSON: 'https://desa-k8s.ucuenca.edu.ec/uc/person/api',
