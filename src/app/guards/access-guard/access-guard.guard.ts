@@ -88,6 +88,7 @@ export const accessGuard: CanActivateChildFn = (childRoute, state) => {
         menuService.setAllowedRoutes(allowedRoutes);
         guardLoadingService.setAccessLoading(false);
 
+        console.log(allowedRoutes);
         // Now we have the information to check if we should allow the route
         if (allowedRoutes.has(childUrl))
           return true
@@ -98,6 +99,7 @@ export const accessGuard: CanActivateChildFn = (childRoute, state) => {
     catchError((error) => {
         // If there is an error, like no access or roken invalid or something we better just return false
         console.log("error");
+        console.log(error);
         guardLoadingService.setAccessLoading(false);
         router.navigate(['/error'])
         return of(false); // Deny access
@@ -112,10 +114,14 @@ export const accessGuard: CanActivateChildFn = (childRoute, state) => {
 
 function handleMenuRoutes(base:string,menu: MenuDTO) : string[]{
 
+
   if (base.endsWith('/'))
     base = base.slice(0,-1);
     
   let menuRoute = menu.ruta;
+
+  if (!menuRoute)
+    menuRoute = '';
 
   if (menuRoute.startsWith('/'))
       menuRoute = menuRoute.slice(1);

@@ -1,15 +1,12 @@
-interface application {
+export interface Application {
     idApplication: number;
     nombre: string;
     descripcion: string;
-    codgioApp: string;
+    codigoApp: string;
     url: string;
     urlAlternativo: string;
     subDominio: string;
     urlImagen: string;
     visiblePublico: boolean;
-    vistaIcono: string;
-}
-
-
-
+    vistaIconos: boolean;
+  }

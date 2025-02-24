@@ -1,4 +1,4 @@
-interface Menu {
+export interface Menu {
     idMenu: number;
     nombre: string;
     descripcion: string;
@@ -7,11 +7,11 @@ interface Menu {
     orden: number;
     requiereUnidad: boolean;
     tieneUrl: boolean;
-    urlExterna: string;
+    urlExterna: boolean;
     menusVisibles: boolean;
     nivel: number;
     idPadre: number;
-    idCategoria: number; // Opcional 
-    idAplicacion: number;
-    idSubAplicacion: number; // Opcional
-}
+    idCategory: number;
+    idApplication: number;
+    idSubApplication: number;
+  }

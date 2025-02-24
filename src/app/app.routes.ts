@@ -27,7 +27,8 @@ export const routes: Routes = [
       {
         path: 'listApplications',
         component: TestPageComponent
-      }
+      },
+
     ]
   },
   {

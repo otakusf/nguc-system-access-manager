@@ -1,9 +1,9 @@
-interface UserRoleUnit {
+export interface UserRoleUnitDTO {
     idUserRoleUnit: number;
     idApplication: number;
+    idUnit: number;
     username: string;
     idRole: number;
-    idUnit: number;
     tipoAplicacion: string;
     requiereUnidad: boolean;
-}
+  }
