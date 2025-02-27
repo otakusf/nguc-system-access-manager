@@ -1,0 +1,53 @@
+<form [formGroup]="applicationForm" (ngSubmit)="onSubmit()" class="w-80">
+
+    <div class="w-full h-full flex flex-col gap-8 pt-8">
+
+        <p-floatlabel>
+            <label for="nombre">Nombre</label>
+            <input class="w-full" id="nombre" type="nombre" pInputText formControlName="nombre" />
+        </p-floatlabel>
+    
+
+        <p-floatlabel>
+            <label for="descripcion">Descripcion</label>
+            <input class="w-full" id="descripcion" type="text" pInputText formControlName="descripcion" />
+        </p-floatlabel>
+
+        <p-floatlabel>
+            <label for="url">Url</label>
+            <input class="w-full" id="url" type="text" pInputText formControlName="url" />
+        </p-floatlabel>
+
+        <p-floatlabel>
+            <label for="urlAlternativo">Url Alternativo</label>
+            <input class="w-full" id="urlAlternativo" type="text" pInputText formControlName="urlAlternativo" />
+        </p-floatlabel>
+
+        <p-floatlabel>
+            <label for="subDominio">Sub Dominio</label>
+            <input class="w-full" id="subDominio" type="text" pInputText formControlName="subDominio" />
+        </p-floatlabel>
+
+        <p-floatlabel>
+            <label for="urlImagen">Url Imagen</label>
+            <input class="w-full" id="urlImagen" type="text" pInputText formControlName="urlImagen" />
+        </p-floatlabel>
+
+        <div class="flex items-center gap-2">
+            <p-checkbox id="visiblePublico" formControlName="visiblePublico" binary="true"></p-checkbox>
+            <label class="pt-2 text-graywhite" for="visiblePublico">Visible al Publico</label>
+        </div>
+        
+        <div class="flex items-center gap-2">
+            <p-checkbox id="vistaIconos" formControlName="vistaIconos" binary="true"></p-checkbox>
+            <label class="pt-2 text-graywhite" for="vistaIconos">Vista Iconos</label>
+        </div>
+
+        <span class="mt-auto flex justify-end gap-2">
+            <p-button label="Cancelar" variant="outlined" severity="danger" (onClick)="onCancelClick()" />
+            <p-button label="Guardar" variant="outlined" severity="success" (onClick)="onSubmit()" />
+        </span>
+
+    </div>
+
+</form>

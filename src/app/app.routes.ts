@@ -5,6 +5,7 @@ import { accessGuard } from './guards/access-guard/access-guard.guard';
 import { SsoCallbackComponent } from './pages/sso-callback/sso-callback/sso-callback.component';
 import { authGuard } from './guards/auth-guard/auth-guard.guard';
 import { ErrorComponent } from './pages/error/error/error.component';
+import { ApplicationComponent } from './pages/application/application.component';
 
 export const routes: Routes = [
 
@@ -22,7 +23,7 @@ export const routes: Routes = [
       },
       {
         path: 'application',
-        component: TestPageComponent
+        component: ApplicationComponent
       },
       {
         path: 'listApplications',

@@ -1,1 +1,86 @@
-<p>application works!</p>
+<h2>Gestión de Aplicaciones</h2>
+
+<!-- Tabla de Aplicaciones -->
+<p-table 
+  [value]="applications()" 
+  [rows]="5" 
+  [paginator]="true"
+  [showCurrentPageReport]="true"
+  [tableStyle]="{ 'min-width': '50rem' }"
+  currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
+  [rowsPerPageOptions]="[5,10, 25, 50]">
+
+  <ng-template #caption>
+    <div class="flex justify-between">
+      <p-button (onClick)="onNewApplication()" label="Nueva Aplicación"></p-button>
+    </div>
+  </ng-template>
+
+  <ng-template #header>
+    <tr>
+      <th pSortableColumn="idApplication">
+        <span class="w-full inline-flex">
+          ID <p-sortIcon class="ml-auto" field="idApplication" />
+        </span>
+      </th>
+      <th pSortableColumn="nombre">
+        <span class="w-full inline-flex">
+          Nombre <p-sortIcon class="ml-auto" field="nombre" />
+        </span>
+      </th>
+      <th pSortableColumn="codigoApp">
+        <span class="w-full inline-flex">
+          Código <p-sortIcon class="ml-auto" field="codigoApp" />
+        </span>
+      </th>
+      <th pSortableColumn="visiblePublico">
+        <span class="w-full inline-flex">
+          Visible al Público <p-sortIcon class="ml-auto" field="visiblePublico" />
+        </span>
+      </th>
+      <th>
+        <span class="w-full inline-flex">
+          Acciones
+        </span>
+      </th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-app>
+    <tr>
+      <td>{{ app.idApplication }}</td>
+      <td>{{ app.nombre }}</td>
+      <td>{{ app.codigoApp }}</td>
+      <td>{{ app.visiblePublico ? 'Sí' : 'No' }}</td>
+      <td>
+        <p-button [rounded]="true" [text]="true" (onClick)="showApplicationEdit(app)">
+          <ng-template #icon>
+            <span class="material-icons material-symbols-outlined">edit</span>
+          </ng-template>
+        </p-button>
+
+        <p-button [rounded]="true" [text]="true" (onClick)="deleteApplication(app.idApplication)">
+          <ng-template #icon>
+            <span class="material-icons material-symbols-outlined">delete</span>
+          </ng-template>
+        </p-button>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<!-- Dialogo para Crear/Editar Aplicación -->
+<p-dialog 
+    header="Crear/Editar Aplicación"
+    maskStyleClass="bg-graywhite/20 backdrop-blur-sm" 
+    [(visible)]="visible" >
+
+    <application-form [application]="applicationEdit()" (onConfirm)="onDialogConfirm($event)"></application-form>
+
+
+</p-dialog>
+
+
+<ng-template #noData>
+  <p>No hay aplicaciones disponibles.</p>
+</ng-template>
