@@ -6,6 +6,7 @@ import { SsoCallbackComponent } from './pages/sso-callback/sso-callback/sso-call
 import { authGuard } from './guards/auth-guard/auth-guard.guard';
 import { ErrorComponent } from './pages/error/error/error.component';
 import { ApplicationComponent } from './pages/application/application.component';
+import { MenusComponent } from './pages/menus/menus.component';
 
 export const routes: Routes = [
 
@@ -26,10 +27,10 @@ export const routes: Routes = [
         component: ApplicationComponent
       },
       {
-        path: 'listApplications',
-        component: TestPageComponent
+        path: 'menu/:idApplication',
+        component: MenusComponent
       },
-
+    
     ]
   },
   {

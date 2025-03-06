@@ -1,0 +1,86 @@
+<p-table [value]="menus()" [rows]="5" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedMenu"
+  [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+  currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
+  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]">
+
+  <ng-template #caption>
+    <div class="flex justify-between">
+      <div class="flex items-center gap-1">
+        <p-button (onClick)="onNewMenu()" label="Agregar Menu" icon="pi pi-save"></p-button>
+        <p-button (onClick)="onNewMenu()" label="Agregar Sub Menu" icon="pi pi-bars"></p-button>
+      </div>
+      <div class="flex">
+        <p-iconfield iconPosition="left" class="ml-auto">
+          <p-inputicon>
+            <i class="pi pi-search"></i>
+          </p-inputicon>
+          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+            placeholder="Buscar" />
+        </p-iconfield>
+      </div>
+    </div>
+  </ng-template>
+
+
+  <ng-template #header>
+    <tr>
+      <th pSortableColumn="nombre">
+        <span class="w-full inline-flex">
+          Nombre <p-sortIcon class="ml-auto" field="nombre" />
+        </span>
+      </th>
+      <th>
+        <span class="w-full inline-flex">
+          Acciones
+        </span>
+      </th>
+    </tr>
+  </ng-template>
+
+
+  <ng-template #body let-menu>
+    <tr>
+      <td>{{ menu.nombre }}</td>
+      <td>
+        <p-button [rounded]="true" [text]="true" (onClick)="showMenuEdit(menu)">
+          <ng-template #icon>
+            <span class="material-icons material-symbols-outlined">edit</span>
+          </ng-template>
+        </p-button>
+
+        <p-button [rounded]="true" [text]="true" (onClick)="deleteMenu(menu.idMenu)">
+          <ng-template #icon>
+            <span class="material-icons material-symbols-outlined">delete</span>
+          </ng-template>
+        </p-button>
+      </td>
+    </tr>
+
+
+    <!-- Submenús con tabulación -->
+    <tr *ngFor="let subMenu of menu.subMenus">
+      <td class="pl-6"> <!-- Agregar margen izquierdo para indentación -->
+        ─ {{ subMenu.nombre }}
+      </td>
+      <td>
+        <p-button [rounded]="true" [text]="true" (onClick)="showMenuEdit(subMenu)">
+          <ng-template #icon><span class="material-icons material-symbols-outlined">edit</span></ng-template>
+        </p-button>
+        <p-button [rounded]="true" [text]="true" (onClick)="deleteMenu(subMenu.idMenu)">
+          <ng-template #icon><span class="material-icons material-symbols-outlined">delete</span></ng-template>
+        </p-button>
+      </td>
+    </tr>
+
+  </ng-template>
+</p-table>
+
+<!-- Dialogo para Crear/Editar Aplicación -->
+<p-dialog header="Crear/Editar Menu" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
+
+</p-dialog>
+
+
+<ng-template #noData>
+  <p>No hay Menus disponibles.</p>
+</ng-template>

@@ -1,5 +1,4 @@
 import { Component, Inject } from '@angular/core';
-import { MenuComponent } from "../../components/menu/menu.component";
 import { ActivatedRoute, ActivatedRouteSnapshot, Router, RouterOutlet } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { SelectChangeEvent, SelectModule } from 'primeng/select';
@@ -17,6 +16,7 @@ import { RoleDTO } from '../../declarations/dto/RoleDTO';
 import { AuthService } from '../../services/auth/auth.service';
 import { MenuService } from '../../services/menu/menu.service';
 import { ToastModule } from 'primeng/toast';
+import { MenuComponent } from '../../components/menu/menu.component';
 
 @Component({
   selector: 'main-layout',

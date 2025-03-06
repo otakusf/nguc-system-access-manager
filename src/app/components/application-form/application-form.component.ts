@@ -23,7 +23,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 })
 
 export class ApplicationFormComponent {
-  applicationForm: FormGroup; 
+  applicationForm!: FormGroup; 
   application = input.required<ApplicationDTO>();
   onConfirm = output<ApplicationDTO>();
   onCancel = output();
@@ -40,36 +40,23 @@ export class ApplicationFormComponent {
       visiblePublico: [false], 
       vistaIconos: [false] 
     });
+
+    effect(()=>{
+      this.patch();
+    })
   }
 
-  // ngOnInit(): void {
-  //   if (this.application) {
-  //     this.applicationForm.patchValue({
-  //       nombre: this.application().nombre,
-  //       descripcion: this.application().descripcion,
-  //       url: this.application().url,
-  //       urlAlternativo: this.application().urlAlternativo,
-  //       subDominio: this.application().subDominio,
-  //       urlImagen: this.application().urlImagen,
-  //       visiblePublico: this.application().visiblePublico,
-  //       vistaIconos: this.application().vistaIconos
-  //     });
-  //   }
-  // }
-
-  ngOnInit(): void {
-    if (this.application) {
-      this.applicationForm.patchValue({
-        nombre: this.application().nombre || '',
-        descripcion: this.application().descripcion || '',
-        url: this.application().url || '',
-        urlAlternativo: this.application().urlAlternativo || '',
-        subDominio: this.application().subDominio || '',
-        urlImagen: this.application().urlImagen || '',
-        visiblePublico: this.application().visiblePublico ?? false,
-        vistaIconos: this.application().vistaIconos ?? false
-      });
-    }
+  patch(){
+    this.applicationForm.patchValue({
+      nombre: this.application().nombre || '',
+      descripcion: this.application().descripcion || '',
+      url: this.application().url || '',
+      urlAlternativo: this.application().urlAlternativo || '',
+      subDominio: this.application().subDominio || '',
+      urlImagen: this.application().urlImagen || '',
+      visiblePublico: this.application().visiblePublico ?? false,
+      vistaIconos: this.application().vistaIconos ?? false
+    });
   }
 
   onSubmit() {

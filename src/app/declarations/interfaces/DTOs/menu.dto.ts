@@ -13,9 +13,9 @@ export interface MenuDTO {
     menusVisibles: boolean;
     nivel: number;
     idPadre: number;
-    idCategory: number;
+    idCategory?: number;
     idApplication: number;
-    idSubApplication: number;
-    subMenus: MenuDTO[];
-    Unit: UnitDTO[];
+    idSubApplication?: number;
+    subMenus?: MenuDTO[];
+    Unit?: UnitDTO[];
   }

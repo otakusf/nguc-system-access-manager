@@ -1,20 +1,33 @@
 <h2>Gestión de Aplicaciones</h2>
 
 <!-- Tabla de Aplicaciones -->
-<p-table 
-  [value]="applications()" 
-  [rows]="5" 
-  [paginator]="true"
-  [showCurrentPageReport]="true"
-  [tableStyle]="{ 'min-width': '50rem' }"
+<p-table [value]="applications()" [rows]="5" [paginator]="true" [selectionMode]="'single'"
+  [(selection)]="selectedApplication" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [rowsPerPageOptions]="[5,10, 25, 50]">
+  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]">
 
   <ng-template #caption>
     <div class="flex justify-between">
-      <p-button (onClick)="onNewApplication()" label="Nueva Aplicación"></p-button>
+      <div class="flex items-center gap-1">
+        <p-button (onClick)="onNewApplication()" label="Nueva Aplicación" icon="pi pi-save"></p-button>
+        <p-button (onClick)="onNewMenu()" label="Menús" icon="pi pi-bars"></p-button>
+        <p-button (onClick)="onNewMenu()" label="Roles" icon="pi pi-address-book"></p-button>
+      </div>
+      <div class="flex">
+        <p-iconfield iconPosition="left" class="ml-auto">
+          <p-inputicon>
+            <i class="pi pi-search"></i>
+          </p-inputicon>
+          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+            placeholder="Search keyword" />
+        </p-iconfield>
+      </div>
     </div>
+
+
+
   </ng-template>
+
 
   <ng-template #header>
     <tr>
@@ -47,7 +60,7 @@
   </ng-template>
 
   <ng-template #body let-app>
-    <tr>
+    <tr [pSelectableRow]="app">
       <td>{{ app.idApplication }}</td>
       <td>{{ app.nombre }}</td>
       <td>{{ app.codigoApp }}</td>
@@ -70,13 +83,9 @@
 </p-table>
 
 <!-- Dialogo para Crear/Editar Aplicación -->
-<p-dialog 
-    header="Crear/Editar Aplicación"
-    maskStyleClass="bg-graywhite/20 backdrop-blur-sm" 
-    [(visible)]="visible" >
+<p-dialog header="Crear/Editar Aplicación" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
 
-    <application-form [application]="applicationEdit()" (onConfirm)="onDialogConfirm($event)"></application-form>
-
+  <application-form [application]="applicationEdit()" (onConfirm)="onDialogConfirm($event)"></application-form>
 
 </p-dialog>
 

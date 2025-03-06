@@ -26,6 +26,8 @@ export class ApplicationService {
     );
   }
 
+  
+
   // Obtener una aplicación por id
   getApplicationById(id: number): Observable<ApplicationDTO> {
     return this.http.get<ApplicationDTO>(`${this.baseUrl}/searchById/${id}`, { headers: this.headers }).pipe(

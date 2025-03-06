@@ -22,6 +22,10 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { MessageService } from 'primeng/api';
 import { ApplicationFormComponent } from '../../components/application-form/application-form.component';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { MenuDTO } from '../../declarations/dto/MenuDTO';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-application',
@@ -46,7 +50,10 @@ import { ApplicationFormComponent } from '../../components/application-form/appl
     DialogModule,
     SelectButtonModule,
     MultiSelectModule,
-    ApplicationFormComponent
+    ApplicationFormComponent,
+    IconFieldModule,
+    InputIconModule
+    
   ],
 
   templateUrl: './application.component.html',
@@ -57,11 +64,14 @@ import { ApplicationFormComponent } from '../../components/application-form/appl
 export class ApplicationComponent {
   applications = signal<ApplicationDTO[]>([]); 
   applicationEdit = signal<ApplicationDTO>(this.initApplication()); 
+  selectedApplication: ApplicationDTO | null = null;
   visible = false; 
+  
 
   constructor(
     private applicationService: ApplicationService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -82,6 +92,11 @@ export class ApplicationComponent {
     });
   }
 
+  selectApplication(application: ApplicationDTO): void {
+    this.selectedApplication = application;
+    this.router.navigate([`/menu/${application.idApplication}`]);
+  }
+
   // Confirmar la creación o actualización de la aplicación
   onDialogConfirm(applicationInfo: ApplicationDTO): void {
     this.visible = false;
@@ -92,7 +107,6 @@ export class ApplicationComponent {
       this.updateApplication(applicationInfo);
     }
   }
-
   
 
   initApplication(): ApplicationDTO {
@@ -117,6 +131,23 @@ export class ApplicationComponent {
     this.applicationEdit.set(this.initApplication());
     this.visible = true;
   }
+
+  onNewMenu(): void {
+    if (!this.selectedApplication) {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'warn',
+        summary: 'Atención',
+        detail: 'Seleccione una aplicación primero.'
+      });
+      return;
+    }
+  
+    console.log('Navegando a Menús con ID:', this.selectedApplication.idApplication); // Debugging
+  
+    this.router.navigate([`menu/${this.selectedApplication.idApplication}`]); 
+  }
+  
 
    //Cargar datos para editar una aplicación
   // showApplicationEdit(application: ApplicationDTO): void {
