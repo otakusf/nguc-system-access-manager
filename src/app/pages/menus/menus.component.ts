@@ -24,6 +24,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
 import { MenusService } from '../../services/menus.service';
+import { MenuFormComponent } from "../../components/menu-form/menu-form.component";
 
 @Component({
   selector: 'app-menus',
@@ -48,8 +49,9 @@ import { MenusService } from '../../services/menus.service';
     SelectButtonModule,
     MultiSelectModule,
     IconFieldModule,
-    InputIconModule
-  ],
+    InputIconModule,
+    MenuFormComponent
+],
   templateUrl: './menus.component.html',
   styleUrl: './menus.component.scss'
 })
@@ -59,6 +61,7 @@ export class MenusComponent {
   selectedMenu: MenuDTO | null = null;
   idApplication!: number;
   visible = false;
+  isSubMenu = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -97,61 +100,23 @@ export class MenusComponent {
     });
   }
 
-
-  // fetchMenusByApplication(idApplication: number): void {
-  //   console.log('ID de la aplicación:', idApplication);
-  //   this.menuService.getMenusWithUnitsByApplicationId(idApplication).subscribe({
-  //     next: (response) => {
-  //       console.log('Menús:', response);
-  //       this.menus.set(response);
-  //     },
-  //     error: (error) => {
-  //       console.error('Error al obtener menús:', error);
-  //       this.messageService.add({
-  //         key: 'layout-toast',
-  //         severity: 'error',
-  //         summary: 'Error',
-  //         detail: 'No se pudieron obtener los menús de la aplicación seleccionada.'
-  //       });
-  //     }
-  //   });
-  // }
-
-
-  // fetchMenusByApplication(idApplication: number): void {
-  //   console.log('ID de la aplicación:', idApplication);
-  //   this.menuService.getMenusWithUnitsByApplicationId(idApplication).subscribe({
-  //     next: (response) => {
-  //       console.log('Menús recibidos:', response);
-        
-  //       // Extraer solo el array "menu" de cada objeto en la respuesta
-  //       const extractedMenus = response.map(item => item.menu); 
-        
-  //       console.log('Menús procesados:', extractedMenus); // Asegurar que es el array correcto
-  //       this.menus.set(extractedMenus); 
-  //     },
-  //     error: (error) => {
-  //       console.error('Error al obtener menús:', error);
-  //       this.messageService.add({
-  //         key: 'layout-toast',
-  //         severity: 'error',
-  //         summary: 'Error',
-  //         detail: 'No se pudieron obtener los menús de la aplicación seleccionada.'
-  //       });
-  //     }
-  //   });
-  // }
   
   fetchMenusByApplication(menu: number): void {
     console.log('Buscando menús y submenús para la aplicación ID:', menu);
   
     this.menuService.getMenusAndSubMenusByApplication(menu).subscribe({
       next: (response: MenuDTO[]) => {
-        console.log('📌 Menús recibidos:', response);
+        console.log('Menús recibidos:', response);
   
         if (!Array.isArray(response) || response.length === 0) {
           console.warn("No se encontraron menús visibles.");
           this.menus.set([]);
+          this.messageService.add({
+            key: 'layout-toast',
+            severity: 'warn',
+            summary: 'Advertencia',
+            detail: 'No existen menús disponibles en esta aplicación.'
+          });
           return;
         }
   
@@ -171,22 +136,46 @@ export class MenusComponent {
   
   
 
-  onNewMenu(): void {
+  onNewMenu(isSubMenu: boolean = false): void {
+    this.isSubMenu = isSubMenu;
+    if (isSubMenu && !this.selectedMenu) {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'warn',
+        summary: 'Advertencia',
+        detail: 'Debe seleccionar un menú padre antes de agregar un submenú.'
+      });
+      return;
+    }
+
     this.menuEdit.set({
       ...this.initMenu(),
-      idApplication: this.idApplication
+      idApplication: this.idApplication,
+      idPadre: isSubMenu ? this.selectedMenu?.idMenu ?? 0 : 0
     });
     this.visible = true;
   }
 
+  // onDialogConfirm(menuInfo: MenuDTO): void {
+  //   this.visible = false;
+  //   menuInfo.idApplication = this.idApplication;
+  //   if (!menuInfo.idPadre) menuInfo.url = false;
+  //   menuInfo.idMenu === 0 ? this.createMenu(menuInfo) : this.updateMenu(menuInfo);
+  // }
 
+  onDialogConfirm(menuInfo: MenuDTO): void {
+    this.visible = false;
+    menuInfo.idApplication = this.idApplication;  
+  
+    if (!menuInfo.idPadre) menuInfo.idPadre = null; 
+  
+    menuInfo.idMenu === 0 ? this.createMenu(menuInfo) : this.updateMenu(menuInfo);
+  }
+
+  
   createMenu(menu: MenuDTO): void {
-    if (!menu.idPadre) {
-      menu.url = false;
-    }
-
     this.menuService.createMenu(menu).subscribe({
-      next: (response) => {
+      next: () => {
         this.fetchMenusByApplication(this.idApplication);
         this.messageService.add({
           key: 'layout-toast',
@@ -207,7 +196,6 @@ export class MenusComponent {
     });
   }
 
-
   showMenuEdit(menu: MenuDTO): void {
     const updatedMenu: MenuDTO = {
       ...this.initMenu(),
@@ -220,28 +208,10 @@ export class MenusComponent {
     this.visible = true;
   }
 
-  onDialogConfirm(menuInfo: MenuDTO): void {
-    this.visible = false;
-
-    menuInfo.idApplication = this.idApplication; // Asegurar la aplicación asignada
-
-    if (!menuInfo.idPadre) {
-      menuInfo.url = false; // Si es un menú padre, no debe tener URL
-    }
-
-    if (menuInfo.idMenu === 0) {
-      this.createMenu(menuInfo);
-    } else {
-      this.updateMenu(menuInfo);
-    }
-  }
-
-
   updateMenu(menu: MenuDTO): void {
     this.menuService.updateMenu(menu.idMenu, menu).subscribe({
-      next: (response) => {
-        console.log('Menú actualizado:', response);
-        this.fetchMenusByApplication(this.idApplication); // Refrescar la lista de menús
+      next: () => {
+        this.fetchMenusByApplication(this.idApplication);
         this.messageService.add({
           key: 'layout-toast',
           severity: 'success',
@@ -261,26 +231,27 @@ export class MenusComponent {
     });
   }
 
-  deleteMenu(menu: MenuDTO): void {
-    this.menuService.deleteMenu(menu.idMenu).subscribe({
-      next: (response) => {
-        console.log('Menú eliminado:', response);
-        this.fetchMenusByApplication(this.idApplication); 
+  deleteMenu(idMenu: number): void {
+    this.menuService.deleteMenu(idMenu).subscribe({
+      next: () => {
+        this.fetchMenusByApplication(this.idApplication);
         this.messageService.add({
           key: 'layout-toast',
           severity: 'success',
           summary: 'Éxito',
-          detail: 'Menú eliminado correctamente.' });
-        }, error: (error) => {
-          console.error('Error al eliminar menú:', error);
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'error',
-            summary: 'Error',
-            detail: 'No se pudo eliminar el menú.'
-          });
-        }
-      });
-    } 
+          detail: 'Menú eliminado correctamente.'
+        });
+      },
+      error: (error) => {
+        console.error('Error al eliminar menú:', error);
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo eliminar el menú.'
+        });
+      }
+    });
+  }
 }
 

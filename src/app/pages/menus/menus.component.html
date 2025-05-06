@@ -6,21 +6,19 @@
   <ng-template #caption>
     <div class="flex justify-between">
       <div class="flex items-center gap-1">
-        <p-button (onClick)="onNewMenu()" label="Agregar Menu" icon="pi pi-save"></p-button>
-        <p-button (onClick)="onNewMenu()" label="Agregar Sub Menu" icon="pi pi-bars"></p-button>
+        <p-button (onClick)="onNewMenu(false)" label="Agregar Menú" icon="pi pi-save"></p-button>
+        <p-button (onClick)="onNewMenu(true)" label="Agregar Submenú" icon="pi pi-bars" [disabled]="!selectedMenu"></p-button>
       </div>
       <div class="flex">
         <p-iconfield iconPosition="left" class="ml-auto">
           <p-inputicon>
             <i class="pi pi-search"></i>
           </p-inputicon>
-          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
-            placeholder="Buscar" />
+          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar" />
         </p-iconfield>
       </div>
     </div>
   </ng-template>
-
 
   <ng-template #header>
     <tr>
@@ -30,24 +28,22 @@
         </span>
       </th>
       <th>
-        <span class="w-full inline-flex">
-          Acciones
-        </span>
+        <span class="w-full inline-flex">Acciones</span>
       </th>
     </tr>
   </ng-template>
 
-
   <ng-template #body let-menu>
-    <tr>
-      <td>{{ menu.nombre }}</td>
+    <tr [pSelectableRow]="menu">
+      <td>
+        <span *ngIf="menu.idPadre" class="ml-4">↳</span> {{ menu.nombre }}
+      </td>
       <td>
         <p-button [rounded]="true" [text]="true" (onClick)="showMenuEdit(menu)">
           <ng-template #icon>
             <span class="material-icons material-symbols-outlined">edit</span>
           </ng-template>
         </p-button>
-
         <p-button [rounded]="true" [text]="true" (onClick)="deleteMenu(menu.idMenu)">
           <ng-template #icon>
             <span class="material-icons material-symbols-outlined">delete</span>
@@ -55,32 +51,14 @@
         </p-button>
       </td>
     </tr>
-
-
-    <!-- Submenús con tabulación -->
-    <tr *ngFor="let subMenu of menu.subMenus">
-      <td class="pl-6"> <!-- Agregar margen izquierdo para indentación -->
-        ─ {{ subMenu.nombre }}
-      </td>
-      <td>
-        <p-button [rounded]="true" [text]="true" (onClick)="showMenuEdit(subMenu)">
-          <ng-template #icon><span class="material-icons material-symbols-outlined">edit</span></ng-template>
-        </p-button>
-        <p-button [rounded]="true" [text]="true" (onClick)="deleteMenu(subMenu.idMenu)">
-          <ng-template #icon><span class="material-icons material-symbols-outlined">delete</span></ng-template>
-        </p-button>
-      </td>
-    </tr>
-
   </ng-template>
 </p-table>
 
-<!-- Dialogo para Crear/Editar Aplicación -->
-<p-dialog header="Crear/Editar Menu" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
-
+<!-- Diálogo para Crear/Editar Menú -->
+<p-dialog header="Crear/Editar Menú" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
+  <app-menu-form [menu]="menuEdit()" (onConfirm)="onDialogConfirm($event)"></app-menu-form>
 </p-dialog>
 
-
 <ng-template #noData>
-  <p>No hay Menus disponibles.</p>
+  <p>No hay menús disponibles.</p>
 </ng-template>

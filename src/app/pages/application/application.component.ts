@@ -148,13 +148,6 @@ export class ApplicationComponent {
     this.router.navigate([`menu/${this.selectedApplication.idApplication}`]); 
   }
   
-
-   //Cargar datos para editar una aplicación
-  // showApplicationEdit(application: ApplicationDTO): void {
-  //  this.applicationEdit.set({ ...application }); 
-  //  this.visible = true;
-  // }
-
   showApplicationEdit(application: ApplicationDTO): void {
     const updatedApplication: ApplicationDTO = {
       ...this.initApplication(), 
@@ -167,8 +160,7 @@ export class ApplicationComponent {
     this.visible = true;
   }
   
-    
-
+  
   createApplication(application: ApplicationDTO): void {
     this.applicationService.createApplication(application).subscribe({
       next: (response) => {

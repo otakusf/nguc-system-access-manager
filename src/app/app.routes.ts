@@ -7,6 +7,7 @@ import { authGuard } from './guards/auth-guard/auth-guard.guard';
 import { ErrorComponent } from './pages/error/error/error.component';
 import { ApplicationComponent } from './pages/application/application.component';
 import { MenusComponent } from './pages/menus/menus.component';
+import { MenuRoleComponent } from './pages/menu-role/menu-role.component';
 
 export const routes: Routes = [
 
@@ -25,6 +26,10 @@ export const routes: Routes = [
       {
         path: 'application',
         component: ApplicationComponent
+      },
+      {
+        path: 'asignacionRoles',
+        component: MenuRoleComponent
       },
       {
         path: 'menu/:idApplication',

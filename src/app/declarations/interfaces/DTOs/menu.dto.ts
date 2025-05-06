@@ -12,7 +12,7 @@ export interface MenuDTO {
     urlExterna: boolean;
     menusVisibles: boolean;
     nivel: number;
-    idPadre: number;
+    idPadre: number| null;
     idCategory?: number;
     idApplication: number;
     idSubApplication?: number;

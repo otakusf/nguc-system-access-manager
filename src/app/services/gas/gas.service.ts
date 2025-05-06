@@ -23,20 +23,21 @@ export class GASService {
       this.baseURL = this.baseURL.slice(0,-1);
   }
 
-  fetchMenuById(userName: string): Observable<MenuDTO[]>{
-    return this.http.get<MenuDTO[]>(`${this.baseURL}/modernMenu/findMenusSubMenusWithUnits/${this.appId}/${userName}`)
+  fetchMenuById(email: string): Observable<MenuDTO[]>{
+    return this.http.get<MenuDTO[]>(`${this.baseURL}/modernMenu/findMenusSubMenusWithUnits/${this.appId}/${email}`)
   }
 
-  fetchRolesById(userName: string): Observable<RoleDTO[]>{
-    return this.http.get<RoleDTO[]>(`${this.baseURL}/modernUserRoleUnit/findRolesByApplicationAndUsername?idApplication=${this.appId}&username=${userName}`)
+
+  fetchRolesById(email: string): Observable<RoleDTO[]>{
+    return this.http.get<RoleDTO[]>(`${this.baseURL}/modernUserRoleUnit/findRolesByApplicationAndEmail?idApplication=${this.appId}&email=${email}`)
   }
 
-  fetchMenuByCode(userName: string): Observable<MenuDTO[]>{
-    return this.http.get<MenuDTO[]>(`${this.baseURL}/modernMenu/findMenusSubMenusWithUnitsByCodeApp/${this.appCode}/${userName}`)
+  fetchMenuByCode(email: string): Observable<MenuDTO[]>{
+    return this.http.get<MenuDTO[]>(`${this.baseURL}/modernMenu/findMenusSubMenusWithUnitsByCodeApp/${this.appCode}/${email}`)
   }
 
-  fetchRolesByCode(userName: string): Observable<RoleDTO[]>{
-    return this.http.get<RoleDTO[]>(`${this.baseURL}/modernUserRoleUnit/findRolesByCodeAppAndUsername?codigoApp=${this.appCode}&username=${userName}`)
+  fetchRolesByCode(email: string): Observable<RoleDTO[]>{
+    return this.http.get<RoleDTO[]>(`${this.baseURL}/modernUserRoleUnit/findRolesByCodeAppAndEmail?codigoApp=${this.appCode}&email=${email}`)
   }
 
   

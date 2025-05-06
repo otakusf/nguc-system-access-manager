@@ -28,13 +28,13 @@ export const accessGuard: CanActivateChildFn = (childRoute, state) => {
     childUrl =  `/${childUrl}`;
 
 
-  let username = authService.getUserName()
+  let email = authService.getUserName()+"@ucuenca.edu.ec";
 
   // If is the first time loading the app, we must fetch the menu,
   // we'll use a service to cache it and allow the layout to use it
   if (!menuService.allowedRoutes()){
 
-    let menuRequest = gasService.fetchMenuByCode(username).pipe(
+    let menuRequest = gasService.fetchMenuByCode(email).pipe(
       catchError(error => {
         
         if (error.status == 404)
@@ -47,7 +47,7 @@ export const accessGuard: CanActivateChildFn = (childRoute, state) => {
         return throwError(() => error);
       }));
 
-    let rolesRequest = gasService.fetchRolesByCode(username).pipe(
+    let rolesRequest = gasService.fetchRolesByCode(email).pipe(
       catchError(error => {
         
         if (error.status == 404)
