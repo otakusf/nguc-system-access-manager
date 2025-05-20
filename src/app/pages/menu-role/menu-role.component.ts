@@ -8,4 +8,12 @@ import { Component } from '@angular/core';
 })
 export class MenuRoleComponent {
 
+  constructor() {
+    // Constructor logic can go here if needed
+  }
+
+  ngOnInit() {
+    // Initialization logic can go here if needed
+  }
+
 }

@@ -6,9 +6,10 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
 import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
-
-
-
+import { MessageService, PrimeIcons } from 'primeng/api';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { DropdownModule } from 'primeng/dropdown';
+import { iconosPrime} from '../../utils/iconos-prime';
 
 @Component({
   selector: 'app-menu-form',
@@ -18,31 +19,40 @@ import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
     ButtonModule,
     FloatLabelModule,
     InputTextModule,
-    CheckboxModule
+    CheckboxModule,
+    InputNumberModule,
+    DropdownModule
   ],
+
   templateUrl: './menu-form.component.html',
   styleUrl: './menu-form.component.scss'
 })
+
+
 export class MenuFormComponent {
   menuForm!: FormGroup;
   menu = input.required<MenuDTO>();
   onConfirm = output<MenuDTO>();
   onCancel = output();
   submitted = false;
+  iconosPrime = iconosPrime;
 
 
-  constructor(private readonly fb: FormBuilder) {
+  constructor(
+    private readonly fb: FormBuilder,
+    private messageService: MessageService
+  ) {
     this.menuForm = this.fb.group({
       nombre: ['', [Validators.required, Validators.minLength(3)]],
       descripcion: ['', [Validators.required, Validators.minLength(3)]],
       ruta: [''],
       icono: [''],
-      orden: [0],
+      orden: [1],
       requiereUnidad: [false],
       url: [false],
       urlExterna: [false],
       menusVisibles: [false],
-      nivel: [0],
+      nivel: [1],
       idPadre: [null],
       idCategory: [null],
       idApplication: [0, [Validators.required]],
@@ -62,61 +72,99 @@ export class MenuFormComponent {
       descripcion: this.menu().descripcion || '',
       ruta: this.menu().ruta || '',
       icono: this.menu().icono || '',
-      orden: this.menu().orden || 0,
+      orden: this.menu().orden || 1,
       requiereUnidad: this.menu().requiereUnidad || false,
       url: this.menu().url || '',
       urlExterna: this.menu().urlExterna || false,
       menusVisibles: this.menu().menusVisibles ?? false,
-      nivel: this.menu().nivel || 0,
-      idPadre: this.menu().idPadre || 0,
-      idCategory: this.menu().idCategory || 0,
-      idApplication: this.menu().idApplication || 0,
-      idSubApplication: this.menu().idSubApplication || 0,
+      nivel: this.menu().nivel || 1,
+      idPadre: this.menu().idPadre || null,
+      idCategory: this.menu().idCategory ||  null,
+      idApplication: this.menu().idApplication || null,
+      idSubApplication: this.menu().idSubApplication || null,
       subMenus: this.menu().subMenus || [],
       Unit: this.menu().Unit || []
     });
   }
-
-  //   onSubmit() {
-  //     this.submitted = true;
-  //     if (this.menuForm.invalid) {
-  //       let newMenuInfo: MenuDTO = {
-  //         ...this.menuForm.value,
-  //         idMenu: this.menu().idMenu
-  //       };
-
-  //       this.menuForm.reset();
-  //       this.submitted = false;
-  //       this.onConfirm.emit(newMenuInfo);
-  //     } else {
-  //       console.log('Formulario inválido');
-  //       this.menuForm.markAllAsTouched();
-  //   }
+  
+  // patch() {
+  //   const menuData = this.menu();
+  
+  //   this.menuForm.patchValue({
+  //     nombre: menuData.nombre ?? '',
+  //     descripcion: menuData.descripcion ?? '',
+  //     ruta: menuData.ruta ?? '',
+  //     icono: menuData.icono ?? '',
+  //     orden: menuData.orden ?? 0,
+  //     requiereUnidad: menuData.requiereUnidad ?? false,
+  //     url: menuData.url ?? false,
+  //     urlExterna: menuData.urlExterna ?? false,
+  //     menusVisibles: menuData.menusVisibles ?? false,
+  //     nivel: menuData.nivel ?? 0,
+  //     idPadre: menuData.idPadre ?? null,
+  //     idCategory: menuData.idCategory ?? null,
+  //     idApplication: menuData.idApplication ?? 0,
+  //     idSubApplication: menuData.idSubApplication ?? null,
+  //     subMenus: menuData.subMenus ?? [],
+  //     Unit: menuData.Unit ?? []
+  //   });
   // }
-  onSubmit() {
-    if (this.menuForm.valid) {  // Cambiado de `invalid` a `valid`
-      let newMenuInfo: MenuDTO = {
-        ...this.menuForm.value,
-        idMenu: this.menu()?.idMenu || 0,  // Asegurar que tenga un valor
-        idPadre: this.menuForm.value.idPadre || null,  // Manejar idPadre correctamente
-        idCategory: this.menuForm.value.idCategory || null, // Opcionales deben ser nulos
-        idSubApplication: this.menuForm.value.idSubApplication || null,
-        subMenus: this.menuForm.value.subMenus || [],
-        Unit: this.menuForm.value.Unit || []
-      };
+  
 
-      this.onConfirm.emit(newMenuInfo);
-    } else {
-      console.log('Formulario inválido');
+
+
+  onSubmit() {
+    this.submitted = true;
+  
+    if (this.menuForm.invalid) {
       this.menuForm.markAllAsTouched();
+      return;
     }
+  
+    let formValue = this.menuForm.value;
+  
+    // Validaciones lógicas
+    const isSubMenu = !!formValue.idPadre && formValue.idPadre !== 0;
+  
+    if (!isSubMenu) {
+      formValue.ruta = '';
+      formValue.idPadre = null;
+    } else {
+      if (!formValue.ruta || formValue.ruta.trim() === '') {
+        this.messageService?.add({
+          key: 'layout-toast',
+          severity: 'warn',
+          summary: 'Advertencia',
+          detail: 'Un submenú debe tener una ruta.'
+        });
+        return;
+      }
+    }
+  
+    const newMenuInfo: MenuDTO = {
+      ...formValue,
+      idMenu: this.menu()?.idMenu || 0,
+      idCategory: formValue.idCategory || null,
+      idSubApplication: formValue.idSubApplication || null,
+      subMenus: formValue.subMenus || [],
+      Unit: formValue.Unit || []
+    };
+  
+    this.menuForm.reset();
+    this.submitted = false;
+    this.onConfirm.emit(newMenuInfo);
   }
+  
 
     onCancelClick() {
       this.menuForm.reset();
       this.submitted = false;
       this.onCancel.emit();
     }
+
+
+  
+    
   }
 
 

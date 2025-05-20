@@ -24,8 +24,8 @@ import { MessageService } from 'primeng/api';
 import { ApplicationFormComponent } from '../../components/application-form/application-form.component';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
-import { MenuDTO } from '../../declarations/dto/MenuDTO';
 import { Router } from '@angular/router';
+import { RoleDTO } from '../../declarations/dto/RoleDTO';
 
 @Component({
   selector: 'app-application',
@@ -53,7 +53,7 @@ import { Router } from '@angular/router';
     ApplicationFormComponent,
     IconFieldModule,
     InputIconModule
-    
+
   ],
 
   templateUrl: './application.component.html',
@@ -62,20 +62,38 @@ import { Router } from '@angular/router';
 
 
 export class ApplicationComponent {
-  applications = signal<ApplicationDTO[]>([]); 
-  applicationEdit = signal<ApplicationDTO>(this.initApplication()); 
+  applications = signal<ApplicationDTO[]>([]);
+  applicationEdit = signal<ApplicationDTO>(this.initApplication());
   selectedApplication: ApplicationDTO | null = null;
-  visible = false; 
-  
+  selectedRole: RoleDTO | null = null;
+  visible = false;
+
 
   constructor(
     private applicationService: ApplicationService,
     private messageService: MessageService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.fetchApplications();
+  }
+
+   initApplication(): ApplicationDTO {
+    return {
+      idApplication: 0,
+      nombre: '',
+      descripcion: '',
+      codigoApp: '',
+      url: '',
+      urlAlternativo: '',
+      subDominio: '',
+      urlImagen: '',
+      visiblePublico: false,
+      vistaIconos: false,
+      menus: [],
+      subApplications: []
+    };
   }
 
   // Obtener todas las aplicaciones
@@ -92,11 +110,6 @@ export class ApplicationComponent {
     });
   }
 
-  selectApplication(application: ApplicationDTO): void {
-    this.selectedApplication = application;
-    this.router.navigate([`/menu/${application.idApplication}`]);
-  }
-
   // Confirmar la creación o actualización de la aplicación
   onDialogConfirm(applicationInfo: ApplicationDTO): void {
     this.visible = false;
@@ -107,24 +120,7 @@ export class ApplicationComponent {
       this.updateApplication(applicationInfo);
     }
   }
-  
 
-  initApplication(): ApplicationDTO {
-    return {
-      idApplication: 0,
-      nombre: '',
-      descripcion: '',
-      codigoApp: '',
-      url: '',
-      urlAlternativo: '',
-      subDominio: '',
-      urlImagen: '',
-      visiblePublico: false,
-      vistaIconos: false,
-      menus: [],
-      subApplications: []
-    };
-  }
 
   //  Abre el diálogo para nueva aplicación
   onNewApplication(): void {
@@ -142,25 +138,37 @@ export class ApplicationComponent {
       });
       return;
     }
-  
     console.log('Navegando a Menús con ID:', this.selectedApplication.idApplication); // Debugging
-  
-    this.router.navigate([`menu/${this.selectedApplication.idApplication}`]); 
+    this.router.navigate([`menu/${this.selectedApplication.idApplication}`]);
   }
-  
+
+  onViewRoles(): void {
+    if (!this.selectedApplication) {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'warn',
+        summary: 'Atención',
+        detail: 'Seleccione una aplicación primero.'
+      });
+      return;
+    }
+    console.log('Navegando a Roles con ID:', this.selectedApplication.idApplication); // Debugging
+    this.router.navigate(['/role', this.selectedApplication.idApplication]);
+  }
+
   showApplicationEdit(application: ApplicationDTO): void {
     const updatedApplication: ApplicationDTO = {
-      ...this.initApplication(), 
-      ...application, 
+      ...this.initApplication(),
+      ...application,
       menus: application.menus || [],
       subApplications: application.subApplications || []
     };
-  
+
     this.applicationEdit.set(updatedApplication);
     this.visible = true;
   }
-  
-  
+
+
   createApplication(application: ApplicationDTO): void {
     this.applicationService.createApplication(application).subscribe({
       next: (response) => {
@@ -204,4 +212,7 @@ export class ApplicationComponent {
       }
     });
   }
+
+
+
 }

@@ -8,6 +8,7 @@ import { ErrorComponent } from './pages/error/error/error.component';
 import { ApplicationComponent } from './pages/application/application.component';
 import { MenusComponent } from './pages/menus/menus.component';
 import { MenuRoleComponent } from './pages/menu-role/menu-role.component';
+import { RoleComponent } from './pages/role/role.component';
 
 export const routes: Routes = [
 
@@ -34,6 +35,10 @@ export const routes: Routes = [
       {
         path: 'menu/:idApplication',
         component: MenusComponent
+      },
+      {
+        path: 'role/:idApplication',
+        component: RoleComponent
       },
     
     ]

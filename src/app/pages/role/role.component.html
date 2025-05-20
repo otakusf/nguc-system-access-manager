@@ -1,1 +1,88 @@
-<p>role works!</p>
+<p-table [value]="role()" [rows]="5" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
+    [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
+    [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10,25,50]">
+
+
+    <ng-template #caption>
+        <div class="flex justify-between">
+
+            <div class="flex">
+                <p-iconfield iconPosition="left" class="ml-auto">
+                    <p-inputicon>
+                        <i class="pi pi-search"></i>
+                    </p-inputicon>
+
+                    <input pInputText type="text" (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+                        placeholder="Buscar" />
+                </p-iconfield>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <p-button (onClick)="onNewRole()" label="Agregar" icon="pi pi-plus"></p-button>
+                <p-button (onClick)="onNewRole()" label="Agregar Menu" icon="pi pi-align-justify"></p-button>
+                <p-button (onClick)="onNewRole()" label="Ver Usuario" icon="pi pi-eye"></p-button>
+            </div>
+        </div>
+
+    </ng-template>
+
+
+    <ng-template #header>
+        <tr>
+            <th pSortableColumn="idRole">
+                <span class="w-full inline-flex">
+                    ID <p-sortIcon class="ml-auto" field="idRole" />
+                </span>
+            </th>
+            <th pSortableColumn="nombre">
+                <span class="w-full inline-flex">
+                    Nombre <p-sortIcon class="ml-auto" field="nombre" />
+                </span>
+            </th>
+            <th pSortableColumn="descripcion">
+                <span class="w-full inline-flex">
+                    Descripción <p-sortIcon class="ml-auto" field="descripcion" />
+                </span>
+            </th>
+
+            <th>
+                <span class="w-full inline-flex">
+                    Acciones
+                </span>
+            </th>
+        </tr>
+    </ng-template>
+
+    <ng-template #body let-app>
+        <tr [pSelectableRow]="app">
+            <td>{{ app.idRole }}</td>
+            <td>{{ app.nombre }}</td>
+            <td>{{ app.descripcion }}</td>
+
+            <td>
+                <p-button [rounded]="true" [text]="true" (onClick)="showRoleEdit(app)">
+                    <ng-template #icon>
+                        <span class="material-icons material-symbols-outlined">edit</span>
+                    </ng-template>
+                </p-button>  
+
+                <p-button [rounded]="true" [text]="true" (onClick)="deleteRole(app.idRole)">
+                    <ng-template #icon>
+                        <span class="material-icons material-symbols-outlined">delete</span>
+                    </ng-template>
+                </p-button>
+            </td>
+        </tr>
+    </ng-template>
+</p-table>
+
+<p-dialog header="Crear/Editar Roles" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
+
+<role-form [role]="roleEdit()" (onConfirm)="onDialogConfirm($event)"></role-form>
+
+</p-dialog>
+
+<ng-template #noData>
+    <p>No hay Roles disponibles.</p>
+</ng-template>

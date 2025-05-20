@@ -133,8 +133,7 @@ export class MenusComponent {
       }
     });
   }
-  
-  
+     
 
   onNewMenu(isSubMenu: boolean = false): void {
     this.isSubMenu = isSubMenu;
@@ -156,19 +155,10 @@ export class MenusComponent {
     this.visible = true;
   }
 
-  // onDialogConfirm(menuInfo: MenuDTO): void {
-  //   this.visible = false;
-  //   menuInfo.idApplication = this.idApplication;
-  //   if (!menuInfo.idPadre) menuInfo.url = false;
-  //   menuInfo.idMenu === 0 ? this.createMenu(menuInfo) : this.updateMenu(menuInfo);
-  // }
-
   onDialogConfirm(menuInfo: MenuDTO): void {
     this.visible = false;
-    menuInfo.idApplication = this.idApplication;  
-  
+    menuInfo.idApplication = this.idApplication;   
     if (!menuInfo.idPadre) menuInfo.idPadre = null; 
-  
     menuInfo.idMenu === 0 ? this.createMenu(menuInfo) : this.updateMenu(menuInfo);
   }
 
