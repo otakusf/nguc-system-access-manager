@@ -22,15 +22,23 @@ import { CardModule } from 'primeng/card';
 import { DialogModule } from 'primeng/dialog';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { DropdownModule } from 'primeng/dropdown';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { RoleFormComponent } from '../../components/role-form/role-form.component';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
+import { Router } from '@angular/router';
+import { ApplicationDTO } from '../../declarations/interfaces/DTOs/application.dto';
+import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
+import { MenusService } from '../../services/menus.service';
+import { MenuRoleDTO } from '../../declarations/interfaces/DTOs/menuRole.dto';
+import { MenuRoleService } from '../../services/menu-role/menu-role.service';
+
 
 @Component({
   selector: 'app-role',
-  
-    imports: [
+
+  imports: [
     CommonModule,
     FormsModule,
     TableModule,
@@ -52,7 +60,8 @@ import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
     MultiSelectModule,
     IconFieldModule,
     InputIconModule,
-    RoleFormComponent
+    RoleFormComponent,
+    DropdownModule,
   ],
 
 
@@ -65,14 +74,20 @@ export class RoleComponent {
   idApplication!: number;
   role = signal<RoleDTO[]>([]);
   visible = false;
-
+  selectedApplication: ApplicationDTO | null = null;
+  menusDisponibles = signal<MenuDTO[]>([]);
+  selectedMenuId: number | null = null;
+  showMenuDialog = false;
 
   constructor(
+    private router: Router,
     private route: ActivatedRoute,
     private userRoleUnitService: UserRoleUnitService,
+    private menuService: MenusService,
     private roleService: RoleService,
+    private menuRoleService: MenuRoleService,
     private messageService: MessageService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.route.params.subscribe(params => {
@@ -82,42 +97,55 @@ export class RoleComponent {
   }
 
   initRole(): RoleDTO {
-      return {
-        idRole: 0,
-        nombre: '',
-        descripcion: ''
-      };
+    return {
+      idRole: 0,
+      nombre: '',
+      descripcion: ''
+    };
+  }
+
+
+  onDialogConfirm(roleInfo: RoleDTO): void {
+    this.visible = false;
+    if (roleInfo.idRole === 0) {
+      this.createRole(roleInfo);
     }
-
-
-    onDialogConfirm(roleInfo: RoleDTO): void {
-      this.visible = false;
-      if (roleInfo.idRole === 0) {
-        this.createRole(roleInfo);
-      }
-      else {
-        this.updateRole(roleInfo);
-      }
+    else {
+      this.updateRole(roleInfo);
     }
+  }
 
-    onNewRole(): void {
-      this.visible = true;
-      this.roleEdit.set(this.initRole());
-    }
+  onNewRole(): void {
+    this.visible = true;
+    this.roleEdit.set(this.initRole());
+  }
 
-        
-  createRole(role: RoleDTO): void {
-      this.roleService.createRole(role).subscribe({
-        next: (response) => {
-          console.log('Aplicación creada:', response);
-          this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol creado correctamente.' });
-        },
-        error: (error) => {
-          console.error('Error al crear el Rol:', error);
-          this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo crear el Rol.' });
-        }
+  onViewMenu(): void {
+    if (!this.selectedRole) {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'warn',
+        summary: 'Atención',
+        detail: 'Seleccione el Rol para navegar a los menús'
       });
+      return;
     }
+    console.log('Navegando a Menús con ID:', this.selectedRole.idRole);
+    this.router.navigate([`/role/${this.selectedRole.idRole}/assign-menu`]);
+  }
+
+  createRole(role: RoleDTO): void {
+    this.roleService.createRole(role).subscribe({
+      next: (response) => {
+        console.log('Aplicación creada:', response);
+        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol creado correctamente.' });
+      },
+      error: (error) => {
+        console.error('Error al crear el Rol:', error);
+        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo crear el Rol.' });
+      }
+    });
+  }
 
   updateRole(role: RoleDTO): void {
     this.roleService.updateRole(role.idRole, role).subscribe({
@@ -137,9 +165,9 @@ export class RoleComponent {
       ...this.initRole(),
       ...role
     };
-
     this.roleEdit.set(updatedRole);
-  } 
+    this.visible = true;
+  }
 
   deleteRole(id: number): void {
     this.roleService.deleteRole(id).subscribe({
@@ -167,9 +195,50 @@ export class RoleComponent {
           key: 'layout-toast',
           severity: 'error',
           summary: 'Error',
-          detail: 'No se pudieron obtener los roles.'
+          detail: 'No existen roles para esta aplicación'
         });
       }
     });
   }
+
+  goBackToApplications(): void {
+    this.router.navigate(['/application']);
+  }
+
+  fetchMenus(): void {
+  this.menuService.getMenusAndSubMenusByApplication(this.idApplication).subscribe({
+    next: (data) => {
+      this.menusDisponibles.set(data);
+    },
+    error: () => {
+      this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los menús' });
+    }
+  });
+}
+
+
+assignMenuToRole(): void {
+  if (!this.selectedRole || !this.selectedMenuId) return;
+
+  const dto: MenuRoleDTO = {
+    idMenuRole: 0,
+    idMenu: this.selectedMenuId,
+    idRole: this.selectedRole.idRole,
+    tipoAplicacion: 'WEB'
+  };
+
+
+  this.menuRoleService.createMenuRole(dto).subscribe({
+    next: () => {
+      this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Menú asignado al rol correctamente.' });
+      this.showMenuDialog = false;
+    },
+    error: () => {
+      this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo asignar el menú.' });
+    }
+  });
+}
+
+
+
 }

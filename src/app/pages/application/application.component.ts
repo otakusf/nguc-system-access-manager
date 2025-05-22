@@ -128,7 +128,7 @@ export class ApplicationComponent {
     this.visible = true;
   }
 
-  onNewMenu(): void {
+  onViewMenu(): void {
     if (!this.selectedApplication) {
       this.messageService.add({
         key: 'layout-toast',
@@ -138,7 +138,7 @@ export class ApplicationComponent {
       });
       return;
     }
-    console.log('Navegando a Menús con ID:', this.selectedApplication.idApplication); // Debugging
+    console.log('Navegando a Menús con ID:', this.selectedApplication.idApplication); 
     this.router.navigate([`menu/${this.selectedApplication.idApplication}`]);
   }
 
@@ -152,7 +152,7 @@ export class ApplicationComponent {
       });
       return;
     }
-    console.log('Navegando a Roles con ID:', this.selectedApplication.idApplication); // Debugging
+    console.log('Navegando a Roles con ID:', this.selectedApplication.idApplication); 
     this.router.navigate(['/role', this.selectedApplication.idApplication]);
   }
 
@@ -212,7 +212,5 @@ export class ApplicationComponent {
       }
     });
   }
-
-
 
 }

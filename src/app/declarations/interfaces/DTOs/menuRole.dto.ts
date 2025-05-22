@@ -3,5 +3,4 @@ export interface MenuRoleDTO {
     idMenu: number;
     idRole: number;
     tipoAplicacion: string;
-    requiereUnidad: boolean;
   }

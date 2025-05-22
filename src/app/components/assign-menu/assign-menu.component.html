@@ -1,0 +1,16 @@
+<div class="card p-4 w-full max-w-lg mx-auto mt-8">
+  <h2 class="text-xl font-bold mb-4">Asignar Menú al Rol</h2>
+
+  <p-dropdown 
+    [options]="menus()" 
+    optionLabel="nombre" 
+    optionValue="idMenu"
+    [(ngModel)]="selectedMenuId"
+    placeholder="Seleccione un menú">
+  </p-dropdown>
+
+  <div class="flex justify-end gap-2 mt-4">
+    <p-button label="Cancelar" class="p-button-secondary" (onClick)="cancel()"></p-button>
+    <p-button label="Asignar" icon="pi pi-check" (onClick)="assignMenu()"></p-button>
+  </div>
+</div>

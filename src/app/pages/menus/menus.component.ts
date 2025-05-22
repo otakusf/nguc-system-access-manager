@@ -26,6 +26,7 @@ import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
 import { MenusService } from '../../services/menus.service';
 import { MenuFormComponent } from "../../components/menu-form/menu-form.component";
 
+
 @Component({
   selector: 'app-menus',
   imports: [
@@ -64,6 +65,7 @@ export class MenusComponent {
   isSubMenu = false;
 
   constructor(
+    private router: Router,
     private route: ActivatedRoute,
     private menuService: MenusService,
     private messageService: MessageService,
@@ -243,5 +245,10 @@ export class MenusComponent {
       }
     });
   }
+
+  goBackToApplications(): void {
+  this.router.navigate(['/application']); // o el path correcto en tu routing
+}
+
 }
 

@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
-import { TestPageComponent } from './pages/test-page/test-page.component';
 import { accessGuard } from './guards/access-guard/access-guard.guard';
 import { SsoCallbackComponent } from './pages/sso-callback/sso-callback/sso-callback.component';
 import { authGuard } from './guards/auth-guard/auth-guard.guard';
@@ -9,6 +8,7 @@ import { ApplicationComponent } from './pages/application/application.component'
 import { MenusComponent } from './pages/menus/menus.component';
 import { MenuRoleComponent } from './pages/menu-role/menu-role.component';
 import { RoleComponent } from './pages/role/role.component';
+import { AssignMenuComponent } from './components/assign-menu/assign-menu.component';
 
 export const routes: Routes = [
 
@@ -40,7 +40,12 @@ export const routes: Routes = [
         path: 'role/:idApplication',
         component: RoleComponent
       },
-    
+      {
+        path: 'role/:idRole/assign-menu',
+        component: AssignMenuComponent
+      }
+
+
     ]
   },
   {
