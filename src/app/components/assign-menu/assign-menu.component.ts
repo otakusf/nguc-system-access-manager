@@ -15,7 +15,7 @@ import { ButtonModule } from 'primeng/button';
   selector: 'assign-menu',
   imports: [
     CommonModule,
-    FormsModule,
+    FormsModule,  
     DropdownModule,
     ButtonModule
   ],
@@ -90,8 +90,5 @@ export class AssignMenuComponent {
     }
   });
 }
-
-
-
 
 }

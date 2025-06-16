@@ -18,9 +18,9 @@ export class UserRoleUnitService {
   private baseUrl: string = `${environment.ENV_NEW_GAS_URL}/modernUserRoleUnit`;
   private headers = new HttpHeaders({ 'Content-Type': 'application/json' });
 
-   constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) { }
 
-   
+
   getAll(): Observable<UserRoleUnitDTO[]> {
     return this.http.get<UserRoleUnitDTO[]>(`${this.baseUrl}/list`, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error obteniendo user role units')));
@@ -164,6 +164,21 @@ export class UserRoleUnitService {
       headers: this.headers
     }).pipe(catchError(error => this.handleError(error, 'Error obteniendo asignaciones por email')));
   }
+
+  getUsersByRoleAndUnit(idRole: number, idUnit: number): Observable<UserDTO[]> {
+    return this.http.get<UserDTO[]>(`${this.baseUrl}/usersByRoleAndUnit`, {
+      params: { idRole, idUnit },
+      headers: this.headers
+    }).pipe(catchError(error => this.handleError(error, 'Error obteniendo usuarios por rol y unidad')));
+  }
+
+  getUsersByApplicationAndRole(idApplication: number, idRole: number): Observable<UserDTO[]> {
+    return this.http.get<UserDTO[]>(`${this.baseUrl}/usersByApplicationAndRole`, {
+      params: { idApplication, idRole },
+      headers: this.headers
+    }).pipe(catchError(error => this.handleError(error, 'Error obteniendo usuarios por aplicación y rol')));
+  }
+
 
   test(): Observable<string> {
     return this.http.get(`${this.baseUrl}/test`, { responseType: 'text' }).pipe(

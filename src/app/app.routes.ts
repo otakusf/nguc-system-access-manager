@@ -9,6 +9,7 @@ import { MenusComponent } from './pages/menus/menus.component';
 import { MenuRoleComponent } from './pages/menu-role/menu-role.component';
 import { RoleComponent } from './pages/role/role.component';
 import { AssignMenuComponent } from './components/assign-menu/assign-menu.component';
+import { AccessUsersComponent } from './pages/access-users/access-users.component';
 
 export const routes: Routes = [
 
@@ -43,6 +44,10 @@ export const routes: Routes = [
       {
         path: 'role/:idRole/assign-menu',
         component: AssignMenuComponent
+      },
+      {
+        path: 'accesoUsuarios',
+        component: AccessUsersComponent
       }
 
 

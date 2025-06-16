@@ -1,0 +1,139 @@
+<!-- @if(!userFound){ -->
+<p-fieldset legend="Buscar Usuario">
+  <div class="flex flex-wrap gap-4 mt-2">
+    <div> <input type="text" pInputText [(ngModel)]="email" maxlength="15" placeholder="Ingrese username o Correo"
+        class="w-full" (keydown.enter)="fetchAssignmentsByEmail()" /></div>
+    <div> <p-button icon="pi pi-search" [rounded]="true" [text]="true" severity="primary"
+        (onClick)="fetchAssignmentsByEmail()" pTooltip="Buscar Usarios" /></div>
+  </div>
+</p-fieldset>
+<!-- } -->
+
+@if(userFound){
+
+<h3><b> Sistemas y roles Asignados </b></h3>
+
+
+<p-table [value]="assignments()" [rows]="5" [paginator]="true" 
+ [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+  currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
+  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
+  [sortOrder]="1">
+
+  <ng-template #caption>
+    <div class="flex justify-between">
+
+      <div class="flex">
+        <p-iconfield iconPosition="left" class="ml-auto">
+
+          <p-inputicon>
+            <i class="pi pi-search"></i>
+          </p-inputicon>
+
+          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+            placeholder="Buscar" />
+        </p-iconfield>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <p-button (onClick)="onNewSysteam()" label="Agregar Sistema" icon="pi pi-plus"></p-button>
+      </div>
+    </div>
+
+  </ng-template>
+
+
+  <ng-template #header>
+    <tr>
+
+
+      <th pSortableColumn="nombreAplicacion">
+        <span class="w-full inline-flex">
+          Sistema <p-sortIcon class="ml-auto" field="nombreAplicacion" />
+        </span>
+      </th>
+
+      <th pSortableColumn="nombreUnidad">
+        <span class="w-full inline-flex">
+          Rol <p-sortIcon class="ml-auto" field="nombreUnidad" />
+        </span>
+      </th>
+
+      <th pSortableColumn="nombreRol">
+        <span class="w-full inline-flex">
+          Unidad <p-sortIcon class="ml-auto" field="nombreRol" />
+        </span>
+      </th>
+
+    </tr>
+  </ng-template>
+
+
+  <ng-template #body let-assignment>
+    <tr [pSelectableRow]="assignment">
+
+
+      <!-- SISTEMA  -->
+      <td>
+        <div class="flex items-center gap-2">
+          {{ assignment.nombreAplicacion }}
+          <p-button class="ml-auto" [rounded]="true" [text]="true" (onClick)="onAgregateRole(assignment)"
+            pTooltip="Agregar Rol">
+            <ng-template #icon>
+              <span class="material-icons material-symbols-outlined">library_add</span>
+            </ng-template>
+          </p-button>
+
+          <p-button [rounded]="true" [text]="true" (onClick)="onDeleteSysteam(assignment)"
+            pTooltip="Eliminar Asignación">
+            <ng-template #icon>
+              <span class="material-icons material-symbols-outlined">block</span>
+            </ng-template>
+          </p-button>
+
+        </div>
+
+      </td>
+
+      <!-- ROLES  -->
+
+      <td>
+        <div class="flex items-center gap-2">
+          {{ assignment.nombreRol }}
+          <p-button class="ml-auto" [rounded]="true" [text]="true" (onClick)="onAgregateRole(assignment)"
+            pTooltip="Agregar Rol">
+            <ng-template #icon>
+              <span class="material-icons material-symbols-outlined">visibility</span>
+            </ng-template>
+          </p-button>
+
+          <p-button [rounded]="true" [text]="true" (onClick)="onDeleteSysteam(assignment)"
+            pTooltip="Eliminar Asignación">
+            <ng-template #icon>
+              <span class="material-icons material-symbols-outlined">block</span>
+            </ng-template>
+          </p-button>
+        </div>
+      </td>
+
+      <!-- UNIDAD  -->
+      <td>
+        <div class="flex items-center gap-2">
+          {{ assignment.nombreUnidad }}
+          <p-button  class="ml-auto" [rounded]="true" [text]="true" (onClick)="onDeleteSysteam(assignment)"
+            pTooltip="Eliminar Asignación">
+            <ng-template #icon>
+              <span class="material-icons material-symbols-outlined">block</span>
+            </ng-template>
+          </p-button>
+        </div>
+      </td>
+
+    </tr>
+  </ng-template>
+</p-table>
+
+<ng-template #noData>
+  <p>No hay aplicaciones disponibles.</p>
+</ng-template>
+}
