@@ -1,21 +1,38 @@
-<!-- @if(!userFound){ -->
+@if(!userFound && !showAddSystem && !showAddUnit){
 <p-fieldset legend="Buscar Usuario">
   <div class="flex flex-wrap gap-4 mt-2">
-    <div> <input type="text" pInputText [(ngModel)]="email" maxlength="15" placeholder="Ingrese username o Correo"
-        class="w-full" (keydown.enter)="fetchAssignmentsByEmail()" /></div>
-    <div> <p-button icon="pi pi-search" [rounded]="true" [text]="true" severity="primary"
-        (onClick)="fetchAssignmentsByEmail()" pTooltip="Buscar Usarios" /></div>
+
+    <div>
+      <input type="text" pInputText [(ngModel)]="email" maxlength="50" placeholder="Ingrese username o Correo"
+        class="w-full" (keydown.enter)="fetchAssignmentsByEmail()" />
+    </div>
+
+    <div>
+      <p-button icon="pi pi-search" [rounded]="true" [text]="true" severity="primary"
+        (onClick)="fetchAssignmentsByEmail()" pTooltip="Buscar Usarios" />
+    </div>
+
   </div>
 </p-fieldset>
-<!-- } -->
+}
 
 @if(userFound){
 
-<h3><b> Sistemas y roles Asignados </b></h3>
+
+@if(assignments().length > 0){
+<div class="flex items-center gap-2">
+  <span class="material-icons material-symbols-outlined">person</span>
+  <span class="text-lg font-semibold">{{ userFound ? 'Usuario: ' : 'Usuario No Encontrado' }}</span>
+  <h1> <b>{{ assignments()[0].email}}</b></h1>
+  <p-button (onClick)="goHome()" icon="pi pi-home" [rounded]="true" [text]="true"></p-button>
+</div>
+}
+
+<h3><b> Sistemas, roles y Unidades Asignados </b></h3>
 
 
-<p-table [value]="assignments()" [rows]="5" [paginator]="true" 
- [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+<p-table [value]="assignments()" [rows]="5" [paginator]="true" [showCurrentPageReport]="true"
+  [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
   [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
   [sortOrder]="1">
@@ -37,6 +54,7 @@
 
       <div class="flex items-center gap-1">
         <p-button (onClick)="onNewSysteam()" label="Agregar Sistema" icon="pi pi-plus"></p-button>
+        <p-button (onClick)="onNewUnit()" label="Unidad" icon="pi pi-plus"></p-button>
       </div>
     </div>
 
@@ -120,7 +138,7 @@
       <td>
         <div class="flex items-center gap-2">
           {{ assignment.nombreUnidad }}
-          <p-button  class="ml-auto" [rounded]="true" [text]="true" (onClick)="onDeleteSysteam(assignment)"
+          <p-button class="ml-auto" [rounded]="true" [text]="true" (onClick)="onDeleteSysteam(assignment)"
             pTooltip="Eliminar Asignación">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">block</span>
@@ -136,4 +154,13 @@
 <ng-template #noData>
   <p>No hay aplicaciones disponibles.</p>
 </ng-template>
+}
+
+@if(showAddSystem){
+<p>Agregar nuevo sistema</p>
+}
+
+
+@if(showAddUnit){
+<app-unit (dataEmitter)="receiveDataUnit($event)"> </app-unit>
 }

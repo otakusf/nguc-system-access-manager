@@ -247,7 +247,7 @@ export class MenusComponent {
   }
 
   goBackToApplications(): void {
-  this.router.navigate(['/application']); // o el path correcto en tu routing
+  this.router.navigate(['/application']); 
 }
 
 }

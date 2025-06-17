@@ -1,6 +1,14 @@
 export interface Unit {
-    idUnit: number;
-    nombre: string;
-    descripcion: string;
-    bannerId: string;
-  }
+  idUnit: number;
+  nombre: string;
+  descripcion: string;
+  bannerId: string;
+  tipoUnidadHerencia: string;
+  codigoOpen: number;
+  fechaCreacion: Date; 
+  fechaArranque: Date;
+  fechaVigencia: Date;
+  webSite: string;
+  idUnidadPadre: number;
+  idTypeUnit: number;
+}

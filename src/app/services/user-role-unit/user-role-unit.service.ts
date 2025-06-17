@@ -180,12 +180,6 @@ export class UserRoleUnitService {
   }
 
 
-  test(): Observable<string> {
-    return this.http.get(`${this.baseUrl}/test`, { responseType: 'text' }).pipe(
-      catchError(error => this.handleError(error, 'Error de prueba con el servidor'))
-    );
-  }
-
   private handleError(error: any, message: string) {
     console.error(message, error);
     return throwError(() => new Error(message));
