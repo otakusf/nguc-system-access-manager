@@ -26,6 +26,7 @@ import { UserRoleUnitService } from '../../services/user-role-unit/user-role-uni
 import { UnitComponent } from '../unit/unit.component';
 import { MessagesModule } from 'primeng/messages';
 import { MessageService } from 'primeng/api';
+import { AssignSystemRoleComponent } from '../assign-system-role/assign-system-role.component';
 
 
 @Component({
@@ -54,7 +55,9 @@ import { MessageService } from 'primeng/api';
     InputIconModule,
     FieldsetModule,
     UnitComponent,
-    MessagesModule
+    MessagesModule,
+    AssignSystemRoleComponent
+
   ],
   templateUrl: './access-users.component.html',
   styleUrl: './access-users.component.scss'
@@ -68,6 +71,7 @@ export class AccessUsersComponent {
   userFound = false;
   showAddSystem = false;
   showAddUnit = false;
+  showUser = false;
   email : string = '';
   
   constructor(
@@ -105,6 +109,7 @@ export class AccessUsersComponent {
       } else {
         this.assignments.set(res);
         this.userFound = true;
+        this.showUser = true;
       }
     },
     error: (err) => {
@@ -121,10 +126,14 @@ export class AccessUsersComponent {
 }
 
   goHome() {
-    this.userFound = false;
+    this.showUser = false;
   }
 
   onNewSysteam() {
+    this.selectAssignment = null;
+    this.visible = true;
+    this.showAddSystem = true;
+    this.showUser = false;
 
   }
 
@@ -146,13 +155,14 @@ export class AccessUsersComponent {
   onNewUnit () {
     this.selectAssignment = null;
     this.visible = true;
-    this.userFound = false;
+    this.showUser = false;
     this.showAddUnit = true;
   }
 
   receiveDataUnit(event: any){
     this.showAddUnit = false;
-    this.userFound = true;
+    this.showAddSystem = false;
+    this.showUser = true;
   }
 
 }

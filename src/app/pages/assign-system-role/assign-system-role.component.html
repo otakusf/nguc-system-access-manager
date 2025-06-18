@@ -1,0 +1,88 @@
+
+  <h3><b>SISTEMAS Y ROLES SIN ASIGNAR </b></h3>
+<!-- Tabla de Aplicaciones -->
+<p-table [value]="assignments()" [rows]="5" [paginator]="true" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+  currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
+  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]"  
+  [sortField]="'idApplication'" [sortOrder]="1">
+
+  <ng-template #caption>
+    <div class="flex justify-between">
+
+      <div class="flex">
+        <p-iconfield iconPosition="left" class="ml-auto">
+
+          <p-inputicon>
+            <i class="pi pi-search"></i>
+          </p-inputicon>
+
+          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+            placeholder="Buscar" />
+        </p-iconfield>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <p-button (onClick)="goHome()" label="Regresar" icon="pi pi-arrow-left"></p-button>
+      </div>
+    </div>
+
+
+  </ng-template>
+
+
+  < <ng-template #header>
+    <tr>
+
+
+      <th pSortableColumn="nombreAplicacion">
+        <span class="w-full inline-flex">
+          Sistema <p-sortIcon class="ml-auto" field="nombreAplicacion" />
+        </span>
+      </th>
+
+      <th pSortableColumn="nombreUnidad">
+        <span class="w-full inline-flex">
+          Rol <p-sortIcon class="ml-auto" field="nombreUnidad" />
+        </span>
+      </th>
+
+      <th pSortableColumn="nombreRol">
+        <span class="w-full inline-flex">
+          Unidad <p-sortIcon class="ml-auto" field="nombreRol" />
+        </span>
+      </th>
+
+      <th>
+        <span class="w-full inline-flex">
+            Acciones
+        </span>
+      </th>
+
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-assignment>
+    <tr [pSelectableRow]="assignment">
+
+      <td>{{ assignment.nombreAplicacion }}</td>
+      <td>{{ assignment.nombreRol }}</td>
+      <td>{{ assignment.nombreUnidad }}</td>
+    
+    <td>
+        <p-button [rounded]="true" [text]="true" (onClick)="agregateSystem(assignment)">
+          <ng-template #icon>
+            <span class="material-icons material-symbols-outlined">task_alt</span>
+          </ng-template>
+        </p-button>
+
+      </td>
+
+      </tr>
+
+  </ng-template>
+</p-table>
+
+
+<ng-template #noData>
+  <p>No hay aplicaciones disponibles.</p>
+</ng-template>

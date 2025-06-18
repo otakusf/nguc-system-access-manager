@@ -16,7 +16,7 @@
 </p-fieldset>
 }
 
-@if(userFound){
+@if(showUser){
 
 
 @if(assignments().length > 0){
@@ -157,7 +157,18 @@
 }
 
 @if(showAddSystem){
-<p>Agregar nuevo sistema</p>
+  @if(assignments().length > 0){
+<div class="flex items-center gap-2">
+  <span class="material-icons material-symbols-outlined">person</span>
+  <span class="text-lg font-semibold">{{ userFound ? 'Usuario: ' : 'Usuario No Encontrado' }}</span>
+  <h1> <b>{{ assignments()[0].email}}</b></h1>
+  <p-button (onClick)="goHome()" icon="pi pi-home" [rounded]="true" [text]="true"></p-button>
+</div>
+}
+
+<assign-system-role 
+(dataEmitter)="receiveDataUnit($event)">
+</assign-system-role>
 }
 
 
