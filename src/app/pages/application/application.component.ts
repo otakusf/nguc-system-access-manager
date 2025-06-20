@@ -21,11 +21,11 @@ import { DialogModule } from 'primeng/dialog';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { MessageService } from 'primeng/api';
-import { ApplicationFormComponent } from '../../components/application-form/application-form.component';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
 import { RoleDTO } from '../../declarations/dto/RoleDTO';
+import { CrudApplicationComponent } from '../../components/crud-application/crud-application.component';
 
 @Component({
   selector: 'app-application',
@@ -50,9 +50,9 @@ import { RoleDTO } from '../../declarations/dto/RoleDTO';
     DialogModule,
     SelectButtonModule,
     MultiSelectModule,
-    ApplicationFormComponent,
     IconFieldModule,
-    InputIconModule
+    InputIconModule,
+    CrudApplicationComponent
 
   ],
 
@@ -67,6 +67,7 @@ export class ApplicationComponent {
   selectedApplication: ApplicationDTO | null = null;
   selectedRole: RoleDTO | null = null;
   visible = false;
+  showAddApplication = false;
 
 
   constructor(
@@ -77,6 +78,9 @@ export class ApplicationComponent {
 
   ngOnInit(): void {
     this.fetchApplications();
+    
+
+
   }
 
    initApplication(): ApplicationDTO {
@@ -96,7 +100,7 @@ export class ApplicationComponent {
     };
   }
 
-  // Obtener todas las aplicaciones
+
   fetchApplications(): void {
     this.applicationService.getAllApplications().subscribe({
       next: (response) => {
@@ -110,21 +114,9 @@ export class ApplicationComponent {
     });
   }
 
-  // Confirmar la creación o actualización de la aplicación
-  onDialogConfirm(applicationInfo: ApplicationDTO): void {
-    this.visible = false;
 
-    if (applicationInfo.idApplication === 0) {
-      this.createApplication(applicationInfo);
-    } else {
-      this.updateApplication(applicationInfo);
-    }
-  }
-
-
-  //  Abre el diálogo para nueva aplicación
   onNewApplication(): void {
-    this.applicationEdit.set(this.initApplication());
+    this.showAddApplication = true;
     this.visible = true;
   }
 
@@ -157,45 +149,12 @@ export class ApplicationComponent {
   }
 
   showApplicationEdit(application: ApplicationDTO): void {
-    const updatedApplication: ApplicationDTO = {
-      ...this.initApplication(),
-      ...application,
-      menus: application.menus || [],
-      subApplications: application.subApplications || []
-    };
-
-    this.applicationEdit.set(updatedApplication);
+    this.applicationEdit.set({ ...application });
     this.visible = true;
-  }
-
-
-  createApplication(application: ApplicationDTO): void {
-    this.applicationService.createApplication(application).subscribe({
-      next: (response) => {
-        console.log('Aplicación creada:', response);
-        this.fetchApplications();
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Aplicación creada correctamente.' });
-      },
-      error: (error) => {
-        console.error('Error al crear aplicación:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo crear la aplicación.' });
-      }
-    });
-  }
-
-
-  updateApplication(application: ApplicationDTO): void {
-    this.applicationService.updateApplication(application.idApplication, application).subscribe({
-      next: (response) => {
-        console.log('Aplicación actualizada:', response);
-        this.fetchApplications();
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Aplicación actualizada correctamente.' });
-      },
-      error: (error) => {
-        console.error('Error al actualizar aplicación:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo actualizar la aplicación.' });
-      }
-    });
+    console.log(application);
+    this.selectedApplication = { ...application };
+    this.showAddApplication = true;
+    
   }
 
 
@@ -211,6 +170,10 @@ export class ApplicationComponent {
         this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo eliminar la aplicación.' });
       }
     });
+  }
+
+   receiveDataUnit(event: any){
+    this.showAddApplication = false;
   }
 
 }

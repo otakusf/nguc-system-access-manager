@@ -21,7 +21,6 @@ import { DialogModule } from 'primeng/dialog';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { MessageService } from 'primeng/api';
-import { ApplicationFormComponent } from '../../components/application-form/application-form.component';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
@@ -81,7 +80,7 @@ export class MenuRoleComponent {
         console.log('Aplicaciones:', response);
       },
       error: (error) => {
-        console.error('Error al obtener aplicaciones:', error);
+        console.error('Error al obtsener aplicaciones:', error);
         this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron obtener las aplicaciones.' });
       }
     });

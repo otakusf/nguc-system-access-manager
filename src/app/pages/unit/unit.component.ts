@@ -7,7 +7,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { UnitService } from '../../services/unit/unit.service';
 import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
-import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-unit',
@@ -31,7 +31,6 @@ export class UnitComponent {
    constructor(
     private unitService: UnitService,
     private messageService: MessageService,
-    private router: Router
   ) { }
 
   ngOnInit(): void {

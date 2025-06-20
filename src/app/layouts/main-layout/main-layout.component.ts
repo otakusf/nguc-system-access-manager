@@ -1,4 +1,5 @@
 import { Component, Inject } from '@angular/core';
+import { MenuComponent } from "../../components/menu/menu.component";
 import { ActivatedRoute, ActivatedRouteSnapshot, Router, RouterOutlet } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { SelectChangeEvent, SelectModule } from 'primeng/select';
@@ -16,10 +17,12 @@ import { RoleDTO } from '../../declarations/dto/RoleDTO';
 import { AuthService } from '../../services/auth/auth.service';
 import { MenuService } from '../../services/menu/menu.service';
 import { ToastModule } from 'primeng/toast';
-import { MenuComponent } from '../../components/menu/menu.component';
+import { DrawerModule } from 'primeng/drawer';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 
 @Component({
   selector: 'main-layout',
+  standalone: true,
   imports: [
     ToastModule,
     RouterOutlet,
@@ -28,8 +31,9 @@ import { MenuComponent } from '../../components/menu/menu.component';
     CommonModule,
     FormsModule,
     MenuComponent,
+    DrawerModule,
     DialogModule
-],
+  ],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss'
 })
@@ -37,45 +41,65 @@ export class MainLayoutComponent {
 
   // units:UnitDTO[];
 
-  menu: MenuDTO[] | undefined= undefined;
-  person: NaturalPersonDTO | undefined= undefined;
-  roles: RoleDTO[] | undefined= undefined;
+  menu: MenuDTO[] | undefined = undefined;
+  person: NaturalPersonDTO | undefined = undefined;
+  roles: RoleDTO[] | undefined = undefined;
 
-  constructor (
-    private readonly menuService: MenuService,
+  visible = false;
+
+  drawerTheme = {
+    background: '{panel.background}',
+  }
+
+  constructor(
+    readonly menuService: MenuService,
     readonly guardLoadingService: GaurdLoadingService,
     readonly activityService: ActivityService,
     readonly router: Router,
-    readonly unitInfoService : UnitInfoService,
+    readonly unitInfoService: UnitInfoService,
     readonly userInfoService: UserInfoService,
     readonly authService: AuthService,
+    private breakpointObserver: BreakpointObserver,
     @Inject('environment') readonly environment: any,
-  ){
-    // This shouldnt change while the user interacts
-    // so it should be fine just reading the signal
-    this.menu = this.menuService.menu();
+  ) {
+    // This shouldn't change while the user interacts,
+    // so it should be fine just reading the signal.
+    // Update: 16/04/2025
+    //    Turns out the menu actually changes as the user interacts with it... balls.
+    // this.menu = this.menuService.menu();
     this.person = this.userInfoService.naturalPerson();
     this.roles = this.menuService.roles();
   }
 
+  ngOnInit() {
+    this.breakpointObserver.observe([
+      Breakpoints.Small,
+    ]).subscribe(result => {
 
-  
-  changeCurrentUnit(event: SelectChangeEvent){
+      console.log(result)
+      if (result.breakpoints[Breakpoints.Small]) {
+        this.visible = false
+      }
+    });
+  }
+
+
+  changeCurrentUnit(event: SelectChangeEvent) {
     this.unitInfoService.setCurrentUnit(event.value);
   }
 
-  closeActivityWarning(){
-    // We only have to close the modal, the global listeners 
+  closeActivityWarning() {
+    // We only have to close the modal, the global listeners
     // will reset the timer
     this.activityService.setShowActivityWarning(false);
   }
 
-  
-  logOut(){
+
+  logOut() {
     console.log("closing")
     this.authService.cleanSession()
     this.authService.endSession();
   }
-  
+
 
 }

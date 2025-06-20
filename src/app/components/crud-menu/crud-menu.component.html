@@ -1,0 +1,91 @@
+<form [formGroup]="menuForm" >
+
+  <h1> <b> 
+    Crear / Editar Menú
+  </b></h1>
+  <div class="col-12 mb-2" style="display: flex; justify-content: flex-end;">
+    <p-button icon="pi pi-home" [rounded]="true" [text]="true" (onClick)="goHome()"></p-button>
+    <p-button label="Guardar" icon="pi pi-save" class="ml-2" (onClick)="onNewMenu()"></p-button>
+    <p-button label="Cancelar" severity="danger" class="ml-2" (onClick)="onCancelClick()"></p-button>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4 mt-4">
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">Nombre *</div>
+      <input pInputText type="text" formControlName="nombre" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">Descripción *</div>
+      <input pInputText type="text" formControlName="descripcion" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">Ruta <small *ngIf="menuForm.value.idPadre">(* requerida para submenú)</small></div>
+      <input pInputText type="text" formControlName="ruta" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">Icono</div>
+      <p-dropdown 
+        [options]="iconosPrime" 
+        formControlName="icono" 
+        optionLabel="label" 
+        optionValue="value"
+        placeholder="Seleccionar icono"
+      >
+        <ng-template let-item pTemplate="item">
+          <div class="flex align-items-center">
+            <i class="pi" [ngClass]="item.value" style="margin-right: 0.5rem"></i>
+            <span>{{ item.label }}</span>
+          </div>
+        </ng-template>
+      </p-dropdown>
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">Orden</div>
+      <input pInputText type="number" formControlName="orden" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1 pt-4">
+      <div class="label">Tiene URL</div>
+      <p-toggleswitch id="url" formControlName="url" binary="true"></p-toggleswitch>
+      
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1 pt-4">
+      <div class="label">Tiene URL externa</div>
+      <p-toggleswitch id="urlExterna" formControlName="urlExterna" binary="true"></p-toggleswitch>
+      
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1 pt-4">
+      <div class="label">Menús Visibles</div>
+      <p-toggleswitch id="menusVisibles" formControlName="menusVisibles" binary="true"></p-toggleswitch>
+      
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">Nivel</div>
+      <input pInputText type="number" formControlName="nivel" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">ID Menú Padre</div>
+      <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idPadre" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">ID Categoría</div>
+      <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idCategory" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">ID Sub Aplicación</div>
+      <input placeholder="Si aplica o dejar vacio" pInputText type="number" formControlName="idSubApplication" />
+    </div>
+
+  </div>
+</form>

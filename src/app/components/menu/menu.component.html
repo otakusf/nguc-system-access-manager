@@ -1,38 +1,53 @@
+
+
 <aside class="flex flex-col layout-menu gap-3">
 
-    <div class="logos-section"> 
+    <div class="logos-section">
         <img src="favicon.png" alt="Ucuenca favicon">
         <img class="logo" src="LogoU.png" alt="Ucuenca favicon">
     </div>
 
-    <div class="search-bar flex gap-2 items-center">
-        <input class="" type="text" placeholder="Buscar" pInputText [dt]="searchButtonTheme" />
-        <i class="pi pi-search" style="font-size: 1.15rem" ></i>
-    </div>
-
+    <!-- <div class="search-bar flex gap-2 items-center"> -->
+    <!--     <input class="" type="text" placeholder="Buscar" pInputText [dt]="searchButtonTheme" /> -->
+    <!--     <i class="pi pi-search" style="font-size: 1.15rem" ></i> -->
+    <!-- </div> -->
 
 
     @if (menu()) {
-        @for (menuData of menu(); track $index) {
-            @if (menuData.menusVisibles) {
-                <menu-entry [menuData]="menuData"></menu-entry>  
-            }
+
+      @if(parent()){
+        <button
+          (click)="backMenu()"
+          class="flex gap-1 w-full items-center">
+          <span class="icon icon material-icons material-symbols-outlined">
+                  chevron_left
+          </span>
+          <span class="font-bold">
+            ATRÁS
+          </span>
+        </button>
+
+        <span class="sub-menu-indicator" >
+          {{parent()!.nombre}}
+        </span>
+
+        @if(parent()!.url || parent()!.ruta && parent()!.ruta != ''){
+          <menu-entry (onNavigate)="onNavigate.emit($event)" [menuData]="parent()!" [parentOnly]="true"></menu-entry>
         }
+
+      }
+
+      @for (menuData of menu(); track $index) {
+          @if (menuData.menusVisibles) {
+              <menu-entry (onNavigate)="onNavigate.emit($event)"  [menuData]="menuData"></menu-entry>
+          }
+      }
     }@else{
         <p-progress-spinner ariaLabel="loading" />
     }
 
 
-    <!-- <div class="config-section">
-        <span class="icon material-icons material-symbols-outlined">
-            manufacturing
-        </span>
-        <span class="title">
-            Configuración
-        </span>
-    </div> -->
-
-    <button 
+    <button
     (click)="op.toggle($event)"
         class="profile-section">
         <!-- <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png" class="mr-2" size="large" shape="circle" /> -->
@@ -43,7 +58,8 @@
         }
         <div class="user-data">
             <p class="name">{{person()?.names}}</p>
-            <p class="charge">{{roleString}}</p>
+            <p class="charge">Click para ver roles</p>
+            <!-- <p class="charge">{{roleString}}</p> -->
         </div>
         <span class="icon icon material-icons material-symbols-outlined">
                 chevron_right
@@ -66,7 +82,16 @@
 
 
 <p-popover #op>
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-2 min-w-0">
+        @if(roles()){
+        <strong>ROLES: </strong>
+
+        <ul class="role-list">
+        @for (role of roles(); track $index) {
+          <li><p class="inline-block max-w-xs break-words">{{role.nombre}}</p></li>
+          }
+        </ul>
+        }
         <p-button [severity]="'danger'" (onClick)="logOut()" size="small">
             <span class=" icon material-icons material-symbols-outlined">
                 logout

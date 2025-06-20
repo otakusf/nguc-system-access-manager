@@ -1,0 +1,56 @@
+<form [formGroup]="applicationForm" >
+
+  <h1> <b> 
+    Crear / Editar Applicación
+  </b></h1>
+  <div class="col-12 mb-2" style="display: flex; justify-content: flex-end;">
+    <p-button icon="pi pi-home" [rounded]="true" [text]="true" (onClick)="goHome()"></p-button>
+    <p-button label="Guardar" icon="pi pi-save" class="ml-2" (onClick)="onNewApplication()"></p-button>
+    <p-button label="Cancelar" severity="danger" class="ml-2" (onClick)="onCancelClick()"></p-button>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4 mt-4">
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">Nombre *</div>
+      <input pInputText type="text" formControlName="nombre" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">Descripción *</div>
+      <input pInputText type="text" formControlName="descripcion" />
+    </div>
+ 
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">URL</div>
+      <input pInputText type="url" formControlName="url" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1">
+      <div class="label">URL Alternativo</div>
+      <input pInputText type="urlAlternativo" formControlName="urlAlternativo" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1 pt-4">
+      <div class="label">Sub Dominio</div>
+      <input pInputText type="subDominio" formControlName="subDominio" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1 pt-4">
+      <div class="label">URL Imagen</div>
+      <input pInputText type="urlImagen" formControlName="urlImagen" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1 pt-4">
+      <div class="label">Visible Publico</div>
+      <p-toggleswitch id="visiblePublico" formControlName="visiblePublico" binary="true"></p-toggleswitch>
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1 pt-4">
+      <div class="label">Vista Iconos</div>
+      <p-toggleswitch id="vistaIconos" formControlName="vistaIconos" binary="true"></p-toggleswitch>
+    </div>
+
+
+  </div>
+</form>

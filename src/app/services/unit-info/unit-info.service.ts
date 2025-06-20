@@ -6,11 +6,12 @@ import { UnitDTO } from '../../declarations/dto/UnitDTO';
 })
 export class UnitInfoService {
 
-  currentUnit = signal<UnitDTO | undefined >(undefined);
+  currentUnit = signal<UnitDTO | undefined>(undefined);
+  lockUnit = signal<boolean>(false);
 
   unitList = signal<UnitDTO[]>([]);
 
-  setCurrentUnit(newUnit: UnitDTO| undefined): void {
+  setCurrentUnit(newUnit: UnitDTO | undefined): void {
     this.currentUnit.set(newUnit);
     console.log('change')
   }
@@ -21,5 +22,9 @@ export class UnitInfoService {
     // TODO: ask if is better to set it as undefined or to set a default
     // this.currentUnit.set(this.unitList()[0]);
     this.currentUnit.set(undefined);
+  }
+
+  setLockUnit(lock: boolean) {
+    this.lockUnit.set(lock)
   }
 }

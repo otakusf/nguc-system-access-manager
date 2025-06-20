@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ApplicationFormComponent } from './application-form.component';
+import { CrudMenuComponent } from './crud-menu.component';
 
-describe('ApplicationFormComponent', () => {
-  let component: ApplicationFormComponent;
-  let fixture: ComponentFixture<ApplicationFormComponent>;
+describe('CrudMenuComponent', () => {
+  let component: CrudMenuComponent;
+  let fixture: ComponentFixture<CrudMenuComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ApplicationFormComponent]
+      imports: [CrudMenuComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(ApplicationFormComponent);
+    fixture = TestBed.createComponent(CrudMenuComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

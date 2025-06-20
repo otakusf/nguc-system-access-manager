@@ -1,10 +1,42 @@
+
+<p-drawer [(visible)]="visible" [dt]="drawerTheme" position="full" class="menu-drawer" >
+    <ng-template #header>
+      <div class="w-full">
+      </div>
+    </ng-template>
+      <app-menu
+          [roles]="roles"
+          [person]="person"
+          [menu]="menuService.currentMenu()"
+          [parent]="menuService.peekCurrentParent()"
+          (onNavigate)="visible=false"
+          class="layout-menu">
+      </app-menu>
+</p-drawer>
+
     <div class="main-layout">
 
-        <app-menu 
+
+        <!-- Funny thing, the icon only version of the menu is kinda hard to actually
+            make it work with multiple layers so now we have 2 menus, the icon only menu
+            always uses the rootMenu.
+            Also it looks like we'll so the same for the drawer for the mobile menu.... theere
+            must be a better....
+        -->
+
+        <app-menu
             [roles]="roles"
             [person]="person"
-            [menu]="menu"
-            class="layout-menu">
+            [menu]="menuService.currentMenu()"
+            [parent]="menuService.peekCurrentParent()"
+            class="big-menu layout-menu">
+        </app-menu>
+
+        <app-menu
+            [roles]="roles"
+            [person]="person"
+            [menu]="menuService.rootMenu()"
+            class="icon-menu layout-menu ">
         </app-menu>
 
         <header class="layout-header">
@@ -15,19 +47,26 @@
                     </span>
                 </ng-template>
             </p-button> -->
-            <p-select 
+
+            <p-button (click)="visible = true" class="header-menu-btn">
+                <span class="icon material-icons material-symbols-outlined">
+                menu
+                </span>
+            </p-button>
+
+            <p-select
                 [ngModel]="unitInfoService.currentUnit()"
                 (onChange)="changeCurrentUnit($event)"
-                [options]="unitInfoService.unitList()" 
-                [disabled]="!unitInfoService.currentUnit() && unitInfoService.unitList().length == 0"
+                [options]="unitInfoService.unitList()"
+                [disabled]="!unitInfoService.currentUnit() && unitInfoService.unitList().length == 0 || unitInfoService.lockUnit()"
                 optionLabel="nombre"
-                placeholder="Seleccione una unidad" 
-                class="w-56" />
+                placeholder="Seleccione una unidad"
+                class="w-56 ml-auto" />
         </header>
         <main class="layout-main">
             <router-outlet></router-outlet>
         </main>
-        
+
     </div>
 
 <p-dialog [modal]="true" [draggable]="false" [closable]="false" [visible]="activityService.showActivityWarning()" [style]="{ width: '30rem' }">

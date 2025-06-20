@@ -1,132 +1,186 @@
+.sub-menu-indicator-container {
+  display: contents;
 
-.layout-menu{
-    // min-height: 95%;
-    height: 100%;
-    background-color: var(--p-gray-100) ;
-    padding-top: 0.75rem;
-    padding-left: 1rem;
-    padding-right: 1rem;
-    padding-bottom: 0.75rem;
-    border-radius: var(--p-border-radius-lg);
+  // @media screen and (max-width: 1250px) {
+  //   display: none;
+  // }
+}
 
-    
-    .logos-section{
-        display: inline-flex;
-        gap: 1.5rem;
-        align-items: center;
+.sub-menu-indicator {
+  font-weight: 500;
+  position: relative;
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+
+  &::after {
+
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--p-red-500); // Change to your desired color
+    width: 100%;
+  }
+}
+
+.layout-menu {
+  // min-height: 95%;
+  height: 100%;
+  background-color: var(--p-gray-100);
+  padding-top: 0.75rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-bottom: 0.75rem;
+  border-radius: var(--p-border-radius-lg);
+
+  .logos-section {
+    display: inline-flex;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .logo {
+    height: 1.6rem;
+    /* Set your desired height */
+    width: auto;
+    /* Let the width adjust automatically */
+    object-fit: contain;
+    /* Ensures the image fits within its container while maintaining aspect ratio */
+  }
+
+  .config-section {
+    margin-top: auto;
+    color: var(--p-blue-500);
+    display: inline-flex;
+    align-items: end;
+    gap: 0.25rem;
+
+    .icon {
+      font-size: 3rem;
     }
 
-    .logo{
-        height: 1.6rem; /* Set your desired height */
-        width: auto; /* Let the width adjust automatically */
-        object-fit: contain; /* Ensures the image fits within its container while maintaining aspect ratio */
+    .title {
+      height: fit-content;
+      display: inline-block;
+      font-weight: 700;
+      color: black;
+      margin-bottom: 0.5rem;
+      margin-left: 0.25rem;
+    }
+  }
+
+  .profile-section {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+
+    .avatar {
+      margin-right: 0.5rem;
     }
 
-    .config-section{
+    .user-data {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      font-size: 12px;
+      height: 100%;
+
+      .name {
         margin-top: auto;
-        color: var(--p-blue-500);
-        display: inline-flex;
-        align-items: end;
-        gap: 0.25rem;
+        font-weight: 700;
+      }
 
-        .icon{
-            font-size: 3rem;
-        }
-        .title{
-            height: fit-content;
-            display: inline-block;
-            font-weight: 700;
-            color: black;            
-            margin-bottom: 0.5rem;
-            margin-left: 0.25rem;
-        }
+      .charge {
+        font-weight: 400;
+      }
     }
 
-    .profile-section{
-        margin-top: auto;
+    .icon {
+      margin-left: auto;
+    }
+
+
+  }
+
+  @media screen and (min-width: 1250px) {
+    max-width: 22rem;
+  }
+
+  @media screen and (max-width: 1250px) {
+    .logos-section {
+      justify-content: center;
+    }
+
+    .profile-section {
+      .user-data {
+        flex-grow: 1;
         display: flex;
         align-items: center;
+        justify-content: center;
+      }
 
-        .avatar{
-            margin-right: 0.5rem;
-        }
+    }
+  }
 
-        .user-data{
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            font-size: 12px;
-            height: 100%;
-            .name{
-                margin-top: auto;
-                font-weight: 700;
-            }
-            .charge{
-                font-weight: 400;
-            }
-        }
 
-        .icon{
-            margin-left: auto;
-        }
+  @media screen and (min-width: 600px) and (max-width: 1250px) {
 
-        
+
+    .search-bar {
+      display: none;
     }
 
-    @media screen and (max-width: 1250px) {
-
-        .logos-section{
-            justify-content: center;
-        }
-
-        .search-bar{
-            display: none;
-        }
-
-        .logo{
-            display: none;
-        }
-
-        .profile-section{
-            justify-content: center;
-
-            .avatar{
-                margin-right: 0;
-            }
-
-            .user-data{
-
-                display: none;
-            }
-
-            .icon{
-                display: none;
-            }
-        }
-
-        .config-section{
-
-            .title{
-                display: none;
-            }
-        }
-        .long-serv-text{
-            display: none;
-        }
+    .logo {
+      display: none;
     }
 
+    .profile-section {
+
+      .avatar {
+        margin-right: 0;
+      }
+
+      .user-data {
+
+        display: none;
+      }
+
+      .icon {
+        display: none;
+      }
+    }
+
+    .config-section {
+
+      .title {
+        display: none;
+      }
+    }
+
+    .long-serv-text {
+      display: none;
+    }
+  }
+
 
 }
 
-.font-700{
-    font-weight: 700;
+.font-700 {
+  font-weight: 700;
 }
 
-.font-400{
-    font-weight: 400;
+.font-400 {
+  font-weight: 400;
 }
 
-.font-1rem{
-    font-size: 1rem;
+.font-1rem {
+  font-size: 1rem;
 }
 
+
+.role-list {
+  list-style-type: disc;
+  list-style-position: inside;
+  padding-left: 0.5rem;
+}

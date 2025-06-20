@@ -1,22 +1,23 @@
+@if (!showAddMenu) {
 <p-table [value]="menus()" [rows]="5" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedMenu"
   [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]"
-  [sortField]="'idMenu'" [sortOrder]="1">
+  [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idMenu'"
+  [sortOrder]="1">
 
   <ng-template #caption>
     <div class="flex justify-between">
 
       <div class="flex">
-          <p-button [rounded]="true" [text]="true" (onClick)="goBackToApplications()">
-                    <ng-template #icon>
-                        <span class="material-icons material-symbols-outlined">home</span>
-                    </ng-template>
-                </p-button>
-        <p-iconfield iconPosition="left" class="ml-auto">          
+        <p-button [rounded]="true" [text]="true" (onClick)="goBackToApplications()">
+          <ng-template #icon>
+            <span class="material-icons material-symbols-outlined">home</span>
+          </ng-template>
+        </p-button>
+        <p-iconfield iconPosition="left" class="ml-auto">
           <p-inputicon>
             <i class="pi pi-search"></i>
-          </p-inputicon>       
+          </p-inputicon>
 
           <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
             placeholder="Buscar" />
@@ -25,8 +26,8 @@
       </div>
 
       <div class="flex items-center gap-1">
-        <p-button (onClick)="onNewMenu(false)" label="Agregar Menú" icon="pi pi-save"></p-button>        
-        <p-button (onClick)="onNewMenu(true)" label="Agregar Submenú" icon="pi pi-bars"
+        <p-button (onClick)="onNewMenu()" label="Agregar Menú" icon="pi pi-save"></p-button>
+        <p-button (onClick)="onNewMenu()" label="Agregar Submenú" icon="pi pi-bars"
           [disabled]="!selectedMenu"></p-button>
       </div>
 
@@ -82,11 +83,11 @@
   </ng-template>
 </p-table>
 
-<!-- Diálogo para Crear/Editar Menú -->
-<p-dialog header="Crear/Editar Menú" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
-  <app-menu-form [menu]="menuEdit()" (onConfirm)="onDialogConfirm($event)"></app-menu-form>
-</p-dialog>
-
 <ng-template #noData>
   <p>No hay menús disponibles.</p>
 </ng-template>
+}
+@if (showAddMenu) {
+<crud-menu (dataEmitter)="receiveDataUnit($event)" [menu]="selectedMenu">
+</crud-menu>
+}

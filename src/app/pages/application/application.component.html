@@ -1,5 +1,6 @@
 
-  <h3><b>GESTION DE APLICACIONES </b></h3>
+@if(!showAddApplication){  
+<h3><b>GESTION DE APLICACIONES </b></h3>
 <!-- Tabla de Aplicaciones -->
 <p-table [value]="applications()" [rows]="5" [paginator]="true" [selectionMode]="'single'"
   [(selection)]="selectedApplication" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
@@ -94,14 +95,17 @@
   </ng-template>
 </p-table>
 
-<!-- Dialogo para Crear/Editar Aplicación -->
-<p-dialog header="Crear/Editar Aplicación" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
-
-  <application-form [application]="applicationEdit()" (onConfirm)="onDialogConfirm($event)"></application-form>
-
-</p-dialog>
-
 
 <ng-template #noData>
   <p>No hay aplicaciones disponibles.</p>
 </ng-template>
+
+}
+
+@if (showAddApplication) {
+  <crud-application 
+  (dataEmitter)="receiveDataUnit($event)" 
+  [application]="selectedApplication"
+  >
+  </crud-application>
+}

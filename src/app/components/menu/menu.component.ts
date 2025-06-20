@@ -1,4 +1,4 @@
-import { Component, Inject, input } from '@angular/core';
+import { Component, Inject, input, output } from '@angular/core';
 import { PanelMenuModule } from 'primeng/panelmenu';
 import { MenuEntryComponent } from "../menu-entry/menu-entry.component";
 import { DividerModule } from 'primeng/divider';
@@ -13,9 +13,11 @@ import { NaturalPersonDTO } from 'nguc-person-domain';
 import { RoleDTO } from '../../declarations/dto/RoleDTO';
 import { PopoverModule } from 'primeng/popover';
 import { AuthService } from '../../services/auth/auth.service';
+import { MenuService } from '../../services/menu/menu.service';
 
 @Component({
   selector: 'app-menu',
+  standalone: true,
   imports: [
     PanelMenuModule,
     DividerModule,
@@ -27,7 +29,7 @@ import { AuthService } from '../../services/auth/auth.service';
     ProgressSpinnerModule,
     PopoverModule,
     MenuEntryComponent
-],
+  ],
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.scss'
 })
@@ -35,50 +37,57 @@ export class MenuComponent {
 
 
   // Prefer signals over @Input decorator
-  menu = input<MenuDTO[] | undefined >(undefined);
-  person = input<NaturalPersonDTO | undefined >(undefined);
-  roles = input<RoleDTO[] | undefined >(undefined);
+  parent = input<MenuDTO | undefined>(undefined);
+  menu = input<MenuDTO[] | undefined>(undefined);
+  person = input<NaturalPersonDTO | undefined>(undefined);
+  roles = input<RoleDTO[] | undefined>(undefined);
 
-  searchButtonTheme ={
-    root:{
+  onNavigate = output<MenuDTO>();
+
+  searchButtonTheme = {
+    root: {
       background: '{panel.background}',
       borderColor: '{panel.background}',
       shadow: 'none'
-    } 
+    }
   }
 
   constructor(
     readonly authSevice: AuthService,
-    @Inject('environment') readonly  environment: any
+    readonly menuService: MenuService,
+    @Inject('environment') readonly environment: any
 
-  ){}
+  ) { }
 
-  get photoUrl(){
+  get photoUrl() {
 
-    let baseUrl:string = this.environment.ENV_API_ALFRESCO;
+    let baseUrl: string = this.environment.ENV_API_ALFRESCO;
     if (baseUrl.endsWith('/'))
-      baseUrl = baseUrl.slice(0,-1);
+      baseUrl = baseUrl.slice(0, -1);
 
     return `${baseUrl}/documentos/download/${this.person()?.photoId}`;
   }
 
-  get avatarLabel(){
+  get avatarLabel() {
     // For the label take the first leter of the first firstName
     return this.person()?.firstName.split(' ')[0][0];
   }
 
-  get roleString(){
+  get roleString() {
     if (!this.roles())
       return ''
 
-    let roleNamesArray = this.roles()!.map((role)=>{
+    let roleNamesArray = this.roles()!.map((role) => {
       return role.nombre
     })
     return roleNamesArray?.join(' - ')
   }
 
+  backMenu() {
+    this.menuService.popMenu()
+  }
 
-  logOut(){
+  logOut() {
     this.authSevice.cleanSession();
     this.authSevice.endSession();
   }
