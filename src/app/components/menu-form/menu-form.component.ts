@@ -73,7 +73,6 @@ export class MenuFormComponent {
       ruta: this.menu().ruta || '',
       icono: this.menu().icono || '',
       orden: this.menu().orden || 1,
-      requiereUnidad: this.menu().requiereUnidad || false,
       url: this.menu().url || '',
       urlExterna: this.menu().urlExterna || false,
       menusVisibles: this.menu().menusVisibles ?? false,

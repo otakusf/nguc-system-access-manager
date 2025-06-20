@@ -7,7 +7,6 @@ export interface MenuDTO {
     ruta: string;
     icono: string;
     orden: number;
-    requiereUnidad: boolean;
     url: boolean;
     urlExterna: boolean;
     menusVisibles: boolean;

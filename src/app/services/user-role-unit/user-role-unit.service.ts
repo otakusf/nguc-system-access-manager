@@ -10,6 +10,7 @@ import { UserDTO } from '../../declarations/interfaces/DTOs/user.dto';
 import { Unit } from '../../declarations/interfaces/models/unit';
 import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
 import { UserRoleUnitRequestDTO } from '../../declarations/interfaces/DTOs/userRoleUnitRequest.dto';
+import { ApplicationAssignmentsDTO } from '../../declarations/interfaces/DTOs/applicationAssignments.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -178,6 +179,16 @@ export class UserRoleUnitService {
       headers: this.headers
     }).pipe(catchError(error => this.handleError(error, 'Error obteniendo usuarios por aplicación y rol')));
   }
+
+  getGroupedAssignments(): Observable<ApplicationAssignmentsDTO[]> {
+    return this.http.get<ApplicationAssignmentsDTO[]>(`${this.baseUrl}/groupedAssignments`, { headers: this.headers })
+      .pipe(catchError(error => this.handleError(error, 'Error obteniendo asignaciones agrupadas')));
+  }
+
+  bulkCreate(data: UserRoleUnitDTO[]): Observable<UserRoleUnitDTO[]> {
+  return this.http.post<UserRoleUnitDTO[]>(`${this.baseUrl}/bulk-create`, data, { headers: this.headers })
+    .pipe(catchError(error => this.handleError(error, 'Error creando múltiples asignaciones')));
+}
 
 
   private handleError(error: any, message: string) {

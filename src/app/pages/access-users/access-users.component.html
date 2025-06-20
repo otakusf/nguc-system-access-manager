@@ -167,7 +167,10 @@
 }
 
 <assign-system-role 
-(dataEmitter)="receiveDataUnit($event)">
+(dataEmitter)="receiveDataUnit($event)" 
+ *ngIf="showAddSystem"
+  [userEmail]="assignments()[0].email">>
+
 </assign-system-role>
 }
 

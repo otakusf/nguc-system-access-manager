@@ -1,11 +1,12 @@
 export interface UserRoleUnitDTO {
-    idUserRoleUnit: number;
-    nombreAplicacion: string;
-    idApplication: number;
-    nombreUnidad: string;
-    idUnit: number;
-    nombreRol: string;
-    idRole: number;
-    email: string;
-    tipoAplicacion: string;
-  }
+  idUserRoleUnit?: number;
+  idApplication: number;
+  nombreAplicacion?: string;
+  idUnit: number ;
+  nombreUnidad?: string;
+  idRole: number;
+  nombreRol?: string;
+  email: string;
+  tipoAplicacion?: string;
+  unidadesSeleccionadas?: number[];
+}

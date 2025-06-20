@@ -23,6 +23,10 @@ import { InputIconModule } from 'primeng/inputicon';
 import { UserRoleUnitDTO } from '../../declarations/interfaces/DTOs/userRoleUnit.dto';
 import { UserRoleUnitService } from '../../services/user-role-unit/user-role-unit.service';
 import { MessageService } from 'primeng/api';
+import { ApplicationAssignmentsDTO } from '../../declarations/interfaces/DTOs/applicationAssignments.dto';
+import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
+import { UnitService } from '../../services/unit/unit.service';
+import { DropdownModule } from 'primeng/dropdown';
 
 
 @Component({
@@ -48,29 +52,34 @@ import { MessageService } from 'primeng/api';
     SelectButtonModule,
     MultiSelectModule,
     IconFieldModule,
-    InputIconModule
+    InputIconModule,
+    DropdownModule
   ],
   templateUrl: './assign-system-role.component.html',
   styleUrl: './assign-system-role.component.scss'
 })
 export class AssignSystemRoleComponent {
-  assignments = signal<UserRoleUnitDTO[]>([]);
+  assignments = signal<ApplicationAssignmentsDTO[]>([]);
   selectAssignment: UserRoleUnitDTO | null = null;
   visible = false;
   userFound = false;
   showAddSystem = false;
   showAddUnit = false;
-  email : string = '';
+  allUnits: UnitDTO[] = [];
+  @Input() userEmail: string = '';
+
 
   constructor(
 
-      private userRoleUnitService: UserRoleUnitService,
-      private messageService: MessageService
+    private unitService: UnitService,
+    private userRoleUnitService: UserRoleUnitService,
+    private messageService: MessageService
     
     ) {}
 
     ngOnInit(): void {
       this.loadAllAssignments(); 
+      this.loadAllUnits();
     }
 
 
@@ -79,7 +88,7 @@ export class AssignSystemRoleComponent {
   }
 
   loadAllAssignments(): void {
-  this.userRoleUnitService.getAll().subscribe({
+  this.userRoleUnitService.getGroupedAssignments().subscribe({
     next: (res) => {
       this.assignments.set(res);
       this.userFound = true;
@@ -87,28 +96,95 @@ export class AssignSystemRoleComponent {
         key: 'layout-toast',
         severity: 'success',
         summary: 'Carga completa',
-        detail: 'Todos los sisetmas fueron cargados correctamente'
+        detail: 'Sistemas agrupados cargados correctamente'
       });
     },
     error: (err) => {
-      console.error('Error al cargar todos los usuarios', err);
+      console.error('Error al cargar los sistemas agrupados', err);
       this.messageService.add({
         key: 'layout-toast',
         severity: 'error',
         summary: 'Error',
-        detail: 'No se pudieron cargar los usuarios'
+        detail: 'No se pudieron cargar los sistemas agrupados'
+      });
+    }
+  });
+}
+
+loadAllUnits(): void {
+  this.unitService.getAllUnits().subscribe(units => {
+    this.allUnits = units;
+  });
+}
+
+
+
+agregateSystem(assignment: UserRoleUnitDTO): void {
+  const unidades = assignment.unidadesSeleccionadas ?? [];
+
+  if (unidades.length === 0) {
+    this.messageService.add({
+      key: 'layout-toast',
+      severity: 'warn',
+      summary: 'Unidades no seleccionadas',
+      detail: 'Seleccione al menos una unidad antes de asignar.'
+    });
+    return;
+  }
+
+  // Validación extra por si algún dato clave no llega
+  if (!assignment.idApplication || !assignment.idRole || !this.userEmail) {
+    this.messageService.add({
+      key: 'layout-toast',
+      severity: 'error',
+      summary: 'Datos faltantes',
+      detail: 'No se puede crear la asignación porque faltan datos clave.'
+    });
+    return;
+  }
+
+  const payload: UserRoleUnitDTO[] = unidades.map(idUnidad => ({
+    idApplication: assignment.idApplication,
+    idRole: assignment.idRole,
+    idUnit: idUnidad,
+    email: this.userEmail,
+    tipoAplicacion: assignment.tipoAplicacion ?? 'WEB'
+  }));
+
+  this.userRoleUnitService.bulkCreate(payload).subscribe({
+    next: (res) => {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'success',
+        summary: 'Asignación exitosa',
+        detail: `Se asignaron ${res.length} unidad(es) correctamente.`
+      });
+      this.loadAllAssignments();
+      this.visible = false;
+    },
+    error: (err) => {
+      console.error('Error al asignar unidades:', err);
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo completar la asignación.'
       });
     }
   });
 }
 
 
-
-agregateSystem(userRoleUnitDTO: UserRoleUnitDTO): void {
-  this.showAddSystem = true;
+cancelDialog(): void {
+  this.visible = false;
+  this.selectAssignment = null;
+  this.showAddSystem = false;
   this.showAddUnit = false;
-  this.visible = true;
+
 }
+
+
+
 
 
 }

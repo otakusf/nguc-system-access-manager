@@ -83,7 +83,6 @@ export class MenusComponent {
       icono: '',
       orden: 0,
       ruta: '',
-      requiereUnidad: false,
       url: false,
       urlExterna: false,
       menusVisibles: false,

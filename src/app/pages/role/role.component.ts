@@ -223,7 +223,9 @@ assignMenuToRole(): void {
   const dto: MenuRoleDTO = {
     idMenuRole: 0,
     idMenu: this.selectedMenuId,
+    nombreMenu: this.menusDisponibles().find(menu => menu.idMenu === this.selectedMenuId)?.nombre || '',
     idRole: this.selectedRole.idRole,
+    nombreRole: this.selectedRole.nombre,
     tipoAplicacion: 'WEB'
   };
 

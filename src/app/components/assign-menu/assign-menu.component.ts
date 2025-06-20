@@ -51,7 +51,9 @@ export class AssignMenuComponent {
     const dto: MenuRoleDTO = {
       idMenuRole: 0,
       idMenu: this.selectedMenuId,
+      nombreMenu: '',
       idRole: this.idRole,
+      nombreRole: '',
       tipoAplicacion: 'WEB'
     };
 
