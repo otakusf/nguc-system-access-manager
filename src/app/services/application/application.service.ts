@@ -5,7 +5,6 @@ import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { ApplicationDTO } from '../../declarations/interfaces/DTOs/application.dto';
-import { Application } from '../../declarations/interfaces/models/application';
 
 @Injectable({
   providedIn: 'root'

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, Input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -25,6 +25,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
 import { MenusService } from '../../services/menus.service';
 import { CrudMenuComponent } from '../../components/crud-menu/crud-menu.component';
+import { ApplicationDTO } from '../../declarations/interfaces/DTOs/application.dto';
+import { ApplicationService } from '../../services/application/application.service';
 
 
 @Component({
@@ -58,17 +60,19 @@ import { CrudMenuComponent } from '../../components/crud-menu/crud-menu.componen
 })
 export class MenusComponent {
   menus = signal<MenuDTO[]>([]);
-  menuEdit = signal<MenuDTO>(this.initMenu());
   selectedMenu: MenuDTO | null = null;
   idApplication!: number;
   visible = false;
   isSubMenu = false;
   showAddMenu = false;
+  applicationInfo?: ApplicationDTO;
 
+  
   constructor(
     private router: Router,
     private route: ActivatedRoute,
     private menuService: MenusService,
+    private applicationService: ApplicationService,
     private messageService: MessageService,
   ) { }
 
@@ -76,29 +80,13 @@ export class MenusComponent {
     this.selectedMenu = menu;
   }
 
-  initMenu(): MenuDTO {
-    return {
-      idMenu: 0,
-      nombre: '',
-      descripcion: '',
-      icono: '',
-      orden: 0,
-      ruta: '',
-      url: false,
-      urlExterna: false,
-      menusVisibles: false,
-      nivel: 0,
-      idPadre: 0,
-      idApplication: 0,
-      subMenus: [],
-      Unit: []
-    };
-  }
-
+  
   ngOnInit(): void {
     this.route.params.subscribe(params => {
       this.idApplication = +params['idApplication'];
       this.fetchMenusByApplication(this.idApplication);
+      this.loadApplicationInfo(this.idApplication);
+  
     });
   }
 
@@ -138,14 +126,50 @@ export class MenusComponent {
 
 
   onNewMenu(): void {
-    this.showAddMenu = true;
+  this.selectedMenu = null;
+  this.isSubMenu = false;
+  this.showAddMenu = true;
+}
+
+
+onNewSubMenu(): void {
+  if (!this.selectedMenu) {
+    this.messageService.add({
+      key: 'layout-toast',
+      severity: 'warn',
+      summary: 'Atención',
+      detail: 'Debe seleccionar un menú para crear un submenú.'
+    });
+    return;
   }
 
 
+  this.isSubMenu = true;
+  this.showAddMenu = true;
+
+  this.selectedMenu = {
+    idMenu: 0,
+    nombre: '' ,
+    descripcion: '',
+    ruta: '',
+    icono: '',
+    orden: 1,
+    url: false,
+    urlExterna: false,
+    menusVisibles: true,
+    nivel: 1,
+    idPadre: this.selectedMenu.idMenu ?? null,
+    idApplication: this.idApplication, 
+    idCategory: null,
+    idSubApplication: null
+  };
+}
+
+
+
   showMenuEdit(menu: MenuDTO): void {
-    this.menuEdit.set({ ...menu });
     this.visible = true;
-    this.isSubMenu = menu.idPadre !== 0; // Determina si es un submenú
+    this.isSubMenu = menu.idPadre === 0 ? false : true;
     console.log(menu);
     this.selectedMenu = { ...menu };
     this.showAddMenu = true;
@@ -175,6 +199,22 @@ export class MenusComponent {
       }
     });
   }
+
+  loadApplicationInfo(id: number): void {
+  this.applicationService.getApplicationById(id).subscribe({
+    next: (app) => {
+      this.applicationInfo = app;
+    },
+    error: () => {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo obtener la información del aplicativo.'
+      });
+    }
+  });
+}
 
   goBackToApplications(): void {
     this.router.navigate(['/application']);

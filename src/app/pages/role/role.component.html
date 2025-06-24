@@ -1,3 +1,12 @@
+@if (!showUserView){
+
+   <div class="mb-4">
+  <div class="text-2xl font-bold mb-2"> Listado de Roles</div>
+  <div><strong>ID Aplicación:</strong>  {{ applicationInfo?.idApplication }}</div>
+  <div><strong>Aplicación:</strong>  {{ applicationInfo?.nombre }}</div>
+  <div><strong>Código Aplicación:</strong> {{ applicationInfo?.codigoApp }}</div>
+</div>
+
 <p-table [value]="role()" [rows]="5" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
     [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
@@ -7,7 +16,6 @@
     <ng-template #caption>
 
         <div class="flex justify-between">
-
             <div class="flex">
                 <p-button [rounded]="true" [text]="true" (onClick)="goBackToApplications()">
                     <ng-template #icon>
@@ -28,7 +36,7 @@
             <div class="flex items-center gap-1">
                 <p-button (onClick)="onNewRole()" label="Agregar" icon="pi pi-plus"></p-button>
                 <p-button (onClick)="onViewMenu()" label="Agregar Menu" icon="pi pi-align-justify"></p-button>
-                <p-button (onClick)="onNewRole()" label="Ver Usuario" icon="pi pi-eye"></p-button>
+                <p-button (onClick)="onViewUsers()" label="Ver Usuario" icon="pi pi-eye"></p-button>
             </div>
 
 
@@ -96,3 +104,13 @@
 <ng-template #noData>
     <p>No hay Roles disponibles.</p>
 </ng-template>
+
+}
+@if (showUserView){
+    <user-role 
+    *ngIf="showUserView && selectedRole" 
+    [idApplication]="idApplication" 
+    [idRole]="selectedRole.idRole"
+    (dataEmitter)="receiveDataUnit($event)">
+    </user-role>
+}

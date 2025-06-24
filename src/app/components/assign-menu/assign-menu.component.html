@@ -1,16 +1,78 @@
-<div class="card p-4 w-full max-w-lg mx-auto mt-8">
-  <h2 class="text-xl font-bold mb-4">Asignar Menú al Rol</h2>
 
-  <p-dropdown 
-    [options]="menus()" 
-    optionLabel="nombre" 
-    optionValue="idMenu"
-    [(ngModel)]="selectedMenuId"
-    placeholder="Seleccione un menú">
-  </p-dropdown>
 
-  <div class="flex justify-end gap-2 mt-4">
-    <p-button label="Cancelar" class="p-button-secondary" (onClick)="cancel()"></p-button>
-    <p-button label="Asignar" icon="pi pi-check" (onClick)="assignMenu()"></p-button>
-  </div>
+<div class="text-2xl font-bold mb-2">Asignación de Menús</div>
+<div class="mb-4">
+  <div><strong>ID Aplicación:</strong>  {{ applicationInfo?.idApplication }}</div>
+  <div><strong>Aplicación:</strong>  {{ applicationInfo?.nombre }}</div>
+  <div><strong>Código Aplicación:</strong> {{ applicationInfo?.codigoApp }}</div>
 </div>
+
+<p-table [value]="availableMenus()" [rows]="10" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedMenu"
+  [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+  currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
+  [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idMenu'"
+  [sortOrder]="1">
+
+  <ng-template #caption>
+    <div class="flex justify-between">
+
+      <div class="flex">
+        <!-- <p-button [rounded]="true" [text]="true" (onClick)="goBackToApplications()">
+          <ng-template #icon>
+            <span class="material-icons material-symbols-outlined">home</span>
+          </ng-template>
+        </p-button> -->
+        <p-iconfield iconPosition="left" class="ml-auto">
+          <p-inputicon>
+            <i class="pi pi-search"></i>
+          </p-inputicon>
+
+          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
+            placeholder="Buscar" />
+        </p-iconfield>
+
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #header>
+    <tr>
+
+       <th pSortableColumn="idMenu">
+        <span class="w-full inline-flex">
+          ID Menu <p-sortIcon class="ml-auto" field="idMenu" />
+        </span>
+      </th>
+
+      <th pSortableColumn="nombre">
+        <span class="w-full inline-flex">
+          Nombre <p-sortIcon class="ml-auto" field="nombre" />
+        </span>
+      </th>
+
+      <th pSortableColumn="descripcion">
+        <span class="w-full inline-flex">
+          Descripción <p-sortIcon class="ml-auto" field="descripcion" />
+        </span>
+      </th>
+
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-menu>
+    <tr [pSelectableRow]="menu">
+      <td>{{ menu.idMenu }}</td>
+
+      <td [ngClass]="{ 'bold': menu.idPadre}">
+        <span *ngIf="menu.idPadre" class="ml-6"></span> {{ menu.nombre }}
+      </td>
+
+      <td>{{ menu.descripcion }}</td>
+
+    </tr>
+  </ng-template>
+</p-table>
+
+<ng-template #noData>
+  <p>No hay menús disponibles.</p>
+</ng-template>

@@ -10,12 +10,15 @@ import { MenuRoleComponent } from './pages/menu-role/menu-role.component';
 import { RoleComponent } from './pages/role/role.component';
 import { AssignMenuComponent } from './components/assign-menu/assign-menu.component';
 import { AccessUsersComponent } from './pages/access-users/access-users.component';
+import { AssignUsersComponent } from './components/assign-users/assign-users.component';
+import { Menu } from 'primeng/menu';
 
 export const routes: Routes = [
 
   {
     path: '',
     component: MainLayoutComponent, // Use layout component
+    // Descomentar para menus
     canActivateChild: [authGuard, accessGuard],
     children: [
       // this path redirects the root page to another one, dont forget to
@@ -31,7 +34,7 @@ export const routes: Routes = [
       },
       {
         path: 'asignacionRoles',
-        component: MenuRoleComponent
+        component: AssignUsersComponent
       },
       {
         path: 'menu/:idApplication',
@@ -48,6 +51,10 @@ export const routes: Routes = [
       {
         path: 'accesoUsuarios',
         component: AccessUsersComponent
+      },
+      {
+        path: 'gestionMenuRole',
+        component: MenuRoleComponent
       }
 
 

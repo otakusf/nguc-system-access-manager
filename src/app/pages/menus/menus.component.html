@@ -1,5 +1,13 @@
 @if (!showAddMenu) {
-<p-table [value]="menus()" [rows]="5" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedMenu"
+
+  <div class="mb-4">
+  <div class="text-2xl font-bold mb-2">Menús de la Aplicación</div>
+  <div><strong>ID Aplicación:</strong>  {{ applicationInfo?.idApplication }}</div>
+  <div><strong>Aplicación:</strong>  {{ applicationInfo?.nombre }}</div>
+  <div><strong>Código Aplicación:</strong> {{ applicationInfo?.codigoApp }}</div>
+</div>
+
+<p-table [value]="menus()" [rows]="10" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedMenu"
   [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
   [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idMenu'"
@@ -26,9 +34,8 @@
       </div>
 
       <div class="flex items-center gap-1">
-        <p-button (onClick)="onNewMenu()" label="Agregar Menú" icon="pi pi-save"></p-button>
-        <p-button (onClick)="onNewMenu()" label="Agregar Submenú" icon="pi pi-bars"
-          [disabled]="!selectedMenu"></p-button>
+        <p-button (onClick)="onNewMenu()" label="Agregar Menú Principal" icon="pi pi-plus"></p-button>
+        <p-button (onClick)="onNewSubMenu()" label="Agregar Submenú" icon="pi pi-bars"></p-button>
       </div>
 
     </div>
@@ -36,6 +43,12 @@
 
   <ng-template #header>
     <tr>
+
+       <th pSortableColumn="idMenu">
+        <span class="w-full inline-flex">
+          ID Menu <p-sortIcon class="ml-auto" field="idMenu" />
+        </span>
+      </th>
 
       <th pSortableColumn="nombre">
         <span class="w-full inline-flex">
@@ -58,6 +71,7 @@
 
   <ng-template #body let-menu>
     <tr [pSelectableRow]="menu">
+      <td>{{ menu.idMenu }}</td>
 
       <td [ngClass]="{ 'bold': menu.idPadre}">
         <span *ngIf="menu.idPadre" class="ml-6"></span> {{ menu.nombre }}
@@ -87,7 +101,16 @@
   <p>No hay menús disponibles.</p>
 </ng-template>
 }
+
 @if (showAddMenu) {
-<crud-menu (dataEmitter)="receiveDataUnit($event)" [menu]="selectedMenu">
+
+
+<crud-menu 
+  *ngIf="showAddMenu"
+  [menu]="selectedMenu"
+  [idApplication]="idApplication"
+  [idPadre]="isSubMenu ? selectedMenu?.idMenu ?? null : null"
+  (dataEmitter)="receiveDataUnit($event)">
 </crud-menu>
+
 }

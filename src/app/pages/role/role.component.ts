@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { UserRoleUnitService } from '../../services/user-role-unit/user-role-unit.service';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { RoleService } from '../../services/role/role.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -33,6 +33,8 @@ import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
 import { MenusService } from '../../services/menus.service';
 import { MenuRoleDTO } from '../../declarations/interfaces/DTOs/menuRole.dto';
 import { MenuRoleService } from '../../services/menu-role/menu-role.service';
+import { UserRoleComponent } from '../../components/user-role/user-role.component';
+import { ApplicationService } from '../../services/application/application.service';
 
 
 @Component({
@@ -62,6 +64,7 @@ import { MenuRoleService } from '../../services/menu-role/menu-role.service';
     InputIconModule,
     RoleFormComponent,
     DropdownModule,
+    UserRoleComponent
   ],
 
 
@@ -78,6 +81,9 @@ export class RoleComponent {
   menusDisponibles = signal<MenuDTO[]>([]);
   selectedMenuId: number | null = null;
   showMenuDialog = false;
+  showUserView = false;
+  applicationInfo?: ApplicationDTO;
+ 
 
   constructor(
     private router: Router,
@@ -86,6 +92,7 @@ export class RoleComponent {
     private menuService: MenusService,
     private roleService: RoleService,
     private menuRoleService: MenuRoleService,
+    private applicationService: ApplicationService,
     private messageService: MessageService
   ) { }
 
@@ -93,6 +100,7 @@ export class RoleComponent {
     this.route.params.subscribe(params => {
       this.idApplication = +params['idApplication'];
       this.fetchRoles();
+      this.loadApplicationInfo(this.idApplication);
     });
   }
 
@@ -106,14 +114,15 @@ export class RoleComponent {
 
 
   onDialogConfirm(roleInfo: RoleDTO): void {
-    this.visible = false;
-    if (roleInfo.idRole === 0) {
-      this.createRole(roleInfo);
-    }
-    else {
-      this.updateRole(roleInfo);
-    }
+  this.visible = false;
+
+  if (!roleInfo.idRole || roleInfo.idRole === 0) {
+    this.createRole(roleInfo);
+  } else {
+    this.updateRole(roleInfo);
   }
+}
+
 
   onNewRole(): void {
     this.visible = true;
@@ -131,10 +140,13 @@ export class RoleComponent {
       return;
     }
     console.log('Navegando a Menús con ID:', this.selectedRole.idRole);
-    this.router.navigate([`/role/${this.selectedRole.idRole}/assign-menu`]);
+    this.router.navigate([`/role/${this.selectedRole.idRole}/assign-menu`], {
+  queryParams: { idApplication: this.idApplication }
+});
   }
 
   createRole(role: RoleDTO): void {
+     console.log('Role a crear:', role);
     this.roleService.createRole(role).subscribe({
       next: (response) => {
         console.log('Aplicación creada:', response);
@@ -184,22 +196,23 @@ export class RoleComponent {
 
 
   fetchRoles(): void {
-    this.userRoleUnitService.findRolesByApp(this.idApplication).subscribe({
-      next: (response) => {
-        console.log('Roles recibidos:', response);
-        this.role.set(response);
-      },
-      error: (error) => {
-        console.error('Error al obtener roles:', error);
+  this.userRoleUnitService.findRolesByApp(this.idApplication).subscribe({
+    next: (response) => {
+      this.role.set(response);
+    },
+    error: (error) => {
+      if (error.status !== 404) {
         this.messageService.add({
           key: 'layout-toast',
           severity: 'error',
           summary: 'Error',
-          detail: 'No existen roles para esta aplicación'
+          detail: 'No se pudieron obtener los roles.'
         });
       }
-    });
-  }
+    }
+  });
+}
+
 
   goBackToApplications(): void {
     this.router.navigate(['/application']);
@@ -241,6 +254,41 @@ assignMenuToRole(): void {
   });
 }
 
+onViewUsers(): void {
+  if (!this.selectedRole) {
+    this.messageService.add({
+      key: 'layout-toast',
+      severity: 'warn',
+      summary: 'Atención',
+      detail: 'Debe seleccionar un Rol para visualizar los usuarios asignados.'
+    });
+    return;
+  }
+  this.showUserView = true;
+}
+
+
+ loadApplicationInfo(id: number): void {
+  this.applicationService.getApplicationById(id).subscribe({
+    next: (app) => {
+      this.applicationInfo = app;
+    },
+    error: () => {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo obtener la información del aplicativo.'
+      });
+    }
+  });
+}
+
+
+
+  receiveDataUnit(event: any) {
+  this.showUserView = false;
+  }
 
 
 }

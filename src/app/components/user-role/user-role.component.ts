@@ -1,0 +1,115 @@
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TableModule } from 'primeng/table';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { DatePickerModule } from 'primeng/datepicker';
+import { SelectModule } from 'primeng/select';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { FloatLabelModule } from 'primeng/floatlabel';
+import { ChipModule } from 'primeng/chip';
+import { StepsModule } from 'primeng/steps';
+import { PasswordModule } from 'primeng/password';
+import { OrderListModule } from 'primeng/orderlist';
+import { TooltipModule } from 'primeng/tooltip';
+import { CardModule } from 'primeng/card';
+import { DialogModule } from 'primeng/dialog';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { DropdownModule } from 'primeng/dropdown';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { UserDTO } from '../../declarations/interfaces/DTOs/user.dto';
+import { UserRoleUnitService } from '../../services/user-role-unit/user-role-unit.service';
+import { MessageService } from 'primeng/api';
+
+@Component({
+  selector: 'user-role',
+  imports: [
+    CommonModule,
+    FormsModule,
+    TableModule,
+    ButtonModule,
+    InputTextModule,
+    DatePickerModule,
+    SelectModule,
+    BreadcrumbModule,
+    ToggleSwitchModule,
+    FloatLabelModule,
+    ChipModule,
+    StepsModule,
+    PasswordModule,
+    OrderListModule,
+    TooltipModule,
+    CardModule,
+    DialogModule,
+    SelectButtonModule,
+    MultiSelectModule,
+    IconFieldModule,
+    InputIconModule,
+    DropdownModule,
+  ],
+  templateUrl: './user-role.component.html',
+  styleUrl: './user-role.component.scss'
+})
+export class UserRoleComponent {
+  user = signal<UserDTO[]>([]);
+
+  @Output() dataEmitter = new EventEmitter<boolean>();
+  @Input() idApplication!: number;
+  @Input() idRole!: number;
+
+
+  constructor(
+    private userRoleUnitService: UserRoleUnitService,
+    private messageService: MessageService
+  ) { }
+
+
+  goHome(): void {
+    this.dataEmitter.emit(false);
+  }
+
+  ngOnInit(): void {
+    if (!this.idApplication || !this.idRole) {
+      console.warn('idApplication o idRole no proporcionados.');
+      return;
+    }
+    this.fetchUsersByAppAndRole();
+  }
+
+
+  fetchUsersByAppAndRole(): void {
+    this.messageService.add({
+      key: 'layout-toast', severity: 'info', summary: 'Cargando', detail: 'Obteniendo usuarios asignados...', life: 4000
+    });
+
+    this.userRoleUnitService.getUsersByApplicationAndRole(this.idApplication, this.idRole).subscribe({
+      next: (usuarios) => {
+        if (!usuarios || usuarios.length === 0) {
+          this.messageService.add({
+            key: 'layout-toast', severity: 'warn', summary: 'Sin usuarios', detail: 'No existen usuarios asignados a este rol.'
+          });
+          this.user.set([]);
+        } else {
+          this.user.set(usuarios);
+          this.messageService.add({
+            key: 'layout-toast', severity: 'success', summary: 'Usuarios cargados', detail: `Se encontraron ${usuarios.length} usuario(s).`
+          });
+        }
+      },
+      error: (error) => {
+        console.error('Error al obtener usuarios:', error);
+        this.messageService.add({
+          key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'Error al obtener usuarios asignados.'
+        });
+      }
+    });
+  }
+
+
+
+
+}

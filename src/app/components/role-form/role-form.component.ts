@@ -48,22 +48,28 @@ export class RoleFormComponent {
     });
   }
 
-  onSubmit() {
-    this.submitted = true;
-    if (this.roleForm.valid) {
-      let newRoleInfo: RoleDTO = {
-        ...this.roleForm.value,
-        idApplication: this.role().idRole
-      };
+ onSubmit() {
+  this.submitted = true;
+  if (this.roleForm.valid) {
+    const formValue = { ...this.roleForm.value };
 
-      this.roleForm.reset();
-      this.submitted = false;
-      this.onConfirm.emit(newRoleInfo);
+    const existingId = this.role().idRole;
+    if (existingId && existingId > 0) {
+      formValue.idRole = existingId;
     } else {
-      console.log("Formulario inválido");
-      this.roleForm.markAllAsTouched();
+      delete formValue.idRole;
     }
+
+    this.roleForm.reset();
+    this.submitted = false;
+    this.onConfirm.emit(formValue);
+  } else {
+    console.log("Formulario inválido");
+    this.roleForm.markAllAsTouched();
   }
+}
+
+
 
   onCancelClick() {
     this.roleForm.reset();

@@ -1,5 +1,4 @@
 export interface UserDTO {
-    username: string;
     displayName: string;
     email: string;
     recoveryEmail: string;

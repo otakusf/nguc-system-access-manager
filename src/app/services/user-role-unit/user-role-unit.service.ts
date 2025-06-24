@@ -174,7 +174,7 @@ export class UserRoleUnitService {
   }
 
   getUsersByApplicationAndRole(idApplication: number, idRole: number): Observable<UserDTO[]> {
-    return this.http.get<UserDTO[]>(`${this.baseUrl}/usersByApplicationAndRole`, {
+    return this.http.get<UserDTO[]>(`${this.baseUrl}/findUsersByAppAndRole`, {
       params: { idApplication, idRole },
       headers: this.headers
     }).pipe(catchError(error => this.handleError(error, 'Error obteniendo usuarios por aplicación y rol')));

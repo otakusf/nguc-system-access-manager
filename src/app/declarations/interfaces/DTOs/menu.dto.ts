@@ -1,7 +1,7 @@
 import { UnitDTO } from "../../dto/UnitDTO";
 
 export interface MenuDTO {
-    idMenu: number;
+    idMenu:  number;
     nombre: string;
     descripcion: string;
     ruta: string;
@@ -12,9 +12,9 @@ export interface MenuDTO {
     menusVisibles: boolean;
     nivel: number;
     idPadre: number| null;
-    idCategory?: number;
+    idCategory?: number | null;
     idApplication: number;
-    idSubApplication?: number;
+    idSubApplication?: number | null;
     subMenus?: MenuDTO[];
     Unit?: UnitDTO[];
   }

@@ -58,34 +58,5 @@ import { FieldsetModule } from 'primeng/fieldset';
   styleUrl: './menu-role.component.scss'
 })
 export class MenuRoleComponent {
-  applications = signal<ApplicationDTO[]>([]);
-  selectedApplication: ApplicationDTO | null = null;
-  selectedRole: RoleDTO | null = null;
-  visible = false;
-
-  constructor(
-    private applicationService: ApplicationService,
-    private messageService: MessageService,
-    private router: Router) {
-  }
-
-  ngOnInit() {
-    this.fetchApplications();
-  }
-
-  fetchApplications(): void {
-    this.applicationService.getAllApplications().subscribe({
-      next: (response) => {
-        this.applications.set(response);
-        console.log('Aplicaciones:', response);
-      },
-      error: (error) => {
-        console.error('Error al obtsener aplicaciones:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron obtener las aplicaciones.' });
-      }
-    });
-  }
-
-  onNewApplication(): void {
-  }
+  
 }
