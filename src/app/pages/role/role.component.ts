@@ -35,6 +35,7 @@ import { MenuRoleDTO } from '../../declarations/interfaces/DTOs/menuRole.dto';
 import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 import { UserRoleComponent } from '../../components/user-role/user-role.component';
 import { ApplicationService } from '../../services/application/application.service';
+import { PanelModule } from 'primeng/panel';
 
 
 @Component({
@@ -64,7 +65,8 @@ import { ApplicationService } from '../../services/application/application.servi
     InputIconModule,
     RoleFormComponent,
     DropdownModule,
-    UserRoleComponent
+    UserRoleComponent,
+    PanelModule
   ],
 
 

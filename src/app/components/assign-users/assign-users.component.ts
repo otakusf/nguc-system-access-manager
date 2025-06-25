@@ -26,6 +26,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
 import { RoleDTO } from '../../declarations/dto/RoleDTO';
 import { FieldsetModule } from 'primeng/fieldset';
+import { UserRoleUnitComponent } from '../../pages/user-role-unit/user-role-unit.component';
 
 
 @Component({
@@ -52,7 +53,8 @@ import { FieldsetModule } from 'primeng/fieldset';
       MultiSelectModule,
       IconFieldModule,
       InputIconModule,
-      FieldsetModule
+      FieldsetModule,
+      UserRoleUnitComponent
     ],
   templateUrl: './assign-users.component.html',
   styleUrl: './assign-users.component.scss'
@@ -62,6 +64,7 @@ applications = signal<ApplicationDTO[]>([]);
   selectedApplication: ApplicationDTO | null = null;
   selectedRole: RoleDTO | null = null;
   visible = false;
+  showUserRoleUnit = false;
 
   constructor(
     private applicationService: ApplicationService,
@@ -86,6 +89,11 @@ applications = signal<ApplicationDTO[]>([]);
     });
   }
 
-  onNewApplication(): void {
+  onUserRoleUnit(): void {
+  if (!this.selectedApplication) {
+    this.messageService.add({ key: 'layout-toast', severity: 'warn', summary: 'Atención', detail: 'Debe seleccionar una aplicación.' });
+    return;
   }
+  this.showUserRoleUnit = true;
+}
 }

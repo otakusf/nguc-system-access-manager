@@ -1,5 +1,5 @@
-
-
+@if (!showUserRoleUnit) {
+<div class="text-2xl font-bold mb-2"> Listado de Aplicaciones </div>
 <p-table 
 [value]="applications()" [rows]="5" [paginator]="true" [selectionMode]="'single'"
   [(selection)]="selectedApplication" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
@@ -25,7 +25,7 @@
       </div>
 
       <div class="flex items-center gap-1">
-        <p-button (onClick)="onNewApplication()" label="Asignar Roles X Usuario" icon="pi pi-user-plus"></p-button>
+        <p-button (onClick)="onUserRoleUnit()" label="Asignar Roles X Usuario" icon="pi pi-user-plus"></p-button>
       </div>
     </div>
   </ng-template>
@@ -73,3 +73,14 @@
 <ng-template #noData>
   <p>No hay aplicaciones disponibles.</p>
 </ng-template>
+
+}
+
+@if (showUserRoleUnit) {
+  <user-role-unit
+  *ngIf="showUserRoleUnit && selectedApplication?.idApplication"
+  [idApplication]="selectedApplication?.idApplication">
+</user-role-unit>
+
+
+}

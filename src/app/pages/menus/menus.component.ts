@@ -27,6 +27,7 @@ import { MenusService } from '../../services/menus.service';
 import { CrudMenuComponent } from '../../components/crud-menu/crud-menu.component';
 import { ApplicationDTO } from '../../declarations/interfaces/DTOs/application.dto';
 import { ApplicationService } from '../../services/application/application.service';
+import { PanelModule } from 'primeng/panel';
 
 
 @Component({
@@ -53,7 +54,8 @@ import { ApplicationService } from '../../services/application/application.servi
     MultiSelectModule,
     IconFieldModule,
     InputIconModule,
-    CrudMenuComponent
+    CrudMenuComponent,
+    PanelModule
   ],
   templateUrl: './menus.component.html',
   styleUrl: './menus.component.scss'

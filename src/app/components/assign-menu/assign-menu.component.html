@@ -1,14 +1,32 @@
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
 
+  <p-panel [header]="'Aplicación: ' + (applicationInfo?.nombre || '-')">
+    <div class="p-2">
+      <div class="mb-2">
+        <strong>Código de Aplicación:</strong> {{ applicationInfo?.idApplication }}
+      </div>
+      <div>
+        <strong>Código:</strong> {{ applicationInfo?.codigoApp }}
+      </div>
+    </div>
+  </p-panel>
 
-<div class="text-2xl font-bold mb-2">Asignación de Menús</div>
-<div class="mb-4">
-  <div><strong>ID Aplicación:</strong>  {{ applicationInfo?.idApplication }}</div>
-  <div><strong>Aplicación:</strong>  {{ applicationInfo?.nombre }}</div>
-  <div><strong>Código Aplicación:</strong> {{ applicationInfo?.codigoApp }}</div>
+  <p-panel [header]="'Rol: ' + (roleInfo?.nombre || '-')">
+    <div class="p-2">
+      <div class="mb-2">
+        <strong>Código de Rol:</strong> {{ roleInfo?.idRole }}
+      </div>
+      <div>
+        <strong>Descripción:</strong> {{ roleInfo?.descripcion }}
+      </div>
+    </div>
+  </p-panel>
+
 </div>
 
-<p-table [value]="availableMenus()" [rows]="10" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedMenu"
-  [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+
+<p-table [value]="availableMenus()" [rows]="10" [paginator]="true" [showCurrentPageReport]="true"
+  [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
   [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idMenu'"
   [sortOrder]="1">
@@ -17,12 +35,8 @@
     <div class="flex justify-between">
 
       <div class="flex">
-        <!-- <p-button [rounded]="true" [text]="true" (onClick)="goBackToApplications()">
-          <ng-template #icon>
-            <span class="material-icons material-symbols-outlined">home</span>
-          </ng-template>
-        </p-button> -->
         <p-iconfield iconPosition="left" class="ml-auto">
+
           <p-inputicon>
             <i class="pi pi-search"></i>
           </p-inputicon>
@@ -30,15 +44,21 @@
           <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
             placeholder="Buscar" />
         </p-iconfield>
+      </div>
 
+      <div class="flex items-center gap-1">
+        <p-button (onClick)="onAgregateMenu()" label="Guardar" icon="pi pi-save"></p-button>
+        <p-button (onClick)="goMenuRole()" label="Volver" icon="pi pi-arrow-left"></p-button>
       </div>
     </div>
+
+
   </ng-template>
 
   <ng-template #header>
     <tr>
 
-       <th pSortableColumn="idMenu">
+      <th pSortableColumn="idMenu">
         <span class="w-full inline-flex">
           ID Menu <p-sortIcon class="ml-auto" field="idMenu" />
         </span>
@@ -56,18 +76,29 @@
         </span>
       </th>
 
+      <th>
+        <span class="w-full inline-flex">
+          Seleccionar 
+        </span>
+      </th>
+
     </tr>
   </ng-template>
 
   <ng-template #body let-menu>
-    <tr [pSelectableRow]="menu">
-      <td>{{ menu.idMenu }}</td>
 
+    <tr [pSelectableRow]="menu">
+
+
+      <td>{{ menu.idMenu }}</td>
       <td [ngClass]="{ 'bold': menu.idPadre}">
         <span *ngIf="menu.idPadre" class="ml-6"></span> {{ menu.nombre }}
       </td>
-
       <td>{{ menu.descripcion }}</td>
+
+       <p-checkbox [(ngModel)]="menu.checked" [binary]="true">
+      </p-checkbox>
+
 
     </tr>
   </ng-template>

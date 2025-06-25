@@ -10,7 +10,6 @@ import { CommonModule } from '@angular/common';
 import { PanelMenuModule } from 'primeng/panelmenu';
 import { LoadingFrogComponent } from "./components/loading-frog/loading-frog/loading-frog.component";
 import { GaurdLoadingService } from './services/guard-loading/gaurd-loading.service';
-import { ActivityService } from './services/activity/activity.service';
 import { DialogModule } from 'primeng/dialog';
 import { HttpClient } from '@angular/common/http';
 

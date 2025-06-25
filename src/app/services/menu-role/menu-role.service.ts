@@ -13,6 +13,7 @@ export class MenuRoleService {
   private headers = new HttpHeaders({ 'Content-Type': 'application/json' });
 
 
+
   constructor(private http: HttpClient) { }
 
   getAllMenuRoles(): Observable<MenuRoleDTO[]> {
@@ -30,6 +31,11 @@ export class MenuRoleService {
       .pipe(catchError(error => this.handleError(error, 'Error creando MenuRole')));
   }
 
+  createMenuRoleList(menuRoles: MenuRoleDTO[]): Observable<MenuRoleDTO[]> {
+    return this.http.post<MenuRoleDTO[]>(`${this.baseUrl}/createList`, menuRoles, { headers: this.headers })
+      .pipe(catchError(error => this.handleError(error, 'Error creando múltiples MenuRole')));
+  }
+
   updateMenuRole(id: number, menuRole: MenuRoleDTO): Observable<MenuRoleDTO> {
     return this.http.put<MenuRoleDTO>(`${this.baseUrl}/updateById/${id}`, menuRole, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error actualizando MenuRole')));
@@ -39,6 +45,12 @@ export class MenuRoleService {
   deleteMenuRole(id: number): Observable<any> {
     return this.http.delete(`${this.baseUrl}/deleteById/${id}`, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error eliminando MenuRole')));
+  }
+
+  deleteByMenusAndRole(idRole: number, idMenus: number[]): Observable<string> {
+    const body = { idRole, idMenus };
+    return this.http.post <string>(`${this.baseUrl}/deleteByMenusAndRole`, body, { headers: this.headers })
+      .pipe(catchError(error => this.handleError(error, 'Error eliminando por menús y rol')));
   }
 
 
@@ -64,6 +76,8 @@ export class MenuRoleService {
       catchError(error => this.handleError(error, 'Error obteniendo menús por rol y aplicación'))
     );
   }
+
+
 
   testConnection(): Observable<string> {
     return this.http.get(`${this.baseUrl}/test`, { responseType: 'text' })
