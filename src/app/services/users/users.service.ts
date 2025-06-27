@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { environment } from '../../../environments/environment';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { catchError, Observable, throwError } from 'rxjs';
 import { UserDTO } from '../../declarations/interfaces/DTOs/user.dto';
 
@@ -8,8 +7,8 @@ import { UserDTO } from '../../declarations/interfaces/DTOs/user.dto';
   providedIn: 'root'
 })
 export class UsersService {
-  private baseUrl: string = `${environment.ENV_MS_USER_BASE_URL}/accounts`;
-  private headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+  //  private baseUrl: string = `${environment.ENV_MS_USER_BASE_URL}/accounts`;
+  private baseUrl: string = `/api/accounts`;
 
   constructor(private http: HttpClient) { }
 
@@ -25,5 +24,5 @@ export class UsersService {
   }
 }
 
-  
+
 

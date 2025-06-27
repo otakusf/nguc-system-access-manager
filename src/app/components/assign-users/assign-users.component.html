@@ -79,7 +79,8 @@
 @if (showUserRoleUnit) {
   <user-role-unit
   *ngIf="showUserRoleUnit && selectedApplication?.idApplication"
-  [idApplication]="selectedApplication?.idApplication">
+  [idApplication]="selectedApplication?.idApplication" 
+  (dataEmitter)="receiveDataUnit($event)" >
 </user-role-unit>
 
 

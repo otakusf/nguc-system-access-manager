@@ -1,13 +1,143 @@
+<div class="flex items-center space-x-2 mb-2">
+  <p-button icon="pi pi-home" [rounded]="true" [text]="true" (onClick)="goHome()"></p-button>
+  <div class="text-2xl font-bold">Gestión de Usuarios</div>
+</div>
 
-<p-panel [header]="'Aplicación: ' + (applicationInfo?.nombre || '-')">
-    <div class="p-2">
-      <div class="mb-2">
-        <strong>Código de Aplicación:</strong> {{ applicationInfo?.idApplication }}
-      </div>
-      <div>
-        <strong>Código:</strong> {{ applicationInfo?.codigoApp }}
-      </div>
+<p-panel *ngIf="applicationInfo" [header]="'Aplicación: ' + applicationInfo.nombre">
+  <div class="p-2">
+    <div class="mb-2">
+      <strong>Código de Aplicación:</strong> {{ applicationInfo.idApplication }}
     </div>
-  </p-panel>
+    <div>
+      <strong>Código:</strong> {{ applicationInfo.codigoApp }}
+    </div>
+  </div>
+</p-panel>
 
-  
+<p-fieldset legend="Buscar Usuario">
+  <div class="flex flex-wrap gap-4 mt-2">
+    <div class="w-80 ">
+      <input type="text" pInputText [(ngModel)]="email" maxlength="50" placeholder="Ingrese correo institucional"
+        class="w-full" (keydown.enter)="fetchAssignmentsByEmail()" />
+    </div>
+    <div>
+      <p-button icon="pi pi-search" [rounded]="true" [text]="true" severity="primary"
+        (onClick)="fetchAssignmentsByEmail()" pTooltip="Buscar usuario" />
+    </div>
+  </div>
+</p-fieldset>
+
+
+<p-panel header="Información del Usuario" styleClass="mt-3">
+  <p-table [value]="users" [tableStyle]="{ 'min-width': '50rem' }">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Nombre</th>
+        <th>Email</th>
+        <th>Email Recuperación</th>
+        <th>Teléfono</th>
+        <th>Habilitado</th>
+        <th>Banner ID</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-u>
+      <tr (click)="onUserSelect(u)">
+        <td>{{ u.displayName }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.recoveryEmail || '-' }}</td>
+        <td>{{ u.telephoneNumber || '-' }}</td>
+        <td>{{ u.enabled ? 'Sí' : 'No' }}</td>
+        <td>{{ u.bannerId || '-' }}</td>
+
+      </tr>
+    </ng-template>
+  </p-table>
+</p-panel>
+
+<p-panel header="Lista de Roles y Unidades Asociadas" styleClass="mt-3">
+  <div class="flex flex-wrap">
+
+    <div class="border p-2 mr-4" style="width: 250px;">
+      <ul class="list-none p-0 m-0">
+        <li *ngFor="let role of rolesDisponibles" (click)="onSelectRole(role)" [ngClass]="{
+            'bg-blue-600 text-white': selectedRole?.idRole === role.idRole,
+            'cursor-pointer p-2 hover:bg-blue-100': true
+          }">
+          {{ role.nombre }}
+        </li>
+      </ul>
+    </div>
+
+
+    <div class="flex-grow">
+      <div *ngIf="selectedRole">
+        <div>
+          <strong>Rol asignado:</strong>
+          <ng-container *ngIf="selectedUser as user">
+            <span class="text-green-600 font-bold" *ngIf="(user.unidadesAsignadas || []).length > 0">SÍ</span>
+            <span class="text-red-500" *ngIf="(user.unidadesAsignadas || []).length === 0">NO</span>
+
+          </ng-container>
+          <span *ngIf="!selectedUser" class="text-gray-400 italic">Seleccione un usuario</span>
+        </div>
+      </div>
+
+      <ng-template #noUnitsFound>
+        <p class="p-2 italic text-gray-500">No se encontraron unidades asociadas al rol seleccionado.</p>
+      </ng-template>
+
+      <p-panel header="Unidades asociadas al rol seleccionado" styleClass="mt-3">
+        <ng-container *ngIf="unitsByRole.length > 0; else noUnitsFound">
+          <p-table [value]="unitsByRole" [tableStyle]="{ 'min-width': '40rem' }">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>ID Unidad</th>
+                <th>Nombre</th>
+                <th>Banner ID</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-unit>
+              <tr>
+                <td>{{ unit.idUnit }}</td>
+                <td>{{ unit.nombre }}</td>
+                <td>{{ unit.bannerId || '-' }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </ng-container>
+
+        <ng-template #noUnitsFound>
+          <p class="p-2 italic text-gray-500">No se encontraron unidades asociadas al rol seleccionado.</p>
+        </ng-template>
+      </p-panel>
+    </div>
+
+  </div>
+</p-panel>
+
+
+<p-button label="Guardar Cambios" icon="pi pi-save" class="mt-3 ml-2" [disabled]="!selectedRole || !users.length"
+  styleClass="mt-3" (onClick)="saveChanges()" />
+
+<p-button label="Cancelar" icon="pi pi-times" class="mt-3 ml-2" (onClick)="goHome()" />
+<p-toast position="top-right" [style]="{ width: '400px' }">
+</p-toast>
+
+<p-dialog [(visible)]="showConfirmationDialog" [header]="'Confirmación'" [modal]="true" [style]="{ width: '400px' }"
+  (onHide)="showConfirmationDialog = false">
+  <p>¿Está seguro de que desea asignar el rol seleccionado al usuario?</p>
+
+  <p-footer>
+    <p-button label="Cancelar" icon="pi pi-times" (onClick)="showConfirmationDialog = false" />
+    <p-button label="Confirmar" icon="pi pi-check" severity="primary" (onClick)="confirmRoleAssignment()" />
+  </p-footer>
+
+</p-dialog>
+
+<p-dialog [(visible)]="showSuccessDialog" [header]="'Éxito'" [modal]="true" [style]="{ width: '400px' }"
+  (onHide)="showSuccessDialog = false">
+  <p>El rol ha sido asignado exitosamente al usuario.</p>
+  <p-footer>
+    <p-button label="Aceptar" icon="pi pi-check" (onClick)="showSuccessDialog = false" />
+  </p-footer>
+</p-dialog>

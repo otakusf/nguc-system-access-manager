@@ -96,4 +96,8 @@ applications = signal<ApplicationDTO[]>([]);
   }
   this.showUserRoleUnit = true;
 }
+
+receiveDataUnit(event: any){
+    this.showUserRoleUnit = false;
+  }
 }

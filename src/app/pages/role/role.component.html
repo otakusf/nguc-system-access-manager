@@ -54,11 +54,11 @@
 
     <ng-template #header>
         <tr>
-            <!-- <th pSortableColumn="idRole">
+            <th pSortableColumn="idRole">
                 <span class="w-full inline-flex">
                     ID <p-sortIcon class="ml-auto" field="idRole" />
                 </span>
-            </th> -->
+            </th>
             <th pSortableColumn="nombre">
                 <span class="w-full inline-flex">
                     Nombre <p-sortIcon class="ml-auto" field="nombre" />
@@ -80,6 +80,7 @@
 
     <ng-template #body let-rol>
         <tr [pSelectableRow]="rol">
+            <td>{{ rol.idRole }}</td>
             <td>{{ rol.nombre }}</td>
             <td>{{ rol.descripcion }}</td>
 

@@ -11,6 +11,7 @@ import { Unit } from '../../declarations/interfaces/models/unit';
 import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
 import { UserRoleUnitRequestDTO } from '../../declarations/interfaces/DTOs/userRoleUnitRequest.dto';
 import { ApplicationAssignmentsDTO } from '../../declarations/interfaces/DTOs/applicationAssignments.dto';
+import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -36,6 +37,11 @@ export class UserRoleUnitService {
     return this.http.post<UserRoleUnitDTO>(`${this.baseUrl}/create`, data, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error creando user role unit')));
   }
+
+    bulkCreate(data: UserRoleUnitDTO[]): Observable<UserRoleUnitDTO[]> {
+  return this.http.post<UserRoleUnitDTO[]>(`${this.baseUrl}/bulk-create`, data, { headers: this.headers })
+    .pipe(catchError(error => this.handleError(error, 'Error creando múltiples asignaciones')));
+}
 
   update(id: number, data: UserRoleUnitDTO): Observable<UserRoleUnitDTO> {
     return this.http.put<UserRoleUnitDTO>(`${this.baseUrl}/update/${id}`, data, { headers: this.headers })
@@ -84,11 +90,11 @@ export class UserRoleUnitService {
   }
 
   findByAppEmailRoleUnit(idApp: number, email: string, idRole: number, idUnit: number): Observable<UserRoleUnitDTO> {
-    return this.http.get<UserRoleUnitDTO>(`${this.baseUrl}/findByIdAppEmailIdRoleIdAndUnitId`, {
-      params: { idApp, email, idRole, idUnit },
-      headers: this.headers
-    }).pipe(catchError(error => this.handleError(error, 'Error buscando con unidad')));
-  }
+  return this.http.get<UserRoleUnitDTO>(`${this.baseUrl}/findByIdAppEmailIdRoleIdAndUnitId`, {
+    params: { idApp, email, idRole, idUnit },
+    headers: this.headers
+  });
+}
 
   findRolesByAppCode(codigoApp: string): Observable<RoleDTO[]> {
     return this.http.get<RoleDTO[]>(`${this.baseUrl}/findRolesByAppCode/${codigoApp}`, { headers: this.headers })
@@ -185,9 +191,13 @@ export class UserRoleUnitService {
       .pipe(catchError(error => this.handleError(error, 'Error obteniendo asignaciones agrupadas')));
   }
 
-  bulkCreate(data: UserRoleUnitDTO[]): Observable<UserRoleUnitDTO[]> {
-  return this.http.post<UserRoleUnitDTO[]>(`${this.baseUrl}/bulk-create`, data, { headers: this.headers })
-    .pipe(catchError(error => this.handleError(error, 'Error creando múltiples asignaciones')));
+  getUnitsByApplicationAndRole(idApplication: number, idRole: number): Observable<UnitDTO[]> {
+  return this.http.get<UnitDTO[]>(`${this.baseUrl}/units/byApplicationAndRole`, {
+    params: { idApplication, idRole },
+    headers: this.headers
+  }).pipe(
+    catchError(error => this.handleError(error, 'Error obteniendo unidades por aplicación y rol'))
+  );
 }
 
 
