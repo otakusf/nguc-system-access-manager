@@ -1,0 +1,106 @@
+<div class="text-2xl font-bold mb-2"> Asignar Rol con Unidad(es) </div>
+
+<p-panel *ngIf="applicationInfo" [header]="'Aplicación: ' + applicationInfo.nombre">
+  <div class="p-2">
+    <div class="mb-2">
+      <strong>Código de Aplicación:</strong> {{ applicationInfo.idApplication }}
+    </div>
+    <div>
+      <strong>Código:</strong> {{ applicationInfo.codigoApp }}
+    </div>
+  </div>
+</p-panel>
+
+<p-table [value]="unassignedRoles" [rows]="5" [paginator]="true" [showCurrentPageReport]="true"
+  [tableStyle]="{ 'min-width': '50rem' }" #dt2
+  currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
+  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
+  [sortOrder]="1" styleClass="mt-3">
+
+  <ng-template #caption>
+    <div class="flex justify-between">
+
+      <div class="flex">
+        <p-iconfield iconPosition="left" class="ml-auto">
+
+          <p-inputicon>
+            <i class="pi pi-search"></i>
+          </p-inputicon>
+
+          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+            placeholder="Buscar" />
+        </p-iconfield>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <p-button (onClick)="goHome()" label="Regresar" icon="pi pi-arrow-left"></p-button>
+
+      </div>
+    </div>
+
+
+  </ng-template>
+
+
+  <ng-template #header>
+    <tr>
+      <th pSortableColumn="idRole">
+        <span class="w-full inline-flex">
+          ID <p-sortIcon class="ml-auto" field="idRole" />
+        </span>
+      </th>
+
+      <th pSortableColumn="nombre">
+        <span class="w-full inline-flex">
+          Nombre <p-sortIcon class="ml-auto" field="nombre" />
+        </span>
+      </th>
+
+      <th pSortableColumn="">
+        <span class="w-full inline-flex">
+          Unidades<p-sortIcon class="ml-auto" field="codigoApp" />
+        </span>
+      </th>
+
+      <th>
+        <span class="w-full inline-flex">
+          Acciones 
+        </span>
+      </th>
+
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-role>
+    <tr [pSelectableRow]="role">
+
+      <td>{{ role.idRole }}</td>
+      <td>{{ role.nombre }}</td>
+
+      <td>
+        <p-multiSelect [options]="allUnits" optionLabel="nombre" optionValue="idUnit"
+          [(ngModel)]="roleUnitSelection[role.idRole]" placeholder="Seleccionar la(s) unidad(es)" display="chip"
+          appendTo="body" [showToggleAll]="true">
+        </p-multiSelect>
+      </td>
+
+      <td>{{ role.Descripcion }}</td>
+
+
+      <td>
+        <p-button [rounded]="true" [text]="true" (onClick)="saveAssignment(idApplication, role.idRole)">
+          <ng-template #icon>
+            <span pTooltip="Asignar Rol con Unidad(s)" class="material-icons material-symbols-outlined">task_alt</span>
+          </ng-template>
+        </p-button>
+      </td>
+
+
+    </tr>
+  </ng-template>
+</p-table>
+
+
+<ng-template #noData>
+  <p>No hay aplicaciones disponibles.</p>
+</ng-template>

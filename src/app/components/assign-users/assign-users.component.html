@@ -1,7 +1,7 @@
 @if (!showUserRoleUnit) {
 <div class="text-2xl font-bold mb-2"> Listado de Aplicaciones </div>
 <p-table 
-[value]="applications()" [rows]="5" [paginator]="true" [selectionMode]="'single'"
+[value]="applications()" [rows]="10" [paginator]="true" [selectionMode]="'single'"
   [(selection)]="selectedApplication" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
   [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]"  

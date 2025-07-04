@@ -1,7 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { ApplicationService } from '../../services/application/application.service';
 import { CommonModule } from '@angular/common';
-import { ApplicationDTO } from '../../declarations/interfaces/DTOs/application.dto';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -26,6 +24,10 @@ import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
 import { RoleDTO } from '../../declarations/dto/RoleDTO';
 import { FieldsetModule } from 'primeng/fieldset';
+import { RoleService } from '../../services/role/role.service';
+import { MenuRoleService } from '../../services/menu-role/menu-role.service';
+import { RoleFormComponent } from '../../components/role-form/role-form.component';
+import { ApplicationsMenusComponent } from '../../components/applications-menus/applications-menus.component';
 
 
 @Component({
@@ -52,11 +54,135 @@ import { FieldsetModule } from 'primeng/fieldset';
       MultiSelectModule,
       IconFieldModule,
       InputIconModule,
-      FieldsetModule
+      FieldsetModule,
+      RoleFormComponent,
+      ApplicationsMenusComponent
     ],
   templateUrl: './menu-role.component.html',
   styleUrl: './menu-role.component.scss'
 })
 export class MenuRoleComponent {
+  roles = signal<RoleDTO[]>([]);
+  selectedRole = signal<RoleDTO | null>(null);
+  visible = false;
+  roleEdit = signal<RoleDTO>(this.initRole());
+  showAddMenuRole = false;
+
+  constructor(
+    private roleService: RoleService,
+    private messageService: MessageService,
+    private menuRoleService: MenuRoleService,
+    private router: Router   ) { }
   
+
+
+  ngOnInit() {
+    this.loadRoles();
+  }
+
+   onDialogConfirm(roleInfo: RoleDTO): void {
+    this.visible = false;
+  
+    if (!roleInfo.idRole || roleInfo.idRole === 0) {
+      this.createRole(roleInfo);
+    } else {
+      this.updateRole(roleInfo);
+    }
+  }
+
+  createRole(role: RoleDTO): void {
+       console.log('Role a crear:', role);
+      this.roleService.createRole(role).subscribe({
+        next: (response) => {
+          console.log('Aplicación creada:', response);
+          this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol creado correctamente.' });
+        },
+        error: (error) => {
+          console.error('Error al crear el Rol:', error);
+          this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo crear el Rol.' });
+        }
+      });
+    }
+  
+    updateRole(role: RoleDTO): void {
+      this.roleService.updateRole(role.idRole, role).subscribe({
+        next: (response) => {
+          console.log('Rol actualizado:', response);
+          this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol actualizado correctamente.' });
+        },
+        error: (error) => {
+          console.error('Error al actualizar el Rol:', error);
+          this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el Rol.' });
+        }
+      });
+    }
+  
+
+  loadRoles() {
+    this.roleService.getAllRoles().subscribe({
+      next: (roles) => {
+        this.roles.set(roles);
+      },
+      error: (error) => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al cargar los roles' });
+      }
+    });
+  }
+
+  onNewRole() {
+    this.selectedRole.set(this.initRole());
+    this.visible = true;
+    this.roleEdit.set(this.initRole());
+  }
+
+  initRole(): RoleDTO {
+    return {
+      idRole: 0,
+      nombre: '',
+      descripcion: ''
+    };
+  }
+
+  showRoleEdit(role: RoleDTO): void {
+      const updatedRole: RoleDTO = {
+        ...this.initRole(),
+        ...role
+      };
+      this.roleEdit.set(updatedRole);
+      this.visible = true;
+    }
+
+  deleteRole(idRole: number) {
+    this.roleService.deleteRole(idRole).subscribe({
+      next: () => {
+        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Rol eliminado correctamente' });
+        this.loadRoles();
+      },
+      error: (error) => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al eliminar el rol' });
+      }
+    });
+  }
+
+
+    goBackToApplications(): void {
+    this.router.navigate(['/applications']);
+    this.messageService.add({ key: 'layout-toast', severity: 'info', summary: 'Información', detail: 'Volviendo a la lista de aplicaciones.' });
+  }
+
+
+  onViewMenus() {
+    this.showAddMenuRole = true;
+    this.visible = false;
+  }
+
+
+
+  onViewRoles() {
+    this.router.navigate(['/role']);
+    this.messageService.add({ key: 'layout-toast', severity: 'info', summary: 'Información', detail: 'Volviendo a la lista de roles.' });
+  }
+
+
+
 }

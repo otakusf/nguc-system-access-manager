@@ -242,9 +242,14 @@ export class AssignMenuComponent {
   }
 
   goMenuRole() {
-    this.router.navigate(['/menu-role', this.idApplication]);
-    this.messageService.add({ key: 'layout-toast', severity: 'info', summary: 'Información', detail: 'Volviendo a la lista de roles de menú.' });
-  }
+  this.router.navigate(['/role', this.idApplication]);
+  this.messageService.add({
+    key: 'layout-toast',
+    severity: 'info',
+    summary: 'Información',
+    detail: 'Volviendo a la lista de roles.'
+  });
+}
 
 
 }

@@ -11,7 +11,7 @@ import { RoleComponent } from './pages/role/role.component';
 import { AssignMenuComponent } from './components/assign-menu/assign-menu.component';
 import { AccessUsersComponent } from './pages/access-users/access-users.component';
 import { AssignUsersComponent } from './components/assign-users/assign-users.component';
-import { Menu } from 'primeng/menu';
+
 
 export const routes: Routes = [
 

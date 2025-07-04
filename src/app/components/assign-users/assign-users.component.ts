@@ -60,7 +60,7 @@ import { UserRoleUnitComponent } from '../../pages/user-role-unit/user-role-unit
   styleUrl: './assign-users.component.scss'
 })
 export class AssignUsersComponent {
-applications = signal<ApplicationDTO[]>([]);
+  applications = signal<ApplicationDTO[]>([]);
   selectedApplication: ApplicationDTO | null = null;
   selectedRole: RoleDTO | null = null;
   visible = false;
@@ -68,8 +68,8 @@ applications = signal<ApplicationDTO[]>([]);
 
   constructor(
     private applicationService: ApplicationService,
-    private messageService: MessageService,
-    private router: Router) {
+    private messageService: MessageService
+  ) {
   }
 
   ngOnInit() {

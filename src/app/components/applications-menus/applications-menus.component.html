@@ -1,0 +1,87 @@
+<div class="text-2xl font-bold mb-2"> Asignar Menus y Sub Menus al Rol(es) </div>
+<p-table [value]="applicationMenus" [rows]="10" [paginator]="true"  [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+  currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
+  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
+  [sortOrder]="1">
+
+  <ng-template #caption>
+    <div class="flex justify-between">
+
+      <div class="flex">
+        <p-iconfield iconPosition="left" class="ml-auto">
+
+          <p-inputicon>
+            <i class="pi pi-search"></i>
+          </p-inputicon>
+
+          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+            placeholder="Buscar" />
+        </p-iconfield>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <p-button (onClick)="saveMenuRole()" label="Guardar" icon="pi pi-save"></p-button>
+        <p-button (onClick)="goHome()" label="Regresar" icon="pi pi-arrow-left"></p-button>
+      </div>
+    </div>
+
+
+  </ng-template>
+
+
+  <ng-template #header>
+    <tr>
+      <th pSortableColumn="idApplication">
+        <span class="w-full inline-flex">
+          Aplicacion <p-sortIcon class="ml-auto" field="idApplication" />
+        </span>
+      </th>
+
+      <th pSortableColumn="nombre">
+        <span class="w-full inline-flex">
+          Menus <p-sortIcon class="ml-auto" field="nombre" />
+        </span>
+      </th>
+
+      <th>
+        <span class="w-full inline-flex">
+          Acciones
+        </span>
+      </th>
+
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-app let-rowIndex="rowIndex">
+  <ng-container *ngFor="let menu of app.menus; let i = index">
+    <tr>
+      <td *ngIf="i === 0" [rowSpan]="app.menus.length">
+        {{ app.nombreAplicacion }}
+      </td>
+
+      <td>
+        <ng-container *ngIf="!menu.idPadre">
+          <b> {{ menu.nombre }}</b> 
+        </ng-container>
+        <ng-container *ngIf="menu.idPadre">
+          &nbsp;&nbsp;&nbsp;&nbsp;{{ menu.nombre }} 
+        </ng-container>
+      </td>
+
+      <td>
+        <p-button [rounded]="true" [text]="true" (onClick)="saveMenuRole()">
+          <ng-template #icon>
+            <span class="material-icons material-symbols-outlined" pTooltip="Asignar menú">task_alt</span>
+          </ng-template>
+        </p-button>
+      </td>
+    </tr>
+  </ng-container>
+</ng-template>
+</p-table>
+
+
+<ng-template #noData>
+  <td colspan="3">No hay aplicaciones disponibles con menús.</td>
+</ng-template>
+

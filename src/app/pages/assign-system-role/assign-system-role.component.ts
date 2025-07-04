@@ -1,4 +1,4 @@
-import { Component, Input, signal} from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -67,6 +67,9 @@ export class AssignSystemRoleComponent {
   showAddUnit = false;
   allUnits: UnitDTO[] = [];
   @Input() userEmail: string = '';
+  @Output() dataEmitter = new EventEmitter<any>();
+
+
 
 
   constructor(
@@ -83,8 +86,8 @@ export class AssignSystemRoleComponent {
     }
 
 
-  goHome() {
-    window.location.href = '/';
+   goHome(): void {
+    this.dataEmitter.emit(false);
   }
 
   loadAllAssignments(): void {
@@ -132,7 +135,6 @@ agregateSystem(assignment: UserRoleUnitDTO): void {
     return;
   }
 
-  // Validación extra por si algún dato clave no llega
   if (!assignment.idApplication || !assignment.idRole || !this.userEmail) {
     this.messageService.add({
       key: 'layout-toast',

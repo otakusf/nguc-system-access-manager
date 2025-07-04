@@ -17,7 +17,7 @@
 <p-table [value]="role()" [rows]="5" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
     [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-    [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10,25,50]">
+    [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10,25,50]" styleClass="mt-3">
 
 
     <ng-template #caption>
@@ -44,6 +44,7 @@
                 <p-button (onClick)="onNewRole()" label="Agregar" icon="pi pi-plus"></p-button>
                 <p-button (onClick)="onViewMenu()" label="Agregar Menu" icon="pi pi-align-justify"></p-button>
                 <p-button (onClick)="onViewUsers()" label="Ver Usuario" icon="pi pi-eye"></p-button>
+                <p-button (onClick)="goBackToApplications()" label="Regresar" icon="pi pi-arrow-left"></p-button>
             </div>
 
 

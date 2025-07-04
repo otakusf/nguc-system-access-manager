@@ -46,6 +46,19 @@ export class RoleService {
       .pipe(catchError(error => this.handleError(error, 'Error en endpoint de prueba')));
   }
 
+  getUnassignedRolesByAppAndEmail(idApplication: number, userEmail: string): Observable<RoleDTO[]> {
+  return this.http.get<RoleDTO[]>(`${this.baseUrl}/unassignedRoles`, {
+    headers: this.headers,
+    params: {
+      idApplication: idApplication.toString(),
+      email: userEmail
+    }
+  }).pipe(
+    catchError(error => this.handleError(error, 'Error obteniendo roles no asignados'))
+  );
+}
+
+
 
   private handleError(error: any, message: string) {
     console.error(message, error);

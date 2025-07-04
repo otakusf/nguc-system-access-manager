@@ -1,7 +1,9 @@
 @if(!userFound && !showAddSystem && !showAddUnit){
+
+<div class="text-2xl font-bold mb-2"> Administración de Usuarios, Roles y Unidades </div>
+
 <p-fieldset legend="Buscar Usuario">
   <div class="flex flex-wrap gap-4 mt-2">
-
     <div>
       <input type="text" pInputText [(ngModel)]="email" maxlength="50" placeholder="Ingrese username o Correo"
         class="w-full" (keydown.enter)="fetchAssignmentsByEmail()" />
@@ -18,6 +20,7 @@
 
 @if(showUser){
 
+ <div class="text-2xl font-bold mb-2"> Sistemas, Roles y Unidades Asignados al Usuario </div>
 
 @if(assignments().length > 0){
 <div class="flex items-center gap-2">
@@ -27,9 +30,6 @@
   <p-button (onClick)="goHome()" icon="pi pi-home" [rounded]="true" [text]="true"></p-button>
 </div>
 }
-
-<h3><b> Sistemas, roles y Unidades Asignados </b></h3>
-
 
 <p-table [value]="assignments()" [rows]="5" [paginator]="true" [showCurrentPageReport]="true"
   [tableStyle]="{ 'min-width': '50rem' }" #dt2
@@ -53,8 +53,9 @@
       </div>
 
       <div class="flex items-center gap-1">
-        <p-button (onClick)="onNewSysteam()" label="Agregar Sistema" icon="pi pi-plus"></p-button>
+        <p-button (onClick)="onNewSystem()" label="Agregar Sistema" icon="pi pi-plus"></p-button>
         <p-button (onClick)="onNewUnit()" label="Unidad" icon="pi pi-plus"></p-button>
+        <p-button (onClick)="goHome()" label="Regresar" icon="pi pi-arrow-left"></p-button>
       </div>
     </div>
 
@@ -88,7 +89,7 @@
 
 
   <ng-template #body let-assignment>
-    <tr [pSelectableRow]="assignment">
+    <tr *ngIf="assignment.nombreRol" [pSelectableRow]="assignment">
 
 
       <!-- SISTEMA  -->
@@ -102,13 +103,6 @@
             </ng-template>
           </p-button>
 
-          <p-button [rounded]="true" [text]="true" (onClick)="onDeleteSysteam(assignment)"
-            pTooltip="Eliminar Asignación">
-            <ng-template #icon>
-              <span class="material-icons material-symbols-outlined">block</span>
-            </ng-template>
-          </p-button>
-
         </div>
 
       </td>
@@ -118,14 +112,14 @@
       <td>
         <div class="flex items-center gap-2">
           {{ assignment.nombreRol }}
-          <p-button class="ml-auto" [rounded]="true" [text]="true" (onClick)="onAgregateRole(assignment)"
-            pTooltip="Agregar Rol">
+          <p-button class="ml-auto" [rounded]="true" [text]="true" (onClick)="onViewMenus(assignment)"
+            pTooltip="Ver MENUS">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">visibility</span>
             </ng-template>
           </p-button>
 
-          <p-button [rounded]="true" [text]="true" (onClick)="onDeleteSysteam(assignment)"
+          <p-button [rounded]="true" [text]="true" (onClick)="removeOnlyRole(assignment)"
             pTooltip="Eliminar Asignación">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">block</span>
@@ -138,7 +132,7 @@
       <td>
         <div class="flex items-center gap-2">
           {{ assignment.nombreUnidad }}
-          <p-button class="ml-auto" [rounded]="true" [text]="true" (onClick)="onDeleteSysteam(assignment)"
+          <p-button class="ml-auto" [rounded]="true" [text]="true" (onClick)="removeOnlyUnit(assignment)"
             pTooltip="Eliminar Asignación">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">block</span>
@@ -156,25 +150,57 @@
 </ng-template>
 }
 
-@if(showAddSystem){
-  @if(assignments().length > 0){
-<div class="flex items-center gap-2">
-  <span class="material-icons material-symbols-outlined">person</span>
-  <span class="text-lg font-semibold">{{ userFound ? 'Usuario: ' : 'Usuario No Encontrado' }}</span>
-  <h1> <b>{{ assignments()[0].email}}</b></h1>
-  <p-button (onClick)="goHome()" icon="pi pi-home" [rounded]="true" [text]="true"></p-button>
-</div>
+@if(showAddSystem || showAddRole) {
+  <div class="flex items-center gap-2 mb-3">
+    <span class="material-icons material-symbols-outlined">person</span>
+    <span class="text-lg font-semibold">Usuario:</span>
+    <h1><b>{{ userEmailSelected }}</b></h1>
+  </div>
 }
 
-<assign-system-role 
-(dataEmitter)="receiveDataUnit($event)" 
- *ngIf="showAddSystem"
-  [userEmail]="assignments()[0].email">>
+@if(showAddSystem) {
+  <assign-system-role 
+    *ngIf="showAddSystem"
+    [userEmail]="userEmailSelected"
+    (dataEmitter)="receiveDataUnit($event)">
+  </assign-system-role>
+}
 
-</assign-system-role>
+@if(showAddRole) {
+  <app-roles-units 
+    *ngIf="showAddRole"
+    [userEmail]="userEmailSelected"
+    [idApplication]="currentAssignment!.idApplication"
+    (dataEmitter)="receiveDataUnit($event)">
+  </app-roles-units>
 }
 
 
 @if(showAddUnit){
-<app-unit (dataEmitter)="receiveDataUnit($event)"> </app-unit>
+<app-unit 
+(dataEmitter)="receiveDataUnit($event)"
+> </app-unit>
 }
+
+
+
+<p-dialog header="Menús asignados" [(visible)]="assignedMenusVisible" [modal]="true" [style]="{ width: '60vw' }" [closable]="true">
+  <ng-template pTemplate="content">
+    <p-table [value]="menusAssigned()">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>ID Menu</th>
+          <th>Nombre</th>
+          <th>Ruta</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-menu>
+        <tr>
+          <td>{{ menu.idMenu }}</td>
+          <td>{{ menu.nombre }}</td>
+          <td>{{ menu.ruta }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </ng-template>
+</p-dialog>

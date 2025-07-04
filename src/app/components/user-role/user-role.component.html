@@ -1,7 +1,21 @@
+<div class="text-2xl font-bold mb-2"> Usuarios asignados al Rol </div>
+
+
+<p-panel *ngIf="roleInfo" [header]="'Rol: ' + roleInfo.nombre">
+  <div class="p-2">
+    <div class="mb-2">
+      <strong>Código de Rol:</strong> {{ roleInfo.idRole }}
+    </div>
+    <div>
+      <strong>Descripcion:</strong> {{ roleInfo.descripcion }}
+    </div>
+  </div>
+</p-panel>
+
 <p-table [value]="user()" [rows]="5" [paginator]="true" 
     [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-    [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10,25,50]">
+    [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10,25,50]" styleClass="mt-3">
 
 
     <ng-template #caption>

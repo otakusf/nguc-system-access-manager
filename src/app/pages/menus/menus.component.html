@@ -19,7 +19,7 @@
   [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
   [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idMenu'"
-  [sortOrder]="1">
+  [sortOrder]="1" styleClass="mt-3">
 
   <ng-template #caption>
     <div class="flex justify-between">
@@ -44,6 +44,7 @@
       <div class="flex items-center gap-1">
         <p-button (onClick)="onNewMenu()" label="Agregar Menú Principal" icon="pi pi-plus"></p-button>
         <p-button (onClick)="onNewSubMenu()" label="Agregar Submenú" icon="pi pi-bars"></p-button>
+        <p-button (onClick)="goBackToApplications()" label="Regresar" icon="pi pi-arrow-left"></p-button>
       </div>
 
     </div>

@@ -24,6 +24,9 @@ import { InputIconModule } from 'primeng/inputicon';
 import { UserDTO } from '../../declarations/interfaces/DTOs/user.dto';
 import { UserRoleUnitService } from '../../services/user-role-unit/user-role-unit.service';
 import { MessageService } from 'primeng/api';
+import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
+import { RoleService } from '../../services/role/role.service';
+import { PanelModule } from 'primeng/panel';
 
 @Component({
   selector: 'user-role',
@@ -50,6 +53,7 @@ import { MessageService } from 'primeng/api';
     IconFieldModule,
     InputIconModule,
     DropdownModule,
+    PanelModule
   ],
   templateUrl: './user-role.component.html',
   styleUrl: './user-role.component.scss'
@@ -60,11 +64,15 @@ export class UserRoleComponent {
   @Output() dataEmitter = new EventEmitter<boolean>();
   @Input() idApplication!: number;
   @Input() idRole!: number;
+  roleInfo?: RoleDTO;
+  
+  
 
 
   constructor(
     private userRoleUnitService: UserRoleUnitService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private roleService: RoleService
   ) { }
 
 
@@ -78,6 +86,7 @@ export class UserRoleComponent {
       return;
     }
     this.fetchUsersByAppAndRole();
+    this.loadRoleInfo(this.idRole);
   }
 
 
@@ -109,7 +118,21 @@ export class UserRoleComponent {
     });
   }
 
-
+  loadRoleInfo(id: number): void {
+    this.roleService.getRoleById(id).subscribe({
+      next: (role) => {
+        this.roleInfo = role;
+      },
+      error: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo obtener la información del rol.'
+        });
+      }
+    });
+  }
 
 
 }

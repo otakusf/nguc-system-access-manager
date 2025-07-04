@@ -153,17 +153,24 @@ export class UserRoleUnitService {
       .pipe(catchError(error => this.handleError(error, 'Error obteniendo unidades por email')));
   }
 
-  removeRoleAssignment(email: string, idApplication: number, idUnit: number, idRole?: number): Observable<any> {
-    let params = new HttpParams()
-      .set('email', email)
-      .set('idApplication', idApplication)
-      .set('idUnit', idUnit);
-    if (idRole) {
-      params = params.set('idRole', idRole);
-    }
-    return this.http.delete(`${this.baseUrl}/removeRoleAssignment`, { headers: this.headers, params })
-      .pipe(catchError(error => this.handleError(error, 'Error eliminando asignación de rol')));
+  removeRoleAssignment(email: string, idApplication: number, idUnit: number, idRole?: number): Observable<string> {
+  let params = new HttpParams()
+    .set('email', email)
+    .set('idApplication', idApplication)
+    .set('idUnit', idUnit);
+  if (idRole) {
+    params = params.set('idRole', idRole);
   }
+
+  return this.http.delete(`${this.baseUrl}/removeRoleAssignment`, {
+    headers: this.headers,
+    params,
+    responseType: 'text' 
+  }).pipe(
+    catchError(error => this.handleError(error, 'Error eliminando asignación de rol'))
+  );
+}
+
 
   getAssignmentsByEmail(email: string): Observable<UserRoleUnitDTO[]> {
     return this.http.get<UserRoleUnitDTO[]>(`${this.baseUrl}/assignmentsByEmail`, {
