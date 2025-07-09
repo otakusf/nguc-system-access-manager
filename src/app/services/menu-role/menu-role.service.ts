@@ -3,6 +3,7 @@ import { environment } from '../../../environments/environment';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { catchError, Observable, throwError } from 'rxjs';
 import { MenuRoleDTO } from '../../declarations/interfaces/DTOs/menuRole.dto';
+import { CreateMenuRoleDTO } from '../../declarations/interfaces/DTOs/createmenuRole.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -31,10 +32,10 @@ export class MenuRoleService {
       .pipe(catchError(error => this.handleError(error, 'Error creando MenuRole')));
   }
 
-  createMenuRoleList(menuRoles: MenuRoleDTO[]): Observable<MenuRoleDTO[]> {
-    return this.http.post<MenuRoleDTO[]>(`${this.baseUrl}/createList`, menuRoles, { headers: this.headers })
-      .pipe(catchError(error => this.handleError(error, 'Error creando múltiples MenuRole')));
-  }
+  createMenuRoleList(menuRoles: CreateMenuRoleDTO[]): Observable<any> {
+  return this.http.post<any>(`${this.baseUrl}/createList`, menuRoles, { headers: this.headers })
+    .pipe(catchError(error => this.handleError(error, 'Error creando múltiples MenuRole')));
+}
 
   updateMenuRole(id: number, menuRole: MenuRoleDTO): Observable<MenuRoleDTO> {
     return this.http.put<MenuRoleDTO>(`${this.baseUrl}/updateById/${id}`, menuRole, { headers: this.headers })

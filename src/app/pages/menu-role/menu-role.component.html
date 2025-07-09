@@ -1,10 +1,11 @@
 @if(!showAddMenuRole){
-  
-
-<div class="text-2xl font-bold mb-2"> Gestión de Menús y Roles  </div>
 
 
-<p-table [value]="roles()" [rows]="10" [paginator]="true" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+<div class="text-2xl font-bold mb-2"> Gestión de Menús y Roles </div>
+
+
+<p-table [value]="roles()" [rows]="10" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
+  [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
   [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
   [sortOrder]="1">
@@ -30,11 +31,6 @@
         <p-button (onClick)="goBackToApplications()" label="regresar" icon="pi pi-arrow-left"></p-button>
       </div>
     </div>
-
-
-    
-
-
   </ng-template>
 
 
@@ -94,7 +90,7 @@
 
 <p-dialog header="Crear/Editar Roles" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
 
-    <role-form [role]="roleEdit()" (onConfirm)="onDialogConfirm($event)"></role-form>
+  <role-form [role]="roleEdit()" (onConfirm)="onDialogConfirm($event)"></role-form>
 
 </p-dialog>
 
@@ -105,7 +101,9 @@
 
 
 @if(showAddMenuRole){
-  <app-applications-menus>
-  </app-applications-menus>
-
-  }
+<app-applications-menus 
+*ngIf="selectedRole()?.idRole"
+[idRole]="selectedRole()?.idRole"
+(dataEmitter)="receiveDataUnit($event)">
+</app-applications-menus>
+}

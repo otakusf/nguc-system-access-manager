@@ -28,7 +28,6 @@ import { MessageService } from 'primeng/api';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
 import { UnitService } from '../../services/unit/unit.service';
-import { Role } from '../../declarations/interfaces/models/role';
 import { RoleService } from '../../services/role/role.service';
 import { ApplicationDTO } from '../../declarations/interfaces/DTOs/application.dto';
 import { ApplicationService } from '../../services/application/application.service';

@@ -1,4 +1,5 @@
 <div class="text-2xl font-bold mb-2"> Asignar Menus y Sub Menus al Rol(es) </div>
+
 <p-table [value]="applicationMenus" [rows]="10" [paginator]="true"  [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
   [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
@@ -55,29 +56,25 @@
   <ng-template pTemplate="body" let-app let-rowIndex="rowIndex">
   <ng-container *ngFor="let menu of app.menus; let i = index">
     <tr>
+
       <td *ngIf="i === 0" [rowSpan]="app.menus.length">
         {{ app.nombreAplicacion }}
       </td>
 
-      <td>
-        <ng-container *ngIf="!menu.idPadre">
-          <b> {{ menu.nombre }}</b> 
-        </ng-container>
-        <ng-container *ngIf="menu.idPadre">
-          &nbsp;&nbsp;&nbsp;&nbsp;{{ menu.nombre }} 
-        </ng-container>
+      <td [ngClass]="{ 'font-bold': !menu.idPadre }">
+        <span *ngIf="menu.idPadre" class="ml-4"></span>
+        {{ menu.nombre }}
       </td>
 
-      <td>
-        <p-button [rounded]="true" [text]="true" (onClick)="saveMenuRole()">
-          <ng-template #icon>
-            <span class="material-icons material-symbols-outlined" pTooltip="Asignar menú">task_alt</span>
-          </ng-template>
-        </p-button>
+      <td class="text-center">
+        <p-checkbox [(ngModel)]="menu.checked" [binary]="true" 
+        [disabled]="menu.idPadre && !getMenuById(app, menu.idPadre)?.checked"></p-checkbox>
       </td>
     </tr>
   </ng-container>
 </ng-template>
+
+
 </p-table>
 
 

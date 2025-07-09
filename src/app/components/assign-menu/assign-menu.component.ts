@@ -30,8 +30,8 @@ import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 import { MenuRoleDTO } from '../../declarations/interfaces/DTOs/menuRole.dto';
 import { CheckboxModule } from 'primeng/checkbox';
 import { RoleService } from '../../services/role/role.service';
-import { RoleDTO } from '../../declarations/dto/RoleDTO';
 import { PanelModule } from 'primeng/panel';
+import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 
 
 @Component({
@@ -194,7 +194,7 @@ export class AssignMenuComponent {
   }
 
   goBackToApplications(): void {
-    this.router.navigate(['/applications']);
+    this.router.navigate(['/application']);
     this.messageService.add({ key: 'layout-toast', severity: 'info', summary: 'Información', detail: 'Volviendo a la lista de aplicaciones.' });
   }
 

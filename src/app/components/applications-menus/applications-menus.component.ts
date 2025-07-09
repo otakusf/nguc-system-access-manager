@@ -25,7 +25,10 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { PanelModule } from 'primeng/panel';
 import { ApplicationMenusDTO } from '../../declarations/interfaces/DTOs/applicationMenus.dto';
 import { TreeModule } from 'primeng/tree';
-import { TreeNode } from 'primeng/api';
+import { MessageService, TreeNode } from 'primeng/api';
+import { MenuRoleService } from '../../services/menu-role/menu-role.service';
+import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
+import { CreateMenuRoleDTO } from '../../declarations/interfaces/DTOs/createmenuRole.dto';
 
 
 @Component({
@@ -64,10 +67,17 @@ export class ApplicationsMenusComponent {
   errorMessage: string = '';
   @Output() dataEmitter = new EventEmitter<any>();
   treeMenus: TreeNode[] = [];
+  selectedMenus: any[] = [];
+  selectedMenusMap: { [idApp: number]: TreeNode<MenuDTO>[] } = {};
+  @Input() idRole?: number;
+
+
 
   constructor(
-    private menusService: MenusService
-  ) {}
+    private menusService: MenusService,
+    private menuRoleService: MenuRoleService,
+    private messageService: MessageService
+  ) { }
 
   ngOnInit(): void {
     this.loadApplicationsWithMenus();
@@ -89,27 +99,80 @@ export class ApplicationsMenusComponent {
     this.dataEmitter.emit(false);
   }
 
-  saveMenuRole(): void {
+saveMenuRole(): void {
+  if (this.idRole === undefined) {
+  this.errorMessage = 'No se ha recibido un rol válido.';
+  return;
+}
+
+const idRole = this.idRole; 
+const menusToAssign: CreateMenuRoleDTO[] = [];
+
+  this.applicationMenus.forEach(app => {
+    const tipoAplicacion = app.tipoAplicacion ?? 'WEB';
+
+    app.menus
+      .filter(menu => menu.checked)
+      .forEach(menu => {
+        menusToAssign.push({
+          idMenu: menu.idMenu,
+          idRole: idRole, 
+          tipoAplicacion: tipoAplicacion 
+        });
+      });
+  });
+
+  if (menusToAssign.length === 0) {
+    this.errorMessage = 'Debe seleccionar al menos un menú.';
+    return;
+  }
+  console.log('Payload enviado:', menusToAssign);
+
+  this.menuRoleService.createMenuRoleList(menusToAssign).subscribe({
+    next: () => {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'success',
+        summary: 'Éxito',
+        detail: 'Menús asignados correctamente.'
+      });
+      this.dataEmitter.emit(false);
+    },
+    error: (err: any) => {
+      this.errorMessage = 'Error al guardar asignaciones.';
+      console.error(err);
     }
-
-
-  buildTreeMenus() {
-  this.treeMenus = this.applicationMenus.map(app => {
-    return {
-      label: app.nombreAplicacion,
-      children: app.menus
-        .filter(menu => !menu.idPadre)
-        .map(parent => ({
-          label: parent.nombre,
-          data: parent,
-          children: app.menus
-            .filter(sub => sub.idPadre === parent.idMenu)
-            .map(sub => ({
-              label: sub.nombre,
-              data: sub
-            }))
-        }))
-    };
   });
 }
+
+
+
+
+ buildTreeMenus(): void {
+  this.applicationMenus.forEach(app => {
+    const parentMenus = app.menus.filter(menu => !menu.idPadre);
+
+    const tree: TreeNode<MenuDTO>[] = parentMenus.map(parent => ({
+      label: parent.nombre,
+      key: String(parent.idMenu),
+      data: parent,
+      children: app.menus
+        .filter(child => child.idPadre === parent.idMenu)
+        .map(child => ({
+          label: child.nombre,
+          key: String(child.idMenu),
+          data: child,
+          children: []
+        }))
+    }));
+
+    (app as any).treeMenus = tree;
+  });
+}
+
+getMenuById(app: ApplicationMenusDTO, idMenu: number): MenuDTO | undefined {
+  return app.menus.find(m => m.idMenu === idMenu);
+}
+
+
 }

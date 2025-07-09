@@ -22,42 +22,42 @@ import { MessageService } from 'primeng/api';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
-import { RoleDTO } from '../../declarations/dto/RoleDTO';
 import { FieldsetModule } from 'primeng/fieldset';
 import { RoleService } from '../../services/role/role.service';
 import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 import { RoleFormComponent } from '../../components/role-form/role-form.component';
 import { ApplicationsMenusComponent } from '../../components/applications-menus/applications-menus.component';
+import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 
 
 @Component({
   selector: 'app-menu-role',
-   imports: [
-      CommonModule,
-      FormsModule,
-      TableModule,
-      ButtonModule,
-      InputTextModule,
-      DatePickerModule,
-      SelectModule,
-      BreadcrumbModule,
-      ToggleSwitchModule,
-      FloatLabelModule,
-      ChipModule,
-      StepsModule,
-      PasswordModule,
-      OrderListModule,
-      TooltipModule,
-      CardModule,
-      DialogModule,
-      SelectButtonModule,
-      MultiSelectModule,
-      IconFieldModule,
-      InputIconModule,
-      FieldsetModule,
-      RoleFormComponent,
-      ApplicationsMenusComponent
-    ],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TableModule,
+    ButtonModule,
+    InputTextModule,
+    DatePickerModule,
+    SelectModule,
+    BreadcrumbModule,
+    ToggleSwitchModule,
+    FloatLabelModule,
+    ChipModule,
+    StepsModule,
+    PasswordModule,
+    OrderListModule,
+    TooltipModule,
+    CardModule,
+    DialogModule,
+    SelectButtonModule,
+    MultiSelectModule,
+    IconFieldModule,
+    InputIconModule,
+    FieldsetModule,
+    RoleFormComponent,
+    ApplicationsMenusComponent
+  ],
   templateUrl: './menu-role.component.html',
   styleUrl: './menu-role.component.scss'
 })
@@ -71,18 +71,17 @@ export class MenuRoleComponent {
   constructor(
     private roleService: RoleService,
     private messageService: MessageService,
-    private menuRoleService: MenuRoleService,
-    private router: Router   ) { }
-  
+    private router: Router) { }
+
 
 
   ngOnInit() {
     this.loadRoles();
   }
 
-   onDialogConfirm(roleInfo: RoleDTO): void {
+  onDialogConfirm(roleInfo: RoleDTO): void {
     this.visible = false;
-  
+
     if (!roleInfo.idRole || roleInfo.idRole === 0) {
       this.createRole(roleInfo);
     } else {
@@ -91,32 +90,32 @@ export class MenuRoleComponent {
   }
 
   createRole(role: RoleDTO): void {
-       console.log('Role a crear:', role);
-      this.roleService.createRole(role).subscribe({
-        next: (response) => {
-          console.log('Aplicación creada:', response);
-          this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol creado correctamente.' });
-        },
-        error: (error) => {
-          console.error('Error al crear el Rol:', error);
-          this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo crear el Rol.' });
-        }
-      });
-    }
-  
-    updateRole(role: RoleDTO): void {
-      this.roleService.updateRole(role.idRole, role).subscribe({
-        next: (response) => {
-          console.log('Rol actualizado:', response);
-          this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol actualizado correctamente.' });
-        },
-        error: (error) => {
-          console.error('Error al actualizar el Rol:', error);
-          this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el Rol.' });
-        }
-      });
-    }
-  
+    console.log('Role a crear:', role);
+    this.roleService.createRole(role).subscribe({
+      next: (response) => {
+        console.log('Aplicación creada:', response);
+        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol creado correctamente.' });
+      },
+      error: (error) => {
+        console.error('Error al crear el Rol:', error);
+        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo crear el Rol.' });
+      }
+    });
+  }
+
+  updateRole(role: RoleDTO): void {
+    this.roleService.updateRole(role.idRole, role).subscribe({
+      next: (response) => {
+        console.log('Rol actualizado:', response);
+        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol actualizado correctamente.' });
+      },
+      error: (error) => {
+        console.error('Error al actualizar el Rol:', error);
+        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el Rol.' });
+      }
+    });
+  }
+
 
   loadRoles() {
     this.roleService.getAllRoles().subscribe({
@@ -144,13 +143,13 @@ export class MenuRoleComponent {
   }
 
   showRoleEdit(role: RoleDTO): void {
-      const updatedRole: RoleDTO = {
-        ...this.initRole(),
-        ...role
-      };
-      this.roleEdit.set(updatedRole);
-      this.visible = true;
-    }
+    const updatedRole: RoleDTO = {
+      ...this.initRole(),
+      ...role
+    };
+    this.roleEdit.set(updatedRole);
+    this.visible = true;
+  }
 
   deleteRole(idRole: number) {
     this.roleService.deleteRole(idRole).subscribe({
@@ -165,17 +164,38 @@ export class MenuRoleComponent {
   }
 
 
-    goBackToApplications(): void {
-    this.router.navigate(['/applications']);
-    this.messageService.add({ key: 'layout-toast', severity: 'info', summary: 'Información', detail: 'Volviendo a la lista de aplicaciones.' });
+  goBackToApplications(): void {
+  this.router.navigate(['/application']);
+  this.messageService.add({
+    key: 'layout-toast',
+    severity: 'info',
+    summary: 'Información',
+    detail: 'Volviendo a la lista de aplicaciones.'
+  });
+}
+
+receiveDataUnit(data: any): void {
+  this.showAddMenuRole = false;
   }
+  
+
+    
 
 
-  onViewMenus() {
+
+  onViewMenus(): void {
+    if (!this.selectedRole()) {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'warn',
+        summary: 'Advertencia',
+        detail: 'Debe seleccionar un rol.'
+      });
+      return;
+    }
     this.showAddMenuRole = true;
     this.visible = false;
   }
-
 
 
   onViewRoles() {

@@ -24,9 +24,10 @@ import { MessageService } from 'primeng/api';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
-import { RoleDTO } from '../../declarations/dto/RoleDTO';
+
 import { FieldsetModule } from 'primeng/fieldset';
 import { UserRoleUnitComponent } from '../../pages/user-role-unit/user-role-unit.component';
+import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 
 
 @Component({
