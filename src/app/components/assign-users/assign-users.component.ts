@@ -66,6 +66,7 @@ export class AssignUsersComponent {
   selectedRole: RoleDTO | null = null;
   visible = false;
   showUserRoleUnit = false;
+  
 
   constructor(
     private applicationService: ApplicationService,

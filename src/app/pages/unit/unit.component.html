@@ -1,9 +1,15 @@
+<div class="text-2xl font-bold mb-2"> Administración de Unidades </div>
 <form [formGroup]="unitForm">
 
-   <div class="col-12">
-    <p-button icon="pi pi-home" [rounded]="true" [text]="true" (onClick)="goHome()"/>
-      <p-button label="Crear" (onClick)="createUnit()" icon="pi pi-plus" class="mr-2"></p-button>
-    </div>
+
+<div class="flex items-center justify-between gap-2 mb-2">
+  <p-button icon="pi pi-home" [rounded]="true" [text]="true" (onClick)="goHome()" />
+
+  <div class="flex gap-2 justify-end">
+    <p-button label="Crear" (onClick)="createUnit()" icon="pi pi-plus" class="mr-2"></p-button>
+    <p-button label="Regresar" (onClick)="goHome()" icon="pi pi-arrow-left" class="mr-2"></p-button>
+  </div>
+</div>
 
 
   <div class="grid grid-cols-2 gap-4 mt-4">

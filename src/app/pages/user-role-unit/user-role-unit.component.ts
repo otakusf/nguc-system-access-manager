@@ -19,6 +19,8 @@ import { ToastModule } from 'primeng/toast';
 import { UserRoleUnitDTO } from '../../declarations/interfaces/DTOs/userRoleUnit.dto';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { UserWithAssignments } from '../../declarations/interfaces/DTOs/UserWithAssignments';
+import { TagModule } from 'primeng/tag';
+import { CheckboxModule } from 'primeng/checkbox';
 @Component({
   selector: 'user-role-unit',
   standalone: true,
@@ -31,7 +33,9 @@ import { UserWithAssignments } from '../../declarations/interfaces/DTOs/UserWith
     InputTextModule,
     CommonModule,
     DialogModule,
-    ToastModule
+    ToastModule,
+    TagModule,
+    CheckboxModule
   ],
   templateUrl: './user-role-unit.component.html',
   styleUrl: './user-role-unit.component.scss'
@@ -229,55 +233,71 @@ export class UserRoleUnitComponent {
     });
   }
 
-  saveChanges(): void {
-    if (!this.selectedRole || this.unitsByRole.length === 0) return;
+  
+saveChanges(): void {
+  if (!this.selectedRole || this.unitsByRole.length === 0) return;
 
-    const assignmentsToCreate: UserRoleUnitDTO[] = [];
+  const assignmentsToCreate: UserRoleUnitDTO[] = [];
 
-    this.users.forEach(user => {
-      this.unitsByRole.forEach(unit => {
-        const yaAsignado = user.unidadesAsignadas?.includes(unit.idUnit);
-        if (!yaAsignado) {
-          assignmentsToCreate.push({
-            email: user.email,
-            idApplication: this.idApplication!,
-            idRole: this.selectedRole!.idRole!,
-            idUnit: unit.idUnit,
-            tipoAplicacion: 'WEB'
-          });
-        }
-      });
+  const selectedUsers = this.users.filter(user => user.selected);
+
+  if (selectedUsers.length === 0) {
+    this.messageService.add({
+      key: 'layout-toast',
+      severity: 'warn',
+      summary: 'Sin selección',
+      detail: 'Debes seleccionar al menos un usuario.'
     });
+    return;
+  }
 
-    if (assignmentsToCreate.length === 0) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'info',
-        summary: 'Sin cambios',
-        detail: 'Todos los usuarios ya tienen asignaciones existentes.'
-      });
-      return;
-    }
-
-    this.userRoleUnitService.bulkCreate(assignmentsToCreate).subscribe({
-      next: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'success',
-          summary: 'Éxito',
-          detail: 'Asignaciones creadas exitosamente.'
-        });
-      },
-      error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Error al guardar asignaciones.'
+  selectedUsers.forEach(user => {
+    this.unitsByRole.forEach(unit => {
+      const yaAsignado = user.unidadesAsignadas?.includes(unit.idUnit);
+      if (!yaAsignado) {
+        assignmentsToCreate.push({
+          email: user.email,
+          idApplication: this.idApplication!,
+          idRole: this.selectedRole!.idRole!,
+          idUnit: unit.idUnit,
+          tipoAplicacion: 'WEB'
         });
       }
     });
+  });
+
+  if (assignmentsToCreate.length === 0) {
+    this.messageService.add({
+      key: 'layout-toast',
+      severity: 'info',
+      summary: 'Sin cambios',
+      detail: 'Los usuarios seleccionados ya tienen asignaciones existentes.'
+    });
+    return;
   }
+
+  this.userRoleUnitService.bulkCreate(assignmentsToCreate).subscribe({
+    next: () => {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'success',
+        summary: 'Éxito',
+        detail: 'Asignaciones creadas exitosamente.'
+      });
+
+      selectedUsers.forEach(user => user.selected = false);
+    },
+    error: () => {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Error al guardar asignaciones.'
+      });
+    }
+  });
+}
+
 
 
   goHome(): void {
@@ -302,8 +322,4 @@ export class UserRoleUnitComponent {
       detail: `Rol ${this.selectedRole.nombre} asignado con éxito.`
     });
   }
-
-
-
-
 }

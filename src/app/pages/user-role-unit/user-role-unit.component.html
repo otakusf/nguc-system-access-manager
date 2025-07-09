@@ -29,7 +29,8 @@
 
 
 <p-panel header="Información del Usuario" styleClass="mt-3">
-  <p-table [value]="users" [tableStyle]="{ 'min-width': '50rem' }">
+  <p-table [value]="users" [tableStyle]="{ 'min-width': '50rem' }" [selectionMode]="'single'"
+    [(selection)]="selectedUser" [showCurrentPageReport]="true">
     <ng-template pTemplate="header">
       <tr>
         <th>Nombre</th>
@@ -38,17 +39,28 @@
         <th>Teléfono</th>
         <th>Habilitado</th>
         <th>Banner ID</th>
+        <th>
+        <span class="w-full">
+          Seleccionar Usuario para agregrar
+        </span>
+        </th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-u>
-      <tr (click)="onUserSelect(u)">
+      <tr [pSelectableRow]="u">
         <td>{{ u.displayName }}</td>
-        <td>{{ u.email }}</td>
-        <td>{{ u.recoveryEmail || '-' }}</td>
+        <td>
+          <p-tag icon="pi pi-envelope" severity="info" [value]="u.email"></p-tag>
+        </td>
+        <td>
+          <p-tag icon="pi pi-envelope" severity="info" [value]="u.recoveryEmail"></p-tag>
+        </td>
         <td>{{ u.telephoneNumber || '-' }}</td>
         <td>{{ u.enabled ? 'Sí' : 'No' }}</td>
         <td>{{ u.bannerId || '-' }}</td>
-
+        <td class="text-center">
+          <p-checkbox [(ngModel)]="u.selected" [binary]="true"></p-checkbox>    
+        </td>
       </tr>
     </ng-template>
   </p-table>
@@ -102,6 +114,7 @@
                 <td>{{ unit.nombre }}</td>
                 <td>{{ unit.bannerId || '-' }}</td>
               </tr>
+              
             </ng-template>
           </p-table>
         </ng-container>
@@ -110,6 +123,7 @@
           <p class="p-2 italic text-gray-500">No se encontraron unidades asociadas al rol seleccionado.</p>
         </ng-template>
       </p-panel>
+
     </div>
 
   </div>
