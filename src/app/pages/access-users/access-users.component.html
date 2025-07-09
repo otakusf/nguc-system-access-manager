@@ -5,8 +5,8 @@
 <p-fieldset legend="Buscar Usuario">
   <div class="flex flex-wrap gap-4 mt-2">
     <div>
-      <input type="text" pInputText [(ngModel)]="email" maxlength="50" placeholder="Ingrese username o Correo"
-        class="w-full" (keydown.enter)="fetchAssignmentsByEmail()" />
+      <input type="text" pInputText [(ngModel)]="email" maxlength="50" placeholder="Ingrese su nombre de usuario o correo electrónico"
+        class="w-full"  (input)="email = email.toLowerCase()" (keydown.enter)="fetchAssignmentsByEmail()" />
     </div>
 
     <div>
@@ -149,6 +149,11 @@
 </ng-template>
 }
 
+@if(showAddSystem) {
+  <div class="text-2xl font-bold mb-2"> Sistemas, Roles sin Asignar </div>
+}
+
+
 @if(showAddSystem || showAddRole) {
   <div class="flex items-center gap-2 mb-3">
     <span class="material-icons material-symbols-outlined">person</span>
@@ -158,13 +163,10 @@
 }
 
 @if(showAddSystem) {
-  
   <assign-system-role 
     *ngIf="showAddSystem"
     [userEmail]="userEmailSelected"
     (dataEmitter)="receiveDataUnit($event)">
-
-
   </assign-system-role>
 }
 

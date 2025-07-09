@@ -108,7 +108,7 @@ export class AccessUsersComponent {
         key: 'layout-toast',
         severity: 'warn',
         summary: 'Correo requerido',
-        detail: 'Por favor, ingresa un correo electrónico o Username válido'
+        detail: 'Por favor, ingresa un correo electrónico o nombre de Usuario valido.'
       });
       this.userFound = false;
       return;
