@@ -33,6 +33,7 @@ import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
 import { RolesUnitsComponent } from '../../components/roles-units/roles-units.component';
+import { TagModule } from 'primeng/tag';
 
 
 @Component({
@@ -63,7 +64,8 @@ import { RolesUnitsComponent } from '../../components/roles-units/roles-units.co
     UnitComponent,
     MessagesModule,
     AssignSystemRoleComponent,
-    RolesUnitsComponent
+    RolesUnitsComponent,
+    TagModule
   ],
   templateUrl: './access-users.component.html',
   styleUrl: './access-users.component.scss'

@@ -70,7 +70,8 @@ export class AssignUsersComponent {
 
   constructor(
     private applicationService: ApplicationService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private router: Router
   ) {
   }
 
@@ -102,4 +103,15 @@ export class AssignUsersComponent {
 receiveDataUnit(event: any){
     this.showUserRoleUnit = false;
   }
+  
+  goBackToApplications(): void {
+  this.router.navigate(['/application']);
+  this.messageService.add({
+    key: 'layout-toast',
+    severity: 'info',
+    summary: 'Información',
+    detail: 'Volviendo a la lista de aplicaciones.'
+  });
+}
+
 }
