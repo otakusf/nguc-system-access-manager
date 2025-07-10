@@ -8,7 +8,6 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ApplicationService } from '../../services/application/application.service';
 import { MessageService } from 'primeng/api';
-import { Router } from '@angular/router';
 import { ApplicationDTO } from '../../declarations/interfaces/DTOs/application.dto';
 
 @Component({
@@ -57,7 +56,7 @@ export class CrudApplicationComponent {
         this.applicationForm = this.fb.group({
         nombre: ['', Validators.required],
         descripcion: ['', Validators.required],
-        url: ['', Validators.required],
+        url: [''],
         urlAlternativo: [''],
         subDominio: [''],
         urlImagen: [''],
@@ -75,9 +74,16 @@ export class CrudApplicationComponent {
 
   onNewApplication(): void {
   if (this.applicationForm.invalid) {
-    this.applicationForm.markAllAsTouched();
-    return;
-  }
+  this.applicationForm.markAllAsTouched();
+  this.messageService.add({
+    key: 'layout-toast',
+    severity: 'warn',
+    summary: 'Campos incompletos',
+    detail: 'Por favor, complete los campos obligatorios antes de guardar.'
+  });
+  return;
+}
+
   const formValue: ApplicationDTO = this.applicationForm.value;
 
   if (this.application && formValue.idApplication) {

@@ -1,25 +1,27 @@
-<form [formGroup]="applicationForm" >
+<form [formGroup]="applicationForm">
 
-<div class="text-2xl font-bold mb-2"> Creación de Sistema Aplicativo </div>
-
-  <div class="col-12 mb-2" style="display: flex; justify-content: flex-end;">
-    <p-button icon="pi pi-home" [rounded]="true" [text]="true" (onClick)="goHome()"></p-button>
-    <p-button label="Guardar" icon="pi pi-save" class="ml-2" (onClick)="onNewApplication()"></p-button>
-    <p-button label="Cancelar" severity="danger" class="ml-2" (onClick)="onCancelClick()"></p-button>
-  </div>
+  <div class="text-2xl font-bold mb-2"> Creación de Aplicativo </div>
 
   <div class="grid grid-cols-2 gap-4 mt-4">
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Nombre *</div>
       <input pInputText type="text" formControlName="nombre" />
+      <small class="text-red-500"
+        *ngIf="applicationForm.get('nombre')?.touched && applicationForm.get('nombre')?.invalid">
+        El campo nombre es obligatorio.
+      </small>
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Descripción *</div>
       <input pInputText type="text" formControlName="descripcion" />
+      <small class="text-red-500"
+        *ngIf="applicationForm.get('descripcion')?.touched && applicationForm.get('descripcion')?.invalid">
+        El campo descripción es obligatorio.
+      </small>
     </div>
- 
+
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">URL</div>
       <input pInputText type="url" formControlName="url" />
@@ -53,3 +55,10 @@
 
   </div>
 </form>
+
+<div class="col-12 mb-2" style="display: flex; justify-content: flex-end;">
+
+  <p-button label="Guardar" icon="pi pi-save" class="ml-2" (onClick)="onNewApplication()"></p-button>
+  <p-button label="Cancelar" severity="danger" class="ml-2" (onClick)="onCancelClick()"></p-button>
+  <p-button label="Regresar" icon="pi pi-arrow-left" class="ml-2" (onClick)="goHome()"></p-button>
+</div>

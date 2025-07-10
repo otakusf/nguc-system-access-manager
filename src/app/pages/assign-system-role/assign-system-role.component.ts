@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, signal} from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -69,124 +69,117 @@ export class AssignSystemRoleComponent {
   @Input() userEmail: string = '';
   @Output() dataEmitter = new EventEmitter<any>();
 
-
-
-
   constructor(
-
     private unitService: UnitService,
     private userRoleUnitService: UserRoleUnitService,
     private messageService: MessageService
-    
-    ) {}
 
-    ngOnInit(): void {
-      this.loadAllAssignments(); 
-      this.loadAllUnits();
-    }
+  ) { }
+
+  ngOnInit(): void {
+    this.loadAllAssignments();
+    this.loadAllUnits();
+  }
 
 
-   goHome(): void {
+  goHome(): void {
     this.dataEmitter.emit(false);
   }
 
   loadAllAssignments(): void {
-  this.userRoleUnitService.getGroupedAssignments().subscribe({
-    next: (res) => {
-      this.assignments.set(res);
-      this.userFound = true;
+    this.userRoleUnitService.getGroupedAssignments().subscribe({
+      next: (res) => {
+        this.assignments.set(res);
+        this.userFound = true;
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'success',
+          summary: 'Carga completa',
+          detail: 'Sistemas agrupados cargados correctamente'
+        });
+      },
+      error: (err) => {
+        console.error('Error al cargar los sistemas agrupados', err);
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudieron cargar los sistemas agrupados'
+        });
+      }
+    });
+  }
+
+  loadAllUnits(): void {
+    this.unitService.getAllUnits().subscribe(units => {
+      this.allUnits = units;
+    });
+  }
+
+
+
+  agregateSystem(assignment: UserRoleUnitDTO): void {
+    const unidades = assignment.unidadesSeleccionadas ?? [];
+
+    if (unidades.length === 0) {
       this.messageService.add({
         key: 'layout-toast',
-        severity: 'success',
-        summary: 'Carga completa',
-        detail: 'Sistemas agrupados cargados correctamente'
+        severity: 'warn',
+        summary: 'Unidades no seleccionadas',
+        detail: 'Seleccione al menos una unidad antes de asignar.'
       });
-    },
-    error: (err) => {
-      console.error('Error al cargar los sistemas agrupados', err);
+      return;
+    }
+
+    if (!assignment.idApplication || !assignment.idRole || !this.userEmail) {
       this.messageService.add({
         key: 'layout-toast',
         severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudieron cargar los sistemas agrupados'
+        summary: 'Datos faltantes',
+        detail: 'No se puede crear la asignación porque faltan datos clave.'
       });
+      return;
     }
-  });
-}
 
-loadAllUnits(): void {
-  this.unitService.getAllUnits().subscribe(units => {
-    this.allUnits = units;
-  });
-}
+    const payload: UserRoleUnitDTO[] = unidades.map(idUnidad => ({
+      idApplication: assignment.idApplication,
+      idRole: assignment.idRole,
+      idUnit: idUnidad,
+      email: this.userEmail,
+      tipoAplicacion: assignment.tipoAplicacion ?? 'WEB'
+    }));
 
-
-
-agregateSystem(assignment: UserRoleUnitDTO): void {
-  const unidades = assignment.unidadesSeleccionadas ?? [];
-
-  if (unidades.length === 0) {
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'warn',
-      summary: 'Unidades no seleccionadas',
-      detail: 'Seleccione al menos una unidad antes de asignar.'
+    this.userRoleUnitService.bulkCreate(payload).subscribe({
+      next: (res) => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'success',
+          summary: 'Asignación exitosa',
+          detail: `Se asignaron ${res.length} unidad(es) correctamente.`
+        });
+        this.loadAllAssignments();
+        this.visible = false;
+      },
+      error: (err) => {
+        console.error('Error al asignar unidades:', err);
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo completar la asignación.'
+        });
+      }
     });
-    return;
   }
 
-  if (!assignment.idApplication || !assignment.idRole || !this.userEmail) {
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'error',
-      summary: 'Datos faltantes',
-      detail: 'No se puede crear la asignación porque faltan datos clave.'
-    });
-    return;
+
+  cancelDialog(): void {
+    this.visible = false;
+    this.selectAssignment = null;
+    this.showAddSystem = false;
+    this.showAddUnit = false;
+
   }
-
-  const payload: UserRoleUnitDTO[] = unidades.map(idUnidad => ({
-    idApplication: assignment.idApplication,
-    idRole: assignment.idRole,
-    idUnit: idUnidad,
-    email: this.userEmail,
-    tipoAplicacion: assignment.tipoAplicacion ?? 'WEB'
-  }));
-
-  this.userRoleUnitService.bulkCreate(payload).subscribe({
-    next: (res) => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'success',
-        summary: 'Asignación exitosa',
-        detail: `Se asignaron ${res.length} unidad(es) correctamente.`
-      });
-      this.loadAllAssignments();
-      this.visible = false;
-    },
-    error: (err) => {
-      console.error('Error al asignar unidades:', err);
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo completar la asignación.'
-      });
-    }
-  });
-}
-
-
-cancelDialog(): void {
-  this.visible = false;
-  this.selectAssignment = null;
-  this.showAddSystem = false;
-  this.showAddUnit = false;
-
-}
-
-
-
 
 
 }

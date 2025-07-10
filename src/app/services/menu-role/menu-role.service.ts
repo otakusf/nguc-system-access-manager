@@ -4,6 +4,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { catchError, Observable, throwError } from 'rxjs';
 import { MenuRoleDTO } from '../../declarations/interfaces/DTOs/menuRole.dto';
 import { CreateMenuRoleDTO } from '../../declarations/interfaces/DTOs/createmenuRole.dto';
+import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -33,9 +34,9 @@ export class MenuRoleService {
   }
 
   createMenuRoleList(menuRoles: CreateMenuRoleDTO[]): Observable<any> {
-  return this.http.post<any>(`${this.baseUrl}/createList`, menuRoles, { headers: this.headers })
-    .pipe(catchError(error => this.handleError(error, 'Error creando múltiples MenuRole')));
-}
+    return this.http.post<any>(`${this.baseUrl}/createList`, menuRoles, { headers: this.headers })
+      .pipe(catchError(error => this.handleError(error, 'Error creando múltiples MenuRole')));
+  }
 
   updateMenuRole(id: number, menuRole: MenuRoleDTO): Observable<MenuRoleDTO> {
     return this.http.put<MenuRoleDTO>(`${this.baseUrl}/updateById/${id}`, menuRole, { headers: this.headers })
@@ -50,7 +51,7 @@ export class MenuRoleService {
 
   deleteByMenusAndRole(idRole: number, idMenus: number[]): Observable<string> {
     const body = { idRole, idMenus };
-    return this.http.post <string>(`${this.baseUrl}/deleteByMenusAndRole`, body, { headers: this.headers })
+    return this.http.post<string>(`${this.baseUrl}/deleteByMenusAndRole`, body, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error eliminando por menús y rol')));
   }
 
@@ -78,6 +79,12 @@ export class MenuRoleService {
     );
   }
 
+  findRolesByApplication(idApplication: number): Observable<RoleDTO[]> {
+    return this.http.get<RoleDTO[]>(`${this.baseUrl}/findRolesByApplication/${idApplication}`, { headers: this.headers })
+      .pipe(
+        catchError(error => this.handleError(error, 'Error obteniendo roles por aplicación'))
+      );
+  }
 
 
   testConnection(): Observable<string> {

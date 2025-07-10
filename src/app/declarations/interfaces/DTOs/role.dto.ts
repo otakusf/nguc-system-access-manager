@@ -3,5 +3,4 @@ export interface RoleDTO {
     nombre: string;
     descripcion: string;
     asignado?: boolean;
-    tipoAplicacion?: string;
   }
