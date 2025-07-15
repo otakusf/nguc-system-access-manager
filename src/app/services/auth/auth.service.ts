@@ -70,9 +70,6 @@ export class AuthService {
 
     this.idenfitication = decoded.cedula!;
 
-    //FIXME: remove this once data is ok
-    if (this.idenfitication.length == 9)
-      this.idenfitication = '0' + this.idenfitication;
 
     return this.idenfitication;
   }

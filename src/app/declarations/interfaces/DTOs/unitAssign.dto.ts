@@ -3,5 +3,5 @@ export interface UnitAssignDTO {
   nombre: string;
   descripcion: string;
   bannerId: string;
-  selected?: boolean; 
-   }
+  selected?: boolean;
+}
