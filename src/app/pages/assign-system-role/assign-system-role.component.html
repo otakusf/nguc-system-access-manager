@@ -37,7 +37,7 @@
         <td>{{ assignment.nombreRol }}</td>
 
         <td>
-          <p-multiSelect [options]="allUnits" optionLabel="nombre" optionValue="idUnit"
+          <p-multiSelect [options]="allUnits" optionLabel="nombre" optionValue="idUnit" appendTo="body"
             [(ngModel)]="assignment.unidadesSeleccionadas" placeholder="Seleccionar la(s) unidad(es)" display="chip"
             [showToggleAll]="true">
           </p-multiSelect>

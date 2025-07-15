@@ -12,3 +12,7 @@ export interface UnitDTO {
   idUnidadPadre: number;
   idTypeUnit: number;
 }
+
+export interface UnitWithSelection extends UnitDTO {
+  unidadesSeleccionadas: boolean;
+}
