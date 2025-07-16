@@ -116,6 +116,7 @@ export class ApplicationComponent {
 
 
   onNewApplication(): void {
+    this.selectedApplication = null;
     this.showAddApplication = true;
     this.visible = true;
   }

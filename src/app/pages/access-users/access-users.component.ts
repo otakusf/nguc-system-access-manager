@@ -145,7 +145,9 @@ export class AccessUsersComponent {
   }
 
   goHome(): void {
-    this.dataEmitter.emit(false);
+    this.showUser = false;
+    this.userFound = false;
+    this.email = '';
   }
 
   onNewSystem() {
