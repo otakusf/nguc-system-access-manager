@@ -9,6 +9,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { tokenInterceptor } from './interceptors';
 import { environmentToken } from './services/tokens';
 import { MessageService } from 'primeng/api';
+import { HashLocationStrategy, LocationStrategy } from '@angular/common';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -27,6 +28,7 @@ export const appConfig: ApplicationConfig = {
     }),
     {provide: environmentToken, useValue: environment},
     {provide: 'environment', useValue: environment},
+    {provide: LocationStrategy, useClass: HashLocationStrategy },
     provideHttpClient(
       withInterceptors([tokenInterceptor])
     ),
