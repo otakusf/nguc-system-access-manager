@@ -1,4 +1,4 @@
-import { ExtraOptions, Routes } from '@angular/router';
+import { ExtraOptions, RouterModule, Routes } from '@angular/router';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { accessGuard } from './guards/access-guard/access-guard.guard';
 import { SsoCallbackComponent } from './pages/sso-callback/sso-callback/sso-callback.component';
@@ -11,6 +11,7 @@ import { RoleComponent } from './pages/role/role.component';
 import { AssignMenuComponent } from './components/assign-menu/assign-menu.component';
 import { AccessUsersComponent } from './pages/access-users/access-users.component';
 import { AssignUsersComponent } from './components/assign-users/assign-users.component';
+import { NgModule } from '@angular/core';
 
 const routerOptions: ExtraOptions = {
     anchorScrolling: 'enabled',
@@ -74,3 +75,9 @@ export const routes: Routes = [
   },
   { path: '**', redirectTo: '/error', pathMatch: 'full' },
 ];
+
+@NgModule({
+    imports: [RouterModule.forRoot(routes, routerOptions)],
+    exports: [RouterModule]
+  })
+  export class AppRoutingModule { }
