@@ -1,4 +1,4 @@
-import { ExtraOptions, Routes } from '@angular/router';
+import { ExtraOptions, RouterModule, Routes } from '@angular/router';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { accessGuard } from './guards/access-guard/access-guard.guard';
 import { SsoCallbackComponent } from './pages/sso-callback/sso-callback/sso-callback.component';
@@ -12,10 +12,6 @@ import { AssignMenuComponent } from './components/assign-menu/assign-menu.compon
 import { AccessUsersComponent } from './pages/access-users/access-users.component';
 import { AssignUsersComponent } from './components/assign-users/assign-users.component';
 
-const routerOptions: ExtraOptions = {
-    anchorScrolling: 'enabled',
-    useHash:true
-};
 
 export const routes: Routes = [
 

@@ -28,7 +28,6 @@ export const appConfig: ApplicationConfig = {
     }),
     {provide: environmentToken, useValue: environment},
     {provide: 'environment', useValue: environment},
-    {provide: LocationStrategy, useClass: HashLocationStrategy },
     provideHttpClient(
       withInterceptors([tokenInterceptor])
     ),
