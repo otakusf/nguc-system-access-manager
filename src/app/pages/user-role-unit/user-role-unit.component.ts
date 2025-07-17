@@ -132,6 +132,13 @@ export class UserRoleUnitComponent {
     });
   }
 
+  onEmailInput(event: Event) {
+  const target = event.target as HTMLInputElement | null;
+  if (target) {
+    this.email = target.value.toLowerCase();
+  }
+}
+
 
   fetchAssignmentsByEmail(): void {
     const trimmedEmail = this.email.trim();

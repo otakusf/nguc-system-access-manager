@@ -27,6 +27,7 @@ import { MessageService } from 'primeng/api';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { RoleService } from '../../services/role/role.service';
 import { PanelModule } from 'primeng/panel';
+import { AuthService } from '../../services/auth/auth.service';
 
 @Component({
   selector: 'user-role',
@@ -69,7 +70,8 @@ export class UserRoleComponent {
   constructor(
     private userRoleUnitService: UserRoleUnitService,
     private messageService: MessageService,
-    private roleService: RoleService
+    private roleService: RoleService,
+    private authService: AuthService // Assuming AuthService is imported and used for authentication checks
   ) { }
 
 
@@ -88,6 +90,8 @@ export class UserRoleComponent {
 
 
   fetchUsersByAppAndRole(): void {
+
+    
 
     this.userRoleUnitService.getEmailsByApplicationAndRole(this.idApplication, this.idRole).subscribe({
       next: (correos) => {
