@@ -1,5 +1,4 @@
 export const environment = {
-    ENV: 'local',
     ENV_APP_ID: 49,
     ENV_APP_CODE: 'c80319a1f3d296eba6ce1c0d8bbc086e',
     ENV_APP_BASE_URL: 'localhost:4200/', // Depende de donde se despliega
