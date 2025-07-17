@@ -54,7 +54,7 @@ import { PanelModule } from 'primeng/panel';
     InputIconModule,
     DropdownModule,
     PanelModule
-  ],
+],
   templateUrl: './user-role.component.html',
   styleUrl: './user-role.component.scss'
 })
@@ -65,9 +65,6 @@ export class UserRoleComponent {
   @Input() idApplication!: number;
   @Input() idRole!: number;
   roleInfo?: RoleDTO;
-  
-  
-
 
   constructor(
     private userRoleUnitService: UserRoleUnitService,
@@ -91,28 +88,25 @@ export class UserRoleComponent {
 
 
   fetchUsersByAppAndRole(): void {
-    this.messageService.add({
-      key: 'layout-toast', severity: 'info', summary: 'Cargando', detail: 'Obteniendo usuarios asignados...', life: 4000
-    });
 
-    this.userRoleUnitService.getUsersByApplicationAndRole(this.idApplication, this.idRole).subscribe({
-      next: (usuarios) => {
-        if (!usuarios || usuarios.length === 0) {
+    this.userRoleUnitService.getEmailsByApplicationAndRole(this.idApplication, this.idRole).subscribe({
+      next: (correos) => {
+        if (!correos || correos.length === 0) {
           this.messageService.add({
-            key: 'layout-toast', severity: 'warn', summary: 'Sin usuarios', detail: 'No existen usuarios asignados a este rol.'
+            key: 'layout-toast', severity: 'warn', summary: 'Sin correos', detail: 'No existen correos asignados a este rol.'
           });
           this.user.set([]);
         } else {
-          this.user.set(usuarios);
+          this.user.set(correos.map(email => ({ email } as UserDTO)));
           this.messageService.add({
-            key: 'layout-toast', severity: 'success', summary: 'Usuarios cargados', detail: `Se encontraron ${usuarios.length} usuario(s).`
+            key: 'layout-toast', severity: 'success', summary: 'Correos cargados', detail: `Se encontraron ${correos.length} correo(s).`
           });
         }
       },
       error: (error) => {
-        console.error('Error al obtener usuarios:', error);
+        console.error('Error al obtener correos:', error);
         this.messageService.add({
-          key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'Error al obtener usuarios asignados.'
+          key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'Error al obtener correos asignados.'
         });
       }
     });

@@ -28,6 +28,7 @@ import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 import { RoleFormComponent } from '../../components/role-form/role-form.component';
 import { ApplicationsMenusComponent } from '../../components/applications-menus/applications-menus.component';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
+import { LoadingFrogComponent } from '../../components/loading-frog/loading-frog/loading-frog.component';
 
 
 @Component({
