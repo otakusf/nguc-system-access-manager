@@ -171,7 +171,20 @@ export class UserRoleUnitComponent {
         //   });
         //   return;
         // }
-        this.users.push(extendedUser);
+        if (!this.selectedRole || this.unitsByRole.length === 0) {
+          this.users.push(extendedUser);
+
+          this.messageService.add({
+            key: 'layout-toast',
+            severity: 'success',
+            summary: 'Usuario encontrado',
+            detail: `Información cargada para ${user.displayName}`
+          });
+
+          this.email = '';
+          return;
+        }
+
 
         const checks = this.unitsByRole.map(unit =>
           this.userRoleUnitService

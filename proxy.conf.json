@@ -1,6 +1,6 @@
 {
-  "/api": {
-    "target": "https://desa-k8s.ucuenca.edu.ec/ms/users",
+  "/ms/users/api": {
+    "target": "https://desa-k8s.ucuenca.edu.ec",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
