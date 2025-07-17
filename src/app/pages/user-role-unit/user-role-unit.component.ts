@@ -157,18 +157,21 @@ export class UserRoleUnitComponent {
         const extendedUser: UserWithAssignments = {
           ...user,
           unidadesAsignadas: [],
-          asignado: false
+          asignado: false,
+          unidadesSeleccionadas: [],
+          roleUnitsMap: {}
         };
 
-        if (!this.selectedRole || this.unitsByRole.length === 0) {
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'warn',
-            summary: 'Faltan datos',
-            detail: 'Debes seleccionar un rol con unidades para validar asignaciones.'
-          });
-          return;
-        }
+        // if (!this.selectedRole || this.unitsByRole.length === 0) {
+        //   this.messageService.add({
+        //     key: 'layout-toast',
+        //     severity: 'warn',
+        //     summary: 'Faltan datos',
+        //     detail: 'Debes seleccionar un rol con unidades para validar asignaciones.'
+        //   });
+        //   return;
+        // }
+        this.users.push(extendedUser);
 
         const checks = this.unitsByRole.map(unit =>
           this.userRoleUnitService
@@ -239,9 +242,10 @@ export class UserRoleUnitComponent {
       next: (roles) => {
         this.rolesDisponibles = roles;
 
-        if (roles.length > 0) {
-          this.onSelectRole(roles[0]);
-        }
+        // if (roles.length > 0) {
+        //   this.onSelectRole(roles[0]);
+        // }
+        this.selectedRole = null;
       },
       error: () => {
         this.messageService.add({
@@ -267,7 +271,7 @@ export class UserRoleUnitComponent {
 
             this.users.forEach(user => {
               user.unidadesAsignadas = [];
-              
+
               user.asignado = false;
             });
 
@@ -304,7 +308,7 @@ export class UserRoleUnitComponent {
 
               user.roleUnitsMap![role.idRole!] = roleAssignments;
               user.unidadesAsignadas = roleAssignments;
-              user.unidadesSeleccionadas = [...roleAssignments]; 
+              user.unidadesSeleccionadas = [...roleAssignments];
               user.asignado = roleAssignments.length > 0;
             });
           });

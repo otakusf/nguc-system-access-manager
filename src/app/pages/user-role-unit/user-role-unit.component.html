@@ -75,11 +75,18 @@
 
     <div class="border p-2 mr-4" style="width: 250px;">
       <ul class="list-none p-0 m-0">
-        <li *ngFor="let role of rolesDisponibles" (click)="onSelectRole(role)" [ngClass]="{
+        <!-- <li *ngFor="let role of rolesDisponibles" (click)="onSelectRole(role)" [ngClass]="{
               'bg-green-600 text-white': userHasRole(role),
               'bg-blue-600 text-white': selectedRole?.idRole === role.idRole,
               'cursor-pointer p-2 hover:bg-blue-100': true
               }">
+          {{ role.nombre }}
+        </li> -->
+        <li *ngFor="let role of rolesDisponibles" (click)="onSelectRole(role)" [ngClass]="{
+      'bg-green-600 text-white': selectedRole?.idRole === role.idRole && userHasRole(role),
+      'bg-blue-600 text-white': selectedRole?.idRole === role.idRole && !userHasRole(role),
+      'cursor-pointer p-2 hover:bg-blue-100': true
+    }">
           {{ role.nombre }}
         </li>
       </ul>
@@ -91,8 +98,13 @@
         <div>
           <strong>Rol asignado:</strong>
           <ng-container *ngIf="selectedUser as user">
-            <span class="text-green-600 font-bold" *ngIf="(user.unidadesAsignadas || []).length > 0">SÍ</span>
-            <span class="text-red-500" *ngIf="(user.unidadesAsignadas || []).length === 0">NO</span>
+            <!-- <span class="text-green-600 font-bold" *ngIf="(user.unidadesAsignadas || []).length > 0">SÍ</span>
+            <span class="text-red-500" *ngIf="(user.unidadesAsignadas || []).length === 0">NO</span> -->
+            <span class="text-green-600 font-bold"
+              *ngIf="(user.roleUnitsMap?.[selectedRole?.idRole!] ?? []).length > 0">SÍ</span>
+            <span class="text-red-500"
+              *ngIf="!user.roleUnitsMap || user.roleUnitsMap[selectedRole?.idRole!]?.length === 0">NO</span>
+
           </ng-container>
           <span *ngIf="!selectedUser" class="text-gray-400 italic">
             Seleccione un usuario
