@@ -27,6 +27,7 @@ import { RoleService } from '../../services/role/role.service';
 import { InputIconModule } from 'primeng/inputicon';
 import { IconFieldModule } from 'primeng/iconfield';
 import { UnitAssignDTO } from '../../declarations/interfaces/DTOs/unitAssign.dto';
+import { LoadingFrogComponent } from "../../components/loading-frog/loading-frog/loading-frog.component";
 
 @Component({
   selector: 'user-role-unit',
@@ -45,8 +46,9 @@ import { UnitAssignDTO } from '../../declarations/interfaces/DTOs/unitAssign.dto
     CheckboxModule,
     InputTextModule,
     InputIconModule,
-    IconFieldModule
-  ],
+    IconFieldModule,
+    LoadingFrogComponent
+],
   templateUrl: './user-role-unit.component.html',
   styleUrl: './user-role-unit.component.scss'
 })
@@ -66,6 +68,8 @@ export class UserRoleUnitComponent {
   @Output() dataEmitter = new EventEmitter<boolean>();
   allUnits: UnitDTO[] = [];
   roleUnitsMap?: { [roleId: number]: number[] };
+
+  loadingInfo: boolean = false;
 
   constructor(
     private applicationService: ApplicationService,
@@ -152,8 +156,10 @@ export class UserRoleUnitComponent {
       return;
     }
 
+    this.loadingInfo = true
     this.usersService.getUserByEmail(trimmedEmail).subscribe({
       next: (user: UserDTO) => {
+        
         const extendedUser: UserWithAssignments = {
           ...user,
           unidadesAsignadas: [],
@@ -173,7 +179,7 @@ export class UserRoleUnitComponent {
         // }
         if (!this.selectedRole || this.unitsByRole.length === 0) {
           this.users.push(extendedUser);
-
+          this.loadingInfo = false;
           this.messageService.add({
             key: 'layout-toast',
             severity: 'success',
@@ -212,7 +218,7 @@ export class UserRoleUnitComponent {
           extendedUser.unidadesSeleccionadas = [];
 
           this.users.push(extendedUser);
-
+          this.loadingInfo = false; 
           this.messageService.add({
             key: 'layout-toast',
             severity: 'success',
@@ -224,6 +230,7 @@ export class UserRoleUnitComponent {
         });
       },
       error: () => {
+        this.loadingInfo = false;
         this.messageService.add({
           key: 'layout-toast',
           severity: 'error',
@@ -349,6 +356,7 @@ export class UserRoleUnitComponent {
 
 
   saveChanges(): void {
+    this.loadingInfo = true;
     if (!this.selectedRole || this.unitsByRole.length === 0) return;
 
     const assignmentsToCreate: UserRoleUnitDTO[] = [];
@@ -398,6 +406,7 @@ export class UserRoleUnitComponent {
 
     this.userRoleUnitService.bulkCreate(assignmentsToCreate).subscribe({
       next: () => {
+        this.loadingInfo = false;
         this.messageService.add({
           key: 'layout-toast',
           severity: 'success',
@@ -408,6 +417,7 @@ export class UserRoleUnitComponent {
         selectedUsers.forEach(user => user.selected = false);
       },
       error: () => {
+        this.loadingInfo = false;
         this.messageService.add({
           key: 'layout-toast',
           severity: 'error',

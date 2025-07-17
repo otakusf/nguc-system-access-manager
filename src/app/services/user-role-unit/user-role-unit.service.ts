@@ -186,11 +186,11 @@ export class UserRoleUnitService {
     }).pipe(catchError(error => this.handleError(error, 'Error obteniendo usuarios por rol y unidad')));
   }
 
-  getUsersByApplicationAndRole(idApplication: number, idRole: number): Observable<UserDTO[]> {
-    return this.http.get<UserDTO[]>(`${this.baseUrl}/findUsersByAppAndRole`, {
+  getEmailsByApplicationAndRole(idApplication: number, idRole: number): Observable<string[]> {
+    return this.http.get<string[]>(`${this.baseUrl}/findEmailsByAppAndRole`, {
       params: { idApplication, idRole },
       headers: this.headers
-    }).pipe(catchError(error => this.handleError(error, 'Error obteniendo usuarios por aplicación y rol')));
+    }).pipe(catchError(error => this.handleError(error, 'Error obteniendo correos por aplicación y rol')));
   }
 
   getGroupedAssignments(): Observable<ApplicationAssignmentsDTO[]> {
