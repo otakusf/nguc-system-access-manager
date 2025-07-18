@@ -1,8 +1,0 @@
-{
-  "/ms/users/api": {
-    "target": "https://mdlk8s.ucuenca.edu.ec",
-    "secure": false,
-    "changeOrigin": true,
-    "logLevel": "debug"
-  }
-}
