@@ -11,6 +11,10 @@ export function tokenInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn)
   // let token = authService.getToken();
   let token = 'noToken'
 
+  if ( req.url.includes('system-access')) {
+    token = authService.getToken();
+  }
+
   const withToken = req.clone({
     headers: req.headers.append('token', token),
   })
