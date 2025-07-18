@@ -7,8 +7,8 @@ import { UserDTO } from '../../declarations/interfaces/DTOs/user.dto';
   providedIn: 'root'
 })
 export class UsersService {
-  //  private baseUrl: string = `${environment.ENV_MS_USER_BASE_URL}/accounts`;
-  private baseUrl: string = `/api/accounts`;
+    private baseUrl: string = `${environment.ENV_MS_USER_BASE_URL}/accounts`;
+  //private baseUrl: string = `/api/accounts`;
 
   constructor(private http: HttpClient) { }
 
