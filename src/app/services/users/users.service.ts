@@ -9,8 +9,6 @@ import { environment } from '../../../environments/environment';
 })
 export class UsersService {
   private baseUrl: string = `${environment.ENV_MS_USER_BASE_URL}/accounts`;
-  //private baseUrl: string = '/ms/users/api/accounts';
-
 
   constructor(private http: HttpClient) { }
 
