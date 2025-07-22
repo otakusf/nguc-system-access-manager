@@ -91,6 +91,7 @@ export class ApplicationsMenusComponent {
     this.loadingInfo = true;
     this.menusService.getApplicationsWithMenus().subscribe({
       next: (data) => {
+        this.loadingInfo = false;
         this.applicationMenus = data;
         console.log('Aplicaciones con menús:', data);
       },
