@@ -125,6 +125,7 @@ export class AssignSystemRoleComponent {
 
 
   agregateSystem(assignment: UserRoleUnitDTO): void {
+    this.loadingInfo = true;
     const unidades = assignment.unidadesSeleccionadas ?? [];
 
     if (unidades.length === 0) {
@@ -138,6 +139,7 @@ export class AssignSystemRoleComponent {
     }
 
     if (!assignment.idApplication || !assignment.idRole || !this.userEmail) {
+      this.loadingInfo = false;
       this.messageService.add({
         key: 'layout-toast',
         severity: 'error',
@@ -157,6 +159,7 @@ export class AssignSystemRoleComponent {
 
     this.userRoleUnitService.bulkCreate(payload).subscribe({
       next: (res) => {
+        this.loadingInfo = false;
         this.messageService.add({
           key: 'layout-toast',
           severity: 'success',
@@ -167,6 +170,7 @@ export class AssignSystemRoleComponent {
         this.visible = false;
       },
       error: (err) => {
+        this.loadingInfo = false;
         console.error('Error al asignar unidades:', err);
         this.messageService.add({
           key: 'layout-toast',
