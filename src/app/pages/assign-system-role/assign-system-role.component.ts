@@ -93,6 +93,7 @@ export class AssignSystemRoleComponent {
     this.loadingInfo = true;
     this.userRoleUnitService.getGroupedAssignments().subscribe({
       next: (res) => {
+        this.loadingInfo = false;
         this.assignments.set(res);
         this.userFound = true;
         this.messageService.add({

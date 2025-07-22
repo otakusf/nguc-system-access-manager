@@ -1,22 +1,22 @@
 @if (!showAddMenu) {
 
-  <div class="mb-4">
+<div class="mb-4">
   <div class="text-2xl font-bold mb-2">Menús de la Aplicación</div>
 </div>
 
- <p-panel [header]="'Aplicación: ' + (applicationInfo?.nombre || '-')">
-    <div class="p-2">
-      <div class="mb-2">
-        <strong>Código de Aplicación:</strong> {{ applicationInfo?.idApplication }}
-      </div>
-      <div>
-        <strong>Código:</strong> {{ applicationInfo?.codigoApp }}
-      </div>
+<p-panel [header]="'Aplicación: ' + (applicationInfo?.nombre || '-')">
+  <div class="p-2">
+    <div class="mb-2">
+      <strong>Código de Aplicación:</strong> {{ applicationInfo?.idApplication }}
     </div>
-  </p-panel>
+    <div>
+      <strong>Código:</strong> {{ applicationInfo?.codigoApp }}
+    </div>
+  </div>
+</p-panel>
 
-<p-table [value]="menus()" [rows]="10" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedMenu"
-  [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+<p-table [value]="getOrderedMenus()" [rows]="10" [paginator]="true" [selectionMode]="'single'"
+  [(selection)]="selectedMenu" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
   [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idMenu'"
   [sortOrder]="1" styleClass="mt-3">
@@ -53,7 +53,7 @@
   <ng-template #header>
     <tr>
 
-       <th pSortableColumn="idMenu">
+      <th pSortableColumn="idMenu">
         <span class="w-full inline-flex">
           ID Menu <p-sortIcon class="ml-auto" field="idMenu" />
         </span>
@@ -82,9 +82,22 @@
     <tr [pSelectableRow]="menu">
       <td>{{ menu.idMenu }}</td>
 
-      <td [ngClass]="{ 'bold': menu.idPadre}">
-        <span *ngIf="menu.idPadre" class="ml-6"></span> {{ menu.nombre }}
+      <td>
+        <span [ngStyle]="{ 'margin-left.px': menu.__nivelVisual * 20 }"
+          [ngClass]="{ 'font-bold': menu.__nivelVisual === 0 }">
+
+          <span *ngIf="menu.__nivelVisual > 0" class="text-gray-400"></span>
+          {{ menu.nombre }}
+        </span>
       </td>
+
+
+      <!-- <td>
+        <span [ngStyle]="{ 'margin-left.px': menu.__nivelVisual * 20 }">
+          <span *ngIf="menu.__nivelVisual > 0" class="text-gray-400">↳</span>
+          {{ menu.nombre }}
+        </span>
+      </td> -->
 
       <td>{{ menu.descripcion }}</td>
 
@@ -114,12 +127,8 @@
 @if (showAddMenu) {
 
 
-<crud-menu 
-  *ngIf="showAddMenu"
-  [menu]="selectedMenu"
-  [idApplication]="idApplication"
-  [idPadre]="isSubMenu ? selectedMenu?.idMenu ?? null : null"
-  (dataEmitter)="receiveDataUnit($event)">
+<crud-menu *ngIf="showAddMenu" [menu]="selectedMenu" [idApplication]="idApplication"
+  [idPadre]="isSubMenu ? selectedMenu?.idMenu ?? null : null" (dataEmitter)="receiveDataUnit($event)">
 </crud-menu>
 
 }
