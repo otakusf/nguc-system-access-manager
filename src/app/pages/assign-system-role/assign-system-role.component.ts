@@ -27,6 +27,7 @@ import { ApplicationAssignmentsDTO } from '../../declarations/interfaces/DTOs/ap
 import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
 import { UnitService } from '../../services/unit/unit.service';
 import { DropdownModule } from 'primeng/dropdown';
+import { LoadingFrogComponent } from "../../components/loading-frog/loading-frog/loading-frog.component";
 
 
 @Component({
@@ -53,8 +54,9 @@ import { DropdownModule } from 'primeng/dropdown';
     MultiSelectModule,
     IconFieldModule,
     InputIconModule,
-    DropdownModule
-  ],
+    DropdownModule,
+    LoadingFrogComponent
+],
   templateUrl: './assign-system-role.component.html',
   styleUrl: './assign-system-role.component.scss'
 })
@@ -68,6 +70,7 @@ export class AssignSystemRoleComponent {
   allUnits: UnitDTO[] = [];
   @Input() userEmail: string = '';
   @Output() dataEmitter = new EventEmitter<any>();
+  loadingInfo = false;
 
   constructor(
     private unitService: UnitService,
@@ -87,6 +90,7 @@ export class AssignSystemRoleComponent {
   }
 
   loadAllAssignments(): void {
+    this.loadingInfo = true;
     this.userRoleUnitService.getGroupedAssignments().subscribe({
       next: (res) => {
         this.assignments.set(res);
@@ -99,6 +103,7 @@ export class AssignSystemRoleComponent {
         });
       },
       error: (err) => {
+        this.loadingInfo = false;
         console.error('Error al cargar los sistemas agrupados', err);
         this.messageService.add({
           key: 'layout-toast',
