@@ -71,6 +71,20 @@
         </span>
       </th>
 
+
+
+      <th pSortableColumn="url">
+        <span class="w-full inline-flex">
+          URL
+        </span>
+      </th>
+
+      <th pSortableColumn="menusVisibles">
+        <span class="w-full inline-flex">
+          Menús Visibles
+        </span>
+      </th>
+
       <th>
         <span class="w-full inline-flex">Acciones</span>
       </th>
@@ -100,6 +114,13 @@
       </td> -->
 
       <td>{{ menu.descripcion }}</td>
+      <td>{{ menu.url }}</td>
+      <td>
+        <p-toggleswitch id="url" formControlName="url" binary="true"></p-toggleswitch>
+      </td>
+      <td>{{ menu.menusVisibles }}</td>
+
+
 
       <td>
         <p-button [rounded]="true" [text]="true" (onClick)="showMenuEdit(menu)">
