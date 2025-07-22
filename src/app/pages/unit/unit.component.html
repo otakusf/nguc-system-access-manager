@@ -6,7 +6,7 @@
   <p-button icon="pi pi-home" [rounded]="true" [text]="true" (onClick)="goHome()" />
 
   <div class="flex gap-2 justify-end">
-    <p-button label="Crear" (onClick)="createUnit()" icon="pi pi-plus" class="mr-2"></p-button>
+    <p-button label="Guardar" (onClick)="createUnit()" icon="pi pi-plus" class="mr-2"></p-button>
     <p-button label="Regresar" (onClick)="goHome()" icon="pi pi-arrow-left" class="mr-2"></p-button>
   </div>
 </div>
@@ -61,17 +61,17 @@
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Web Site</div>
-      <input pInputText type="url" formControlName="webSite" />
+      <input pInputText type="url" formControlName="webSite" placeholder="webSite (Si aplica)" />
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Unidad Padre</div>
-      <input pInputText type="number" formControlName="idUnidadPadre" />
+      <input pInputText type="number" formControlName="idUnidadPadre" placeholder="ID Unidad Padre (Si aplica)" />
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Tipo Unidad</div>
-      <input pInputText type="number" formControlName="idTypeUnit" />
+      <input pInputText type="number" formControlName="idTypeUnit" placeholder="ID Tipo Unidad (Si aplica)" />
     </div>
 
 

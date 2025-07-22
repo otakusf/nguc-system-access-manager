@@ -29,6 +29,7 @@ import { MessageService, TreeNode } from 'primeng/api';
 import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
 import { CreateMenuRoleDTO } from '../../declarations/interfaces/DTOs/createmenuRole.dto';
+import { LoadingFrogComponent } from "../loading-frog/loading-frog/loading-frog.component";
 
 
 @Component({
@@ -57,7 +58,9 @@ import { CreateMenuRoleDTO } from '../../declarations/interfaces/DTOs/createmenu
     InputIconModule,
     CheckboxModule,
     PanelModule,
-    TreeModule],
+    TreeModule,
+    LoadingFrogComponent
+  ],
 
   templateUrl: './applications-menus.component.html',
   styleUrl: './applications-menus.component.scss'
@@ -70,6 +73,7 @@ export class ApplicationsMenusComponent {
   selectedMenus: any[] = [];
   selectedMenusMap: { [idApp: number]: TreeNode<MenuDTO>[] } = {};
   @Input() idRole?: number;
+  loadingInfo: boolean = false;
 
 
 
@@ -84,12 +88,14 @@ export class ApplicationsMenusComponent {
   }
 
   loadApplicationsWithMenus(): void {
+    this.loadingInfo = true;
     this.menusService.getApplicationsWithMenus().subscribe({
       next: (data) => {
         this.applicationMenus = data;
         console.log('Aplicaciones con menús:', data);
       },
       error: (err) => {
+        this.loadingInfo = false;
         this.errorMessage = err.message || 'Error al cargar los menús';
       }
     });
@@ -99,80 +105,80 @@ export class ApplicationsMenusComponent {
     this.dataEmitter.emit(false);
   }
 
-saveMenuRole(): void {
-  if (this.idRole === undefined) {
-  this.errorMessage = 'No se ha recibido un rol válido.';
-  return;
-}
-
-const idRole = this.idRole; 
-const menusToAssign: CreateMenuRoleDTO[] = [];
-
-  this.applicationMenus.forEach(app => {
-    const tipoAplicacion = app.tipoAplicacion ?? 'WEB';
-
-    app.menus
-      .filter(menu => menu.checked)
-      .forEach(menu => {
-        menusToAssign.push({
-          idMenu: menu.idMenu,
-          idRole: idRole, 
-          tipoAplicacion: tipoAplicacion 
-        });
-      });
-  });
-
-  if (menusToAssign.length === 0) {
-    this.errorMessage = 'Debe seleccionar al menos un menú.';
-    return;
-  }
-  console.log('Payload enviado:', menusToAssign);
-
-  this.menuRoleService.createMenuRoleList(menusToAssign).subscribe({
-    next: () => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'success',
-        summary: 'Éxito',
-        detail: 'Menús asignados correctamente.'
-      });
-      this.dataEmitter.emit(false);
-    },
-    error: (err: any) => {
-      this.errorMessage = 'Error al guardar asignaciones.';
-      console.error(err);
+  saveMenuRole(): void {
+    if (this.idRole === undefined) {
+      this.errorMessage = 'No se ha recibido un rol válido.';
+      return;
     }
-  });
-}
+
+    const idRole = this.idRole;
+    const menusToAssign: CreateMenuRoleDTO[] = [];
+
+    this.applicationMenus.forEach(app => {
+      const tipoAplicacion = app.tipoAplicacion ?? 'WEB';
+
+      app.menus
+        .filter(menu => menu.checked)
+        .forEach(menu => {
+          menusToAssign.push({
+            idMenu: menu.idMenu,
+            idRole: idRole,
+            tipoAplicacion: tipoAplicacion
+          });
+        });
+    });
+
+    if (menusToAssign.length === 0) {
+      this.errorMessage = 'Debe seleccionar al menos un menú.';
+      return;
+    }
+    console.log('Payload enviado:', menusToAssign);
+
+    this.menuRoleService.createMenuRoleList(menusToAssign).subscribe({
+      next: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'success',
+          summary: 'Éxito',
+          detail: 'Menús asignados correctamente.'
+        });
+        this.dataEmitter.emit(false);
+      },
+      error: (err: any) => {
+        this.errorMessage = 'Error al guardar asignaciones.';
+        console.error(err);
+      }
+    });
+  }
 
 
 
 
- buildTreeMenus(): void {
-  this.applicationMenus.forEach(app => {
-    const parentMenus = app.menus.filter(menu => !menu.idPadre);
+  buildTreeMenus(): void {
+    this.applicationMenus.forEach(app => {
+      const parentMenus = app.menus.filter(menu => !menu.idPadre);
 
-    const tree: TreeNode<MenuDTO>[] = parentMenus.map(parent => ({
-      label: parent.nombre,
-      key: String(parent.idMenu),
-      data: parent,
-      children: app.menus
-        .filter(child => child.idPadre === parent.idMenu)
-        .map(child => ({
-          label: child.nombre,
-          key: String(child.idMenu),
-          data: child,
-          children: []
-        }))
-    }));
+      const tree: TreeNode<MenuDTO>[] = parentMenus.map(parent => ({
+        label: parent.nombre,
+        key: String(parent.idMenu),
+        data: parent,
+        children: app.menus
+          .filter(child => child.idPadre === parent.idMenu)
+          .map(child => ({
+            label: child.nombre,
+            key: String(child.idMenu),
+            data: child,
+            children: []
+          }))
+      }));
 
-    (app as any).treeMenus = tree;
-  });
-}
+      (app as any).treeMenus = tree;
+    });
+  }
 
-getMenuById(app: ApplicationMenusDTO, idMenu: number): MenuDTO | undefined {
-  return app.menus.find(m => m.idMenu === idMenu);
-}
+  getMenuById(app: ApplicationMenusDTO, idMenu: number): MenuDTO | undefined {
+    return app.menus.find(m => m.idMenu === idMenu);
+  }
 
 
 }
