@@ -92,6 +92,8 @@ export class MenusComponent {
     });
   }
 
+  
+
 
   fetchMenusByApplication(menu: number): void {
     console.log('Buscando menús y submenús para la aplicación ID:', menu);
@@ -225,6 +227,62 @@ onNewSubMenu(): void {
   receiveDataUnit(event: any) {
     this.showAddMenu = false;
   }
+
+  // getOrderedMenus(): MenuDTO[] {
+  //   const flatMenus = this.menus(); 
+  //   const orderedMenus: MenuDTO[] = [];
+  //   console.log('Menus ordenados:', orderedMenus);
+
+  //   const menuMap = new Map<number, MenuDTO[]>();
+
+  //   flatMenus.forEach(menu => {
+  //     if (menu.idPadre) {
+  //       if (!menuMap.has(menu.idPadre)) {
+  //         menuMap.set(menu.idPadre, []);
+  //       }
+  //       menuMap.get(menu.idPadre)!.push(menu);
+  //     }
+  //   });
+
+  //   flatMenus
+  //     .filter(menu => !menu.idPadre || menu.idPadre === 0)
+  //     .sort((a, b) => a.orden - b.orden)
+  //     .forEach(parent => {
+  //       orderedMenus.push(parent);
+
+  //       const submenus = menuMap.get(parent.idMenu);
+  //       if (submenus) {
+  //         submenus.sort((a, b) => a.orden - b.orden).forEach(sub => {
+  //           orderedMenus.push(sub);
+  //         });
+  //       }
+  //     });
+
+  //   return orderedMenus;
+  // }
+
+  getOrderedMenus(): MenuDTO[] {
+  const flatMenus = this.menus(); 
+  const orderedMenus: MenuDTO[] = [];
+
+  const addMenuWithChildren = (menu: MenuDTO, level: number = 0) => {
+    menu['__nivelVisual'] = level;
+    orderedMenus.push(menu);
+
+    if (menu.subMenus && menu.subMenus.length > 0) {
+      const sortedChildren = [...menu.subMenus].sort((a, b) => a.orden - b.orden);
+      sortedChildren.forEach(child => addMenuWithChildren(child, level + 1));
+    }
+  };
+
+  const rootMenus = flatMenus
+    .filter(menu => menu.idPadre === null)
+    .sort((a, b) => a.orden - b.orden);
+
+  rootMenus.forEach(root => addMenuWithChildren(root));
+
+  return orderedMenus;
+}
 
 }
 

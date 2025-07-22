@@ -2,7 +2,7 @@
 
 <p-table [value]="applicationMenus" [rows]="10" [paginator]="true"  [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
+  [globalFilterFields]="['nombreAplicacion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
   [sortOrder]="1">
 
   <ng-template #caption>
@@ -15,7 +15,7 @@
             <i class="pi pi-search"></i>
           </p-inputicon>
 
-          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
             placeholder="Buscar" />
         </p-iconfield>
       </div>

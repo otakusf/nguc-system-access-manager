@@ -18,4 +18,5 @@ export interface MenuDTO {
     subMenus?: MenuDTO[];
     Unit?: UnitDTO[];
     checked?: boolean; 
+    __nivelVisual?: number;
   }
