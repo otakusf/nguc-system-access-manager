@@ -33,7 +33,6 @@ import { RoleService } from '../../services/role/role.service';
 import { PanelModule } from 'primeng/panel';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 
-
 @Component({
   selector: 'assign-menu',
   imports: [
@@ -73,8 +72,6 @@ export class AssignMenuComponent {
   availableMenus = signal<MenuDTO[]>([]);
   selectedMenus = signal<MenuDTO[]>([]);
   assignedMenus: number[] = [];
-
-
 
 
   constructor(
@@ -154,7 +151,7 @@ export class AssignMenuComponent {
       },
       error: () => {
         this.messageService.add({
-          key: 'layout-toast', severity: 'error',  summary: 'Error',detail: 'No se pudieron obtener los menús asignados.'
+          key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron obtener los menús asignados.'
         });
       }
     });
@@ -217,6 +214,7 @@ export class AssignMenuComponent {
         next: () => {
           this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Success', detail: 'Menús asignados correctamente.' });
           this.fetchMenusForApplication(this.idApplication);
+          this.router.navigate(['/role', this.idApplication]);
         },
         error: () => {
           this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'Fallo al asignar menús.' });
@@ -229,6 +227,7 @@ export class AssignMenuComponent {
         next: () => {
           this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Success', detail: 'Menu eliminado correctamente' });
           this.fetchMenusForApplication(this.idApplication);
+          this.router.navigate(['/role', this.idApplication]);
         },
         error: () => {
           this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el Menu' });
@@ -242,14 +241,41 @@ export class AssignMenuComponent {
   }
 
   goMenuRole() {
-  this.router.navigate(['/role', this.idApplication]);
-  this.messageService.add({
-    key: 'layout-toast',
-    severity: 'info',
-    summary: 'Información',
-    detail: 'Volviendo a la lista de roles.'
-  });
-}
+    this.router.navigate(['/role', this.idApplication]);
+    this.messageService.add({
+      key: 'layout-toast',
+      severity: 'info',
+      summary: 'Información',
+      detail: 'Volviendo a la lista de roles.'
+    });
+  }
+
+  onToggleMenu(menu: MenuDTO): void {
+    if (!menu.idPadre) {
+
+      const allMenus = this.availableMenus();
+      allMenus.forEach(child => {
+        if (child.idPadre === menu.idMenu) {
+          child.checked = menu.checked;
+        }
+      });
+    } else {
+      const allMenus = this.availableMenus();
+      const parent = allMenus.find(m => m.idMenu === menu.idPadre);
+      const siblings = allMenus.filter(m => m.idPadre === menu.idPadre);
+      if (parent) {
+        parent.checked = siblings.some(s => s.checked);
+      }
+    }
+  }
+  isMenuDisabled(menu: MenuDTO): boolean {
+    if (!menu.idPadre) return false;
+
+    const parent = this.availableMenus().find(m => m.idMenu === menu.idPadre);
+    return !(parent?.checked);
+  }
+
+
 
 
 }

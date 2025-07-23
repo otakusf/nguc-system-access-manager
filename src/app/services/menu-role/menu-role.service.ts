@@ -86,6 +86,19 @@ export class MenuRoleService {
       );
   }
 
+  findMenusByIdRole(idRole: number): Observable<MenuRoleDTO[]> {
+  const params = new HttpParams().set('idRole', idRole);
+
+  return this.http.get<MenuRoleDTO[]>(`${this.baseUrl}/findMenusByIdRole`, {
+    headers: this.headers,
+    params
+  }).pipe(
+    catchError(error => this.handleError(error, 'Error obteniendo menús por ID de rol'))
+  );
+}
+
+
+
 
   testConnection(): Observable<string> {
     return this.http.get(`${this.baseUrl}/test`, { responseType: 'text' })

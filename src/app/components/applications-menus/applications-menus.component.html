@@ -1,9 +1,21 @@
 <div class="text-2xl font-bold mb-2"> Asignar Menus y Sub Menus al Rol(es) </div>
 
-<p-table [value]="applicationMenus" [rows]="10" [paginator]="true"  [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+ <p-panel [header]="'Rol: ' + (roleInfo?.nombre || '-')">
+    <div class="p-2">
+      <div class="mb-2">
+        <strong>Código de Rol:</strong> {{ roleInfo?.idRole }}
+      </div>
+      <div>
+        <strong>Descripción:</strong> {{ roleInfo?.descripcion }}
+      </div>
+    </div>
+  </p-panel>
+
+<p-table [value]="applicationMenus" [rows]="10" [paginator]="true" [showCurrentPageReport]="true"
+  [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
   [globalFilterFields]="['nombreAplicacion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
-  [sortOrder]="1">
+  [sortOrder]="1" styleClass="mt-3">
 
   <ng-template #caption>
     <div class="flex justify-between">
@@ -22,6 +34,7 @@
 
       <div class="flex items-center gap-1">
         <p-button (onClick)="saveMenuRole()" label="Guardar" icon="pi pi-save"></p-button>
+        <p-button (onClick)="goHome()" label="Cancelar" icon="pi pi-times" severity="danger"></p-button>
         <p-button (onClick)="goHome()" label="Regresar" icon="pi pi-arrow-left"></p-button>
       </div>
     </div>
@@ -44,6 +57,14 @@
         </span>
       </th>
 
+      <th pSortableColumn="Descripcion">
+        <span class="w-full inline-flex">
+          Descripcion<p-sortIcon class="ml-auto" field="Descripcion" />
+        </span>
+      </th>
+
+
+
       <th>
         <span class="w-full inline-flex">
           Acciones
@@ -54,25 +75,30 @@
   </ng-template>
 
   <ng-template pTemplate="body" let-app let-rowIndex="rowIndex">
-  <ng-container *ngFor="let menu of app.menus; let i = index">
-    <tr>
+    <ng-container *ngFor="let menu of app.menus; let i = index">
+      <tr>
 
-      <td *ngIf="i === 0" [rowSpan]="app.menus.length">
-        {{ app.nombreAplicacion }}
-      </td>
+        <td *ngIf="i === 0" [rowSpan]="app.menus.length">
+          {{ app.nombreAplicacion }}
+        </td>
 
-      <td [ngClass]="{ 'font-bold': !menu.idPadre }">
-        <span *ngIf="menu.idPadre" class="ml-4"></span>
-        {{ menu.nombre }}
-      </td>
+        <td [ngClass]="{ 'font-bold': !menu.idPadre }">
+          <span *ngIf="menu.idPadre" class="ml-4"></span>
+          {{ menu.nombre }}
+        </td>
 
-      <td class="text-center">
-        <p-checkbox [(ngModel)]="menu.checked" [binary]="true" 
-        [disabled]="menu.idPadre && !getMenuById(app, menu.idPadre)?.checked"></p-checkbox>
-      </td>
-    </tr>
-  </ng-container>
-</ng-template>
+        <td [ngClass]="{ 'font-bold': !menu.idPadre }">
+          {{ menu.descripcion }}
+        </td>
+
+        <td class="text-center">
+          <p-checkbox [(ngModel)]="menu.checked" [binary]="true"
+            [disabled]="menu.idPadre && !getMenuById(app, menu.idPadre)?.checked" (onChange)="onToggleMenu(menu, app)">
+          </p-checkbox>
+        </td>
+      </tr>
+    </ng-container>
+  </ng-template>
 
 
 </p-table>

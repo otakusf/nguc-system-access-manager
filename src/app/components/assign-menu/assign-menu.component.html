@@ -1,4 +1,3 @@
-
 <div class="text-2xl font-bold mb-2"> Asignar Rol con Menús</div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -51,8 +50,10 @@
 
       <div class="flex items-center gap-1">
         <p-button (onClick)="onAgregateMenu()" label="Guardar" icon="pi pi-save"></p-button>
-        <p-button (onClick)="goMenuRole()" label="Volver" icon="pi pi-arrow-left"></p-button>
+        <p-button (onClick)="cancel()" label="Cancelar" icon="pi pi-times" severity="danger"></p-button>
+        <p-button (onClick)="goMenuRole()" label="Regresar" icon="pi pi-arrow-left"></p-button>
       </div>
+
     </div>
 
 
@@ -81,7 +82,7 @@
 
       <th>
         <span class="w-full inline-flex">
-          Seleccionar 
+          Seleccionar
         </span>
       </th>
 
@@ -99,7 +100,8 @@
       </td>
       <td>{{ menu.descripcion }}</td>
 
-       <p-checkbox [(ngModel)]="menu.checked" [binary]="true">
+      <p-checkbox [(ngModel)]="menu.checked" [binary]="true" (onChange)="onToggleMenu(menu)"
+        [disabled]="isMenuDisabled(menu)">
       </p-checkbox>
 
 
