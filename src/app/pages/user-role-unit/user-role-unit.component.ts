@@ -360,6 +360,12 @@ export class UserRoleUnitComponent {
     return assignedUnits.length > 0;
   }
 
+  handleGlobalFilter(event: Event, dt: any) {
+  const input = event.target as HTMLInputElement;
+  dt.filterGlobal(input.value, 'contains');
+}
+
+
 
 
   saveChanges(): void {

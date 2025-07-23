@@ -5,8 +5,9 @@
 <p-fieldset legend="Buscar Usuario">
   <div class="flex flex-wrap gap-4 mt-2">
     <div>
-      <input type="text" pInputText [(ngModel)]="email" maxlength="50" placeholder="Ingrese su nombre de usuario o correo electrónico"
-        class="w-full"  (input)="email = email.toLowerCase()" (keydown.enter)="fetchAssignmentsByEmail()" />
+      <input type="text" pInputText [(ngModel)]="email" maxlength="50"
+        placeholder="Ingrese su nombre de usuario o correo electrónico" class="w-full"
+        (input)="email = email.toLowerCase()" (keydown.enter)="fetchAssignmentsByEmail()" />
     </div>
 
     <div>
@@ -20,7 +21,7 @@
 
 @if(showUser){
 
- <div class="text-2xl font-bold mb-2"> Sistemas, Roles y Unidades Asignados al Usuario </div>
+<div class="text-2xl font-bold mb-2"> Sistemas, Roles y Unidades Asignados al Usuario </div>
 
 @if(assignments().length > 0){
 <div class="flex items-center gap-2">
@@ -121,7 +122,7 @@
           <p-button [rounded]="true" [text]="true" (onClick)="removeOnlyRole(assignment)"
             pTooltip="Eliminar Asignación">
             <ng-template #icon>
-              <span class="material-icons material-symbols-outlined">block</span>
+              <span class="material-icons material-symbols-outlined">Delete</span>
             </ng-template>
           </p-button>
         </div>
@@ -131,14 +132,15 @@
       <td>
         <div class="flex items-center gap-2">
           {{ assignment.nombreUnidad }}
-          <p-button class="ml-auto" [rounded]="true" [text]="true" (onClick)="removeOnlyUnit(assignment)"
-            pTooltip="Eliminar Asignación">
+
+          <p-button *ngIf="assignment.idUnit !== 0" class="ml-auto" [rounded]="true" [text]="true"
+            (onClick)="removeOnlyUnit(assignment)" pTooltip="Eliminar Asignación">
             <ng-template #icon>
-              <span class="material-icons material-symbols-outlined">block</span>
+              <span class="material-icons material-symbols-outlined">Delete</span>
             </ng-template>
           </p-button>
         </div>
-      </td>
+      </td> 
 
     </tr>
   </ng-template>
@@ -150,45 +152,38 @@
 }
 
 @if(showAddSystem) {
-  <div class="text-2xl font-bold mb-2"> Sistemas, Roles sin Asignar </div>
+<div class="text-2xl font-bold mb-2"> Sistemas, Roles sin Asignar </div>
 }
 
 
 @if(showAddSystem || showAddRole) {
-  <div class="flex items-center gap-2 mb-3">
-    <span class="material-icons material-symbols-outlined">person</span>
-    <span class="text-lg font-semibold">Usuario:</span>
-    <p-tag icon="pi pi-envelope" severity="info" [value]="userEmailSelected"></p-tag>
-  </div>
+<div class="flex items-center gap-2 mb-3">
+  <span class="material-icons material-symbols-outlined">person</span>
+  <span class="text-lg font-semibold">Usuario:</span>
+  <p-tag icon="pi pi-envelope" severity="info" [value]="userEmailSelected"></p-tag>
+</div>
 }
 
 @if(showAddSystem) {
-  <assign-system-role 
-    *ngIf="showAddSystem"
-    [userEmail]="userEmailSelected"
-    (dataEmitter)="receiveDataUnit($event)">
-  </assign-system-role>
+<assign-system-role *ngIf="showAddSystem" [userEmail]="userEmailSelected" (dataEmitter)="receiveDataUnit($event)">
+</assign-system-role>
 }
 
 @if(showAddRole) {
-  <app-roles-units 
-    *ngIf="showAddRole"
-    [userEmail]="userEmailSelected"
-    [idApplication]="currentAssignment!.idApplication"
-    (dataEmitter)="receiveDataUnit($event)">
-  </app-roles-units>
+<app-roles-units *ngIf="showAddRole" [userEmail]="userEmailSelected" [idApplication]="currentAssignment!.idApplication"
+  (dataEmitter)="receiveDataUnit($event)">
+</app-roles-units>
 }
 
 
 @if(showAddUnit){
-<app-unit 
-(dataEmitter)="receiveDataUnit($event)"
-> </app-unit>
+<app-unit (dataEmitter)="receiveDataUnit($event)"> </app-unit>
 }
 
 
 
-<p-dialog header="Menús asignados" [(visible)]="assignedMenusVisible" [modal]="true" [style]="{ width: '60vw' }" [closable]="true">
+<p-dialog header="Menús asignados" [(visible)]="assignedMenusVisible" [modal]="true" [style]="{ width: '60vw' }"
+  [closable]="true">
   <ng-template pTemplate="content">
     <p-table [value]="menusAssigned()">
       <ng-template pTemplate="header">
