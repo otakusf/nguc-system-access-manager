@@ -105,20 +105,14 @@
         </span>
       </td>
 
-
-      <!-- <td>
-        <span [ngStyle]="{ 'margin-left.px': menu.__nivelVisual * 20 }">
-          <span *ngIf="menu.__nivelVisual > 0" class="text-gray-400">↳</span>
-          {{ menu.nombre }}
-        </span>
-      </td> -->
-
       <td>{{ menu.descripcion }}</td>
-      <td>{{ menu.url }}</td>
       <td>
-        <p-toggleswitch id="url" formControlName="url" binary="true"></p-toggleswitch>
+        <p-toggleswitch [(ngModel)]="menu.url" disabled="true"></p-toggleswitch>
       </td>
-      <td>{{ menu.menusVisibles }}</td>
+
+      <td>
+        <p-toggleswitch [(ngModel)]="menu.menusVisibles" disabled="true"></p-toggleswitch>
+      </td>
 
 
 

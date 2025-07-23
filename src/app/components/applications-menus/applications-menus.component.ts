@@ -30,6 +30,9 @@ import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
 import { CreateMenuRoleDTO } from '../../declarations/interfaces/DTOs/createmenuRole.dto';
 import { LoadingFrogComponent } from "../loading-frog/loading-frog/loading-frog.component";
+import { forkJoin, of } from 'rxjs';
+import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
+import { RoleService } from '../../services/role/role.service';
 
 
 @Component({
@@ -74,80 +77,191 @@ export class ApplicationsMenusComponent {
   selectedMenusMap: { [idApp: number]: TreeNode<MenuDTO>[] } = {};
   @Input() idRole?: number;
   loadingInfo: boolean = false;
-
-
+  roleInfo?: RoleDTO;
 
   constructor(
     private menusService: MenusService,
     private menuRoleService: MenuRoleService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private roleService: RoleService
   ) { }
 
   ngOnInit(): void {
     this.loadApplicationsWithMenus();
+    if (this.idRole !== undefined) {
+      this.loadRoleInfo(this.idRole);
+    }
   }
 
   loadApplicationsWithMenus(): void {
     this.loadingInfo = true;
+
     this.menusService.getApplicationsWithMenus().subscribe({
       next: (data) => {
-        this.loadingInfo = false;
         this.applicationMenus = data;
-        console.log('Aplicaciones con menús:', data);
+
+        if (this.idRole !== undefined) {
+          this.menuRoleService.findMenusByIdRole(this.idRole).subscribe({
+            next: (assignedMenus) => {
+              const assignedIds = assignedMenus
+                .filter(m => m.idRole === this.idRole)
+                .map(m => m.idMenu);
+
+              this.applicationMenus.forEach(app => {
+                (app as any).originalAssignedIds = [...assignedIds];
+                this.markSelectedMenus(app.menus, assignedIds);
+              });
+
+              this.loadingInfo = false;
+            },
+            error: () => {
+              this.loadingInfo = false;
+              this.errorMessage = 'Error al obtener menús asignados al rol.';
+            }
+          });
+        } else {
+          this.loadingInfo = false;
+          this.errorMessage = 'No se ha definido un idRole para consultar los menús.';
+        }
       },
       error: (err) => {
         this.loadingInfo = false;
-        this.errorMessage = err.message || 'Error al cargar los menús';
+        this.errorMessage = err.message || 'Error al cargar los menús.';
       }
     });
   }
+
+
+  markSelectedMenus(menuList: MenuDTO[], assignedIds: number[]): void {
+    menuList.forEach(menu => {
+      menu.checked = assignedIds.includes(menu.idMenu);
+      if (menu.subMenus && menu.subMenus.length > 0) {
+        this.markSelectedMenus(menu.subMenus, assignedIds);
+      }
+    });
+  }
+
+  private getAllCheckedMenuIds(menus: MenuDTO[]): number[] {
+    const ids: number[] = [];
+
+    menus.forEach(menu => {
+      if (menu.checked) {
+        ids.push(menu.idMenu);
+      }
+      if (menu.subMenus && menu.subMenus.length > 0) {
+        ids.push(...this.getAllCheckedMenuIds(menu.subMenus));
+      }
+    });
+
+    return ids;
+  }
+
+
+
+  onToggleMenu(menu: MenuDTO, app: ApplicationMenusDTO): void {
+    if (!menu.idPadre && !menu.checked) {
+      app.menus
+        .filter(child => child.idPadre === menu.idMenu)
+        .forEach(child => child.checked = false);
+    }
+
+    if (menu.idPadre) {
+      const siblings = app.menus.filter(m => m.idPadre === menu.idPadre);
+      const parent = this.getMenuById(app, menu.idPadre);
+
+      if (parent) {
+        const anyChecked = siblings.some(m => m.checked);
+        parent.checked = anyChecked;
+      }
+    }
+  }
+
 
   goHome(): void {
     this.dataEmitter.emit(false);
   }
 
   saveMenuRole(): void {
-    if (this.idRole === undefined) {
+    if (!this.idRole) {
       this.errorMessage = 'No se ha recibido un rol válido.';
       return;
     }
 
-    const idRole = this.idRole;
     const menusToAssign: CreateMenuRoleDTO[] = [];
+    const menusToRemove: number[] = [];
 
     this.applicationMenus.forEach(app => {
       const tipoAplicacion = app.tipoAplicacion ?? 'WEB';
+      const originalAssigned = (app as any).originalAssignedIds || [];
 
-      app.menus
-        .filter(menu => menu.checked)
-        .forEach(menu => {
-          menusToAssign.push({
-            idMenu: menu.idMenu,
-            idRole: idRole,
-            tipoAplicacion: tipoAplicacion
-          });
+      // Obtener todos los menús visibles (padres e hijos)
+      const availableMenus: MenuDTO[] = [];
+
+      const flattenMenus = (menus: MenuDTO[]) => {
+        for (const m of menus) {
+          availableMenus.push(m);
+          if (m.subMenus && m.subMenus.length > 0) {
+            flattenMenus(m.subMenus);
+          }
+        }
+      };
+      flattenMenus(app.menus);
+
+      // Igual que en onAgregateMenu()
+      const assignList = availableMenus.filter(
+        m => m.checked && !originalAssigned.includes(m.idMenu)
+      );
+      const removeList = availableMenus.filter(
+        m => !m.checked && originalAssigned.includes(m.idMenu)
+      );
+
+      assignList.forEach(menu => {
+        menusToAssign.push({
+          idMenu: menu.idMenu,
+          idRole: this.idRole!,
+          tipoAplicacion
         });
+      });
+
+      menusToRemove.push(...removeList.map(m => m.idMenu));
     });
 
-    if (menusToAssign.length === 0) {
-      this.errorMessage = 'Debe seleccionar al menos un menú.';
+    if (menusToAssign.length === 0 && menusToRemove.length === 0) {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'info',
+        summary: 'Info',
+        detail: 'No hay cambios para aplicar.'
+      });
       return;
     }
-    console.log('Payload enviado:', menusToAssign);
 
-    this.menuRoleService.createMenuRoleList(menusToAssign).subscribe({
+    const requests = [];
+    if (menusToAssign.length > 0) {
+      requests.push(this.menuRoleService.createMenuRoleList(menusToAssign));
+    }
+
+    if (menusToRemove.length > 0) {
+      requests.push(this.menuRoleService.deleteByMenusAndRole(this.idRole!, menusToRemove));
+    }
+
+    forkJoin(requests).subscribe({
       next: () => {
         this.messageService.add({
           key: 'layout-toast',
           severity: 'success',
           summary: 'Éxito',
-          detail: 'Menús asignados correctamente.'
+          detail: 'Cambios aplicados correctamente.'
         });
         this.dataEmitter.emit(false);
       },
-      error: (err: any) => {
-        this.errorMessage = 'Error al guardar asignaciones.';
-        console.error(err);
+      error: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Ocurrió un error al aplicar los cambios.'
+        });
       }
     });
   }
@@ -157,28 +271,38 @@ export class ApplicationsMenusComponent {
 
   buildTreeMenus(): void {
     this.applicationMenus.forEach(app => {
-      const parentMenus = app.menus.filter(menu => !menu.idPadre);
+      const rootMenus = app.menus.filter(menu => !menu.idPadre);
+      const buildTreeNode = (menu: MenuDTO): TreeNode<MenuDTO> => ({
+        label: menu.nombre,
+        key: String(menu.idMenu),
+        data: menu,
+        children: (menu.subMenus || []).map(buildTreeNode)
+      });
 
-      const tree: TreeNode<MenuDTO>[] = parentMenus.map(parent => ({
-        label: parent.nombre,
-        key: String(parent.idMenu),
-        data: parent,
-        children: app.menus
-          .filter(child => child.idPadre === parent.idMenu)
-          .map(child => ({
-            label: child.nombre,
-            key: String(child.idMenu),
-            data: child,
-            children: []
-          }))
-      }));
-
+      const tree: TreeNode<MenuDTO>[] = rootMenus.map(buildTreeNode);
       (app as any).treeMenus = tree;
     });
   }
 
+
   getMenuById(app: ApplicationMenusDTO, idMenu: number): MenuDTO | undefined {
     return app.menus.find(m => m.idMenu === idMenu);
+  }
+
+  loadRoleInfo(id: number): void {
+    this.roleService.getRoleById(id).subscribe({
+      next: (role) => {
+        this.roleInfo = role;
+      },
+      error: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo obtener la información del rol.'
+        });
+      }
+    });
   }
 
 
