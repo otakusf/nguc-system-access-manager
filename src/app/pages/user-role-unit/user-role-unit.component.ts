@@ -28,6 +28,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { IconFieldModule } from 'primeng/iconfield';
 import { UnitAssignDTO } from '../../declarations/interfaces/DTOs/unitAssign.dto';
 import { LoadingFrogComponent } from "../../components/loading-frog/loading-frog/loading-frog.component";
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'user-role-unit',
@@ -465,4 +466,83 @@ export class UserRoleUnitComponent {
       detail: `Rol ${this.selectedRole.nombre} asignado con éxito.`
     });
   }
+
+
+handleFileUpload(event: Event): void {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  const extension = file.name.split('.').pop()?.toLowerCase();
+
+  reader.onload = (e: any) => {
+    let workbook: XLSX.WorkBook;
+
+    if (extension === 'csv') {
+      const text = e.target.result as string;
+      workbook = XLSX.read(text, { type: 'string' });
+    } else {
+      const data = new Uint8Array(e.target.result);
+      workbook = XLSX.read(data, { type: 'array' });
+    }
+
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const jsonData: any[] = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+    const possibleKeys = ['email', 'correo', 'correo electrónico', 'mail'];
+    const rawEmails: string[] = [];
+
+    jsonData.forEach(row => {
+      const foundKey = Object.keys(row).find(k =>
+        possibleKeys.includes(k.trim().toLowerCase())
+      );
+      if (foundKey && row[foundKey]) {
+        rawEmails.push(row[foundKey].toString().toLowerCase());
+      }
+    });
+
+    const uniqueEmails = [...new Set(rawEmails)].filter(email =>
+      !this.users.some(u => u.email.toLowerCase() === email)
+    );
+
+    if (uniqueEmails.length === 0) {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'warn',
+        summary: 'Sin nuevos correos',
+        detail: 'No se encontraron correos nuevos en el archivo. Ya están en la lista o la columna no fue reconocida.'
+      });
+      return;
+    }
+
+    const MAX_TO_SEARCH = 15;
+    const emailsToSearch = uniqueEmails.slice(0, MAX_TO_SEARCH);
+    const skippedCount = uniqueEmails.length - emailsToSearch.length;
+
+    if (skippedCount > 0) {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'info',
+        summary: 'Carga parcial',
+        detail: `Se procesaron solo los primeros ${MAX_TO_SEARCH} correos. ${skippedCount} fueron ignorados para evitar demoras.`
+      });
+    }
+
+    emailsToSearch.forEach(email => {
+      this.email = email;
+      this.fetchAssignmentsByEmail();
+    });
+  };
+
+  if (extension === 'csv') {
+    reader.readAsText(file); 
+  } else {
+    reader.readAsArrayBuffer(file); 
+  }
+}
+
+
+
+
 }
