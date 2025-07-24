@@ -18,15 +18,26 @@
 </p-panel>
 
 <p-fieldset legend="Buscar Usuario">
+
   <div class="flex flex-wrap gap-4 mt-2">
+
     <div class="w-80 ">
       <input type="text" pInputText [(ngModel)]="email" maxlength="50" placeholder="Ingrese correo institucional"
         class="w-full" (input)="onEmailInput($event)" (keydown.enter)="fetchAssignmentsByEmail()" />
     </div>
+
     <div>
       <p-button icon="pi pi-search" [rounded]="true" [text]="true" severity="primary"
         (onClick)="fetchAssignmentsByEmail()" pTooltip="Buscar usuario" />
     </div>
+
+    <div class="flex items-center">
+      <label for="excelUpload" class="p-button p-button-outlined p-button-sm cursor-pointer">
+        <i class="pi pi-upload mr-2"></i> Importar archivo
+      </label>
+      <input id="excelUpload" type="file" (change)="handleFileUpload($event)" accept=".xlsx,.csv" hidden />
+    </div>
+
   </div>
 </p-fieldset>
 
