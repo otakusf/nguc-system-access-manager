@@ -5,6 +5,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { iconosPrime } from '../../utils/iconos-prime';
+import { iconosMaterial } from '../../utils/iconos-material'; 
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { DropdownModule } from 'primeng/dropdown';
 import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
@@ -27,9 +28,12 @@ import { MessageService } from 'primeng/api';
   templateUrl: './crud-menu.component.html',
   styleUrl: './crud-menu.component.scss'
 })
+
+
 export class CrudMenuComponent {
   menuForm!: FormGroup;
   iconosPrime = iconosPrime;
+  iconosCombinados = [...iconosPrime, ...iconosMaterial];
   @Output() dataEmitter = new EventEmitter<boolean>();
   @Input() menu: MenuDTO | null = null;
   @Input() idApplication!: number;
