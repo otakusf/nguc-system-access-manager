@@ -34,15 +34,24 @@
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Icono</div>
-      <p-dropdown [options]="iconosPrime" formControlName="icono" optionLabel="label" optionValue="value"
-        placeholder="Seleccionar icono">
+        
+      <p-dropdown [options]="iconosCombinados" 
+      formControlName="icono" 
+      optionLabel="label" 
+      optionValue="value"
+      placeholder="Seleccionar icono">
+
         <ng-template let-item pTemplate="item">
+
           <div class="flex align-items-center">
             <i class="pi" [ngClass]="item.value" style="margin-right: 0.5rem"></i>
+            <i *ngIf="item.type === 'material'" class="material-icons" style="margin-right: 0.5rem">{{ item.value }}</i>
             <span>{{ item.label }}</span>
           </div>
+
         </ng-template>
       </p-dropdown>
+      
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
