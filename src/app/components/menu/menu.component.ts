@@ -90,6 +90,8 @@ export class MenuComponent {
   logOut() {
     this.authSevice.cleanSession();
     this.authSevice.endSession();
+
+     window.location.href = this.environment.ENV_LOGOUT_URL;
   }
 
 
