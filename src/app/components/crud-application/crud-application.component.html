@@ -5,45 +5,69 @@
   <div class="grid grid-cols-2 gap-4 mt-4">
 
     <div class="col-span-1 grid grid-cols-1">
+      
       <div class="label">Nombre *</div>
       <input pInputText type="text" formControlName="nombre" />
-      <small class="text-red-500"
-        *ngIf="applicationForm.get('nombre')?.touched && applicationForm.get('nombre')?.invalid">
-        El campo nombre es obligatorio.
+      @if(applicationForm.get('nombre')?.touched && applicationForm.get('nombre')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('nombre') }}
       </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Descripción *</div>
       <input pInputText type="text" formControlName="descripcion" />
-      <small class="text-red-500"
-        *ngIf="applicationForm.get('descripcion')?.touched && applicationForm.get('descripcion')?.invalid">
-        El campo descripción es obligatorio.
+      @if(applicationForm.get('descripcion')?.touched && applicationForm.get('descripcion')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('descripcion') }}
       </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">URL</div>
       <input pInputText type="url" formControlName="url" placeholder="Ingrese la URL si aplica" />
+      @if(applicationForm.get('url')?.touched && applicationForm.get('url')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('url') }}
+      </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">URL Alternativo</div>
-      <input pInputText type="urlAlternativo" formControlName="urlAlternativo" placeholder="Ingrese la URL alternativa si aplica" />
+      <input pInputText type="urlAlternativo" formControlName="urlAlternativo"
+        placeholder="Ingrese la URL alternativa si aplica" />
+      @if(applicationForm.get('urlAlternativo')?.touched && applicationForm.get('urlAlternativo')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('urlAlternativo') }}
+      </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1 pt-4">
-      <div class="label">Sub Dominio</div>
-      <input pInputText type="subDominio" formControlName="subDominio" placeholder="Ingrese el sub dominio si aplica" />
+      <div class="label">Subdominio</div>
+      <input pInputText type="subDominio" formControlName="subDominio" placeholder="Ingrese el subdominio si aplica" />
+      @if(applicationForm.get('subDominio')?.touched && applicationForm.get('subDominio')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('subDominio') }}
+      </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1 pt-4">
       <div class="label">URL Imagen</div>
       <input pInputText type="urlImagen" formControlName="urlImagen" placeholder="Ingrese la URL si aplica" />
+      @if(applicationForm.get('urlImagen')?.touched && applicationForm.get('urlImagen')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('urlImagen') }}
+      </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1 pt-4">
-      <div class="label">Visible Publico</div>
+      <div class="label">Visible Público</div>
       <p-toggleswitch id="visiblePublico" formControlName="visiblePublico" binary="true"></p-toggleswitch>
     </div>
 

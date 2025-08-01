@@ -7,11 +7,13 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { UnitService } from '../../services/unit/unit.service';
 import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
+import { noSpecialCharactersOnlyValidator, onlyNumbersValidator, requiredAndNotBlankValidator } from '../../shared/validators/validators';
+import { ValidationsUtil } from '../../shared/validators/ValidationsUtil';
 
 
 @Component({
   selector: 'app-unit',
-   imports: [
+  imports: [
     ReactiveFormsModule,
     InputTextModule,
     ButtonModule,
@@ -28,65 +30,91 @@ export class UnitComponent {
   unitForm!: FormGroup;
   @Output() dataEmitter = new EventEmitter<boolean>();
 
-   constructor(
+  constructor(
     private unitService: UnitService,
     private messageService: MessageService,
   ) { }
 
   ngOnInit(): void {
-  this.unitForm = new FormGroup({
-    nombre: new FormControl('', Validators.required),
-    descripcion: new FormControl('', Validators.required),
-    bannerId: new FormControl(''),
-    tipoUnidadHerencia: new FormControl(''),
-    codigoOpen: new FormControl(null),
-    fechaCreacion: new FormControl(new Date()), 
-    fechaArranque: new FormControl(new Date()),
-    fechaVigencia: new FormControl(new Date()),
-    webSite: new FormControl(''),
-    idUnidadPadre: new FormControl(null),
-    idTypeUnit: new FormControl(null)
-  });
-}
-
-
-createUnit() {
-  if (this.unitForm.invalid) {
-    this.messageService.add({
-      severity: 'warn',
-      summary: 'Formulario incompleto',
-      detail: 'Por favor, llena los campos requeridos.'
+    this.unitForm = new FormGroup({
+      nombre: new FormControl('', [
+        Validators.required,
+        requiredAndNotBlankValidator,
+        noSpecialCharactersOnlyValidator,
+        Validators.maxLength(100)
+      ]),
+      descripcion: new FormControl('', [
+        Validators.required,
+        requiredAndNotBlankValidator,
+        noSpecialCharactersOnlyValidator,
+        Validators.maxLength(255)
+      ]),
+      bannerId: new FormControl('', [
+        noSpecialCharactersOnlyValidator,
+        Validators.maxLength(100)
+      ]),
+      tipoUnidadHerencia: new FormControl('', [
+        Validators.required,
+        requiredAndNotBlankValidator,
+        noSpecialCharactersOnlyValidator,
+        Validators.maxLength(100)
+      ]),
+      codigoOpen: new FormControl(null, [onlyNumbersValidator]),
+      fechaCreacion: new FormControl(new Date()),
+      fechaArranque: new FormControl(new Date()),
+      fechaVigencia: new FormControl(new Date()),
+     webSite: new FormControl('', [
+        noSpecialCharactersOnlyValidator,
+        Validators.maxLength(255)
+      ]),
+      idUnidadPadre: new FormControl(null, [onlyNumbersValidator]),
+      idTypeUnit: new FormControl(null, [onlyNumbersValidator]),
     });
-    return;
   }
 
-  const unit: UnitDTO = this.unitForm.value;
 
-  this.unitService.createUnit(unit).subscribe({
-    next: (res) => {
+  createUnit() {
+    if (this.unitForm.invalid) {
       this.messageService.add({
-        key: 'layout-toast',
-        severity: 'success',
-        summary: 'Unidad creada',
-        detail: 'La unidad fue creada correctamente.'
+        severity: 'warn',
+        summary: 'Formulario incompleto',
+        detail: 'Por favor, llena los campos requeridos.'
       });
-      this.unitForm.reset({ fechaCreacion: new Date() });
-    },
-    error: (err) => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Error al crear la unidad.'
-      });
-      console.error(err);
+      return;
     }
-  });
-}
 
-goHome(): void {
-   this.dataEmitter.emit(false);
-}
+    const unit: UnitDTO = this.unitForm.value;
+
+    this.unitService.createUnit(unit).subscribe({
+      next: (res) => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'success',
+          summary: 'Unidad creada',
+          detail: 'La unidad fue creada correctamente.'
+        });
+        this.unitForm.reset({ fechaCreacion: new Date() });
+      },
+      error: (err) => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Error al crear la unidad.'
+        });
+        console.error(err);
+      }
+    });
+  }
+
+  goHome(): void {
+    this.dataEmitter.emit(false);
+  }
+
+  getErrorMessage(controlName: string) {
+      const control = this.unitForm.get(controlName);
+      return control ? ValidationsUtil.getErrorMessage(control) : 'Campo requerido';
+    }
 
 
 }

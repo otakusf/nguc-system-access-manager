@@ -3,7 +3,7 @@
 <form [formGroup]="menuForm">
 
 
-   <div class="col-12 mb-2" style="display: flex; justify-content: flex-end;" styleClass="ml-3">
+  <div class="col-12 mb-2" style="display: flex; justify-content: flex-end;" styleClass="ml-3">
     <p-button label="Guardar" icon="pi pi-save" class="ml-2" (onClick)="onNewMenu()"></p-button>
     <p-button label="Cancelar" severity="danger" class="ml-2" (onClick)="onCancelClick()"></p-button>
     <p-button label="Regresar" icon="pi pi-arrow-left" class="ml-2" (onClick)="goHome()"></p-button>
@@ -14,32 +14,38 @@
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Nombre *</div>
       <input pInputText type="text" formControlName="nombre" />
-      <small class="text-red-500" *ngIf="menuForm.get('nombre')?.touched && menuForm.get('nombre')?.invalid">
-        El campo nombre es obligatorio.
-      </small>
+        @if(menuForm.get('nombre')?.touched && menuForm.get('nombre')?.invalid) {
+        <small class="text-red-500">
+          {{ getErrorMessage('nombre') }}
+        </small>
+        }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Descripción *</div>
       <input pInputText type="text" formControlName="descripcion" />
-      <small class="text-red-500" *ngIf="menuForm.get('descripcion')?.touched && menuForm.get('descripcion')?.invalid">
-        El campo descripción es obligatorio.
-      </small>
+        @if(menuForm.get('descripcion')?.touched && menuForm.get('descripcion')?.invalid) {
+        <small class="text-red-500">
+          {{ getErrorMessage('descripcion') }}
+        </small>
+        }  
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Ruta <small *ngIf="menuForm.value.idPadre">(* requerida para submenú)</small></div>
       <input pInputText type="text" formControlName="ruta" />
+      @if(menuForm.get('ruta')?.touched && menuForm.get('ruta')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('ruta') }}
+      </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Icono</div>
-        
-      <p-dropdown [options]="iconosCombinados" 
-      formControlName="icono" 
-      optionLabel="label" 
-      optionValue="value"
-      placeholder="Seleccionar icono">
+
+      <p-dropdown [options]="iconosCombinados" formControlName="icono" optionLabel="label" optionValue="value"
+        placeholder="Seleccionar icono">
 
         <ng-template let-item pTemplate="item">
 
@@ -51,12 +57,17 @@
 
         </ng-template>
       </p-dropdown>
-      
+
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Orden</div>
       <input pInputText type="number" formControlName="orden" />
+      @if(menuForm.get('orden')?.touched && menuForm.get('orden')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('orden') }}
+      </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1 pt-4">
@@ -78,24 +89,43 @@
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Nivel</div>
-      <input pInputText type="number" formControlName="nivel" />
+      <input pInputText type="number" formControlName="nivel"/>
+      @if(menuForm.get('nivel')?.touched && menuForm.get('nivel')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('nivel') }}
+      </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Menú Padre</div>
       <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idPadre" />
+      @if(menuForm.get('idPadre')?.touched && menuForm.get('idPadre')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('idPadre') }}
+      </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Categoría</div>
       <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idCategory" />
+      @if(menuForm.get('idCategory')?.touched && menuForm.get('idCategory')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('idCategory') }}
+      </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Sub Aplicación</div>
       <input placeholder="Si aplica o dejar vacio" pInputText type="number" formControlName="idSubApplication" />
+      @if(menuForm.get('idSubApplication')?.touched && menuForm.get('idSubApplication')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('idSubApplication') }}
+      </small>
+      }
     </div>
 
   </div>
 </form>
-
