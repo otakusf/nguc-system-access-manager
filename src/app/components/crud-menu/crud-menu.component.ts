@@ -56,9 +56,9 @@ export class CrudMenuComponent {
       this.menuForm = this.fb.group({
         idMenu: [this.menu.idMenu],
         nombre: [this.menu.nombre,
-        Validators.required, requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(100)],
+        Validators.required],
         descripcion: [this.menu.descripcion,
-        Validators.required, requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(255)],
+        Validators.required],
         ruta: [this.menu.ruta
          ],
         icono: [this.menu.icono],
