@@ -16,12 +16,25 @@ export function noSpecialCharactersOnlyValidator(control: AbstractControl): Vali
   return null;
 }
 
+
+
 export function onlyNumbersValidator(control: AbstractControl): ValidationErrors | null {
   const value = control.value;
-  if (typeof value === 'string' && value.trim() !== '' && !/^\d+$/.test(value.trim())) {
-    return { onlyNumbers: true };
+
+
+  if (value === null || value === undefined || value === '') {
+    return null;
   }
-  return null;
+
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {
+    return null;
+  }
+
+  if (typeof value === 'string' && /^\d+$/.test(value.trim())) {
+    return null;
+  }
+
+  return { onlyNumbers: true };
 }
 
 
