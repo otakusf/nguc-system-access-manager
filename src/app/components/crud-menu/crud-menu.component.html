@@ -14,31 +14,29 @@
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Nombre *</div>
       <input pInputText type="text" formControlName="nombre" />
-        @if(menuForm.get('nombre')?.touched && menuForm.get('nombre')?.invalid) {
-        <small class="text-red-500">
-          {{ getErrorMessage('nombre') }}
-        </small>
-        }
+      @if(menuForm.get('nombre')?.touched && menuForm.get('nombre')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('nombre') }}
+      </small>
+      }
     </div>
+
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Descripción *</div>
       <input pInputText type="text" formControlName="descripcion" />
-        @if(menuForm.get('descripcion')?.touched && menuForm.get('descripcion')?.invalid) {
-        <small class="text-red-500">
-          {{ getErrorMessage('descripcion') }}
-        </small>
-        }  
+      @if(menuForm.get('descripcion')?.touched && menuForm.get('descripcion')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('descripcion') }}
+      </small>
+      }
     </div>
+
+
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Ruta <small *ngIf="menuForm.value.idPadre">(* requerida para submenú)</small></div>
       <input pInputText type="text" formControlName="ruta" />
-      @if(menuForm.get('ruta')?.touched && menuForm.get('ruta')?.invalid) {
-      <small class="text-red-500">
-        {{ getErrorMessage('ruta') }}
-      </small>
-      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
@@ -63,11 +61,6 @@
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Orden</div>
       <input pInputText type="number" formControlName="orden" />
-      @if(menuForm.get('orden')?.touched && menuForm.get('orden')?.invalid) {
-      <small class="text-red-500">
-        {{ getErrorMessage('orden') }}
-      </small>
-      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1 pt-4">
@@ -89,42 +82,22 @@
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Nivel</div>
-      <input pInputText type="number" formControlName="nivel"/>
-      @if(menuForm.get('nivel')?.touched && menuForm.get('nivel')?.invalid) {
-      <small class="text-red-500">
-        {{ getErrorMessage('nivel') }}
-      </small>
-      }
+      <input pInputText type="number" formControlName="nivel" />
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Menú Padre</div>
       <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idPadre" />
-      @if(menuForm.get('idPadre')?.touched && menuForm.get('idPadre')?.invalid) {
-      <small class="text-red-500">
-        {{ getErrorMessage('idPadre') }}
-      </small>
-      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Categoría</div>
       <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idCategory" />
-      @if(menuForm.get('idCategory')?.touched && menuForm.get('idCategory')?.invalid) {
-      <small class="text-red-500">
-        {{ getErrorMessage('idCategory') }}
-      </small>
-      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Sub Aplicación</div>
       <input placeholder="Si aplica o dejar vacio" pInputText type="number" formControlName="idSubApplication" />
-      @if(menuForm.get('idSubApplication')?.touched && menuForm.get('idSubApplication')?.invalid) {
-      <small class="text-red-500">
-        {{ getErrorMessage('idSubApplication') }}
-      </small>
-      }
     </div>
 
   </div>
