@@ -11,7 +11,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
 import { MenusService } from '../../services/menus.service';
 import { MessageService } from 'primeng/api';
-import { noSpecialCharactersOnlyValidator, onlyNumbersValidator, requiredAndNotBlankValidator } from '../../shared/validators/validators';
+import { noSpecialCharactersOnlyValidator, requiredAndNotBlankValidator } from '../../shared/validators/validators';
 import { ValidationsUtil } from '../../shared/validators/ValidationsUtil';
 
 
@@ -36,7 +36,7 @@ export class CrudMenuComponent {
   menuForm!: FormGroup;
   iconosPrime = iconosPrime;
   iconosCombinados = [...iconosPrime, ...iconosMaterial];
-  @Output() dataEmitter = new EventEmitter<boolean>();
+  @Output() dataEmitter = new EventEmitter<{close: boolean; refresh?: boolean}>();
   @Input() menu: MenuDTO | null = null;
   @Input() idApplication!: number;
   @Input() idPadre: number | null = null;
@@ -46,8 +46,6 @@ export class CrudMenuComponent {
   constructor(private fb: FormBuilder,
     private menusService: MenusService,
     private messageService: MessageService,
-
-
   ) {}
 
   ngOnInit(): void {
@@ -97,7 +95,7 @@ export class CrudMenuComponent {
 
 
   goHome() {
-this.dataEmitter.emit(false);
+    this.dataEmitter.emit({ close: true, refresh: false });
     console.log('Navigating to home');
   }
 
@@ -130,7 +128,7 @@ console.log('Valor del campo descripción:', this.menuForm.get('descripcion')?.v
         this.messageService.add({
           key: 'layout-toast', severity: 'success', summary: 'Menú actualizado', detail: 'El menú fue actualizado correctamente.'
         });
-        this.dataEmitter.emit(false);
+        this.dataEmitter.emit({ close: true, refresh: true });
       },
       error: () => {
         this.messageService.add({
@@ -145,7 +143,7 @@ console.log("Creando menú con datos:", menuData);
         this.messageService.add({
           key: 'layout-toast', severity: 'success', summary: 'Menú creado', detail: 'El menú fue creado correctamente.'
         });
-        this.dataEmitter.emit(false); 
+        this.dataEmitter.emit({ close: true, refresh: true });
         this.menuForm.reset();
       },
       error: () => {
@@ -170,10 +168,8 @@ console.log("Creando menú con datos:", menuData);
   }
 
   onCancelClick() {
-this.dataEmitter.emit(false);
+    this.dataEmitter.emit({ close: true, refresh: false });
     console.log('Navigating to home');
   }
-
-
 
 }

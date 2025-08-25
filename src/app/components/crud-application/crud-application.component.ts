@@ -29,7 +29,7 @@ import { noSpecialCharactersOnlyValidator, requiredAndNotBlankValidator } from '
 })
 export class CrudApplicationComponent {
   applicationForm!: FormGroup;
-  @Output() dataEmitter = new EventEmitter<boolean>();
+  @Output() dataEmitter = new EventEmitter<{close: boolean; refresh?: boolean}>();
   @Input() application: ApplicationDTO | null = null;
 
 
@@ -105,7 +105,7 @@ export class CrudApplicationComponent {
   }
 
   goHome(): void {
-    this.dataEmitter.emit(false);
+    this.dataEmitter.emit({ close: true, refresh: false });
     console.log('Navigating to home');
   }
 
@@ -139,7 +139,7 @@ export class CrudApplicationComponent {
         console.log('Aplicación creada:', response);
         this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Aplicación creada correctamente.' });
         this.applicationForm.reset();
-        this.dataEmitter.emit(false);
+        this.dataEmitter.emit({ close: true, refresh: true });
       },
       error: (error) => {
         console.error('Error al crear aplicación:', error);
@@ -167,7 +167,7 @@ export class CrudApplicationComponent {
         console.log('Aplicación actualizada:', response);
         this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Aplicación actualizada correctamente.' });
         this.applicationForm.reset();
-        this.dataEmitter.emit(false);
+        this.dataEmitter.emit({ close: true, refresh: true });
       },
       error: (error) => {
         console.error('Error al actualizar aplicación:', error);
@@ -177,7 +177,7 @@ export class CrudApplicationComponent {
   }
 
   onCancelClick(): void {
-    this.dataEmitter.emit(false);
+    this.dataEmitter.emit({ close: true, refresh: false });
     console.log('Cancel button clicked');
   }
 

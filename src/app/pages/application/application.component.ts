@@ -26,6 +26,8 @@ import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
 import { RoleDTO } from '../../declarations/dto/RoleDTO';
 import { CrudApplicationComponent } from '../../components/crud-application/crud-application.component';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
 
 @Component({
   selector: 'app-application',
@@ -52,10 +54,10 @@ import { CrudApplicationComponent } from '../../components/crud-application/crud
     MultiSelectModule,
     IconFieldModule,
     InputIconModule,
-    CrudApplicationComponent
-
+    CrudApplicationComponent,
+    ConfirmDialogModule
   ],
-
+  providers: [ConfirmationService],
   templateUrl: './application.component.html',
   styleUrl: './application.component.scss'
 })
@@ -73,17 +75,15 @@ export class ApplicationComponent {
   constructor(
     private applicationService: ApplicationService,
     private messageService: MessageService,
-    private router: Router
+    private confirmationService: ConfirmationService,
+    private router: Router,
   ) { }
 
   ngOnInit(): void {
     this.fetchApplications();
-    
-
-
   }
 
-   initApplication(): ApplicationDTO {
+  initApplication(): ApplicationDTO {
     return {
       idApplication: 0,
       nombre: '',
@@ -131,7 +131,7 @@ export class ApplicationComponent {
       });
       return;
     }
-    console.log('Navegando a Menús con ID:', this.selectedApplication.idApplication); 
+    console.log('Navegando a Menús con ID:', this.selectedApplication.idApplication);
     this.router.navigate([`menu/${this.selectedApplication.idApplication}`]);
   }
 
@@ -145,7 +145,7 @@ export class ApplicationComponent {
       });
       return;
     }
-    console.log('Navegando a Roles con ID:', this.selectedApplication.idApplication); 
+    console.log('Navegando a Roles con ID:', this.selectedApplication.idApplication);
     this.router.navigate(['/role', this.selectedApplication.idApplication]);
   }
 
@@ -155,7 +155,7 @@ export class ApplicationComponent {
     console.log(application);
     this.selectedApplication = { ...application };
     this.showAddApplication = true;
-    
+
   }
 
 
@@ -173,8 +173,36 @@ export class ApplicationComponent {
     });
   }
 
-   receiveDataUnit(event: any){
-    this.showAddApplication = false;
+  receiveDataUnit(evt: { close: boolean; refresh?: boolean }) {
+    if (evt?.close) {
+      this.showAddApplication = false;
+      this.visible = false;
+      this.selectedApplication = null;
+    }
+    if (evt?.refresh) {
+      this.fetchApplications();
+    }
   }
+
+
+  confirmDelete(id: number) {
+  this.confirmationService.confirm({
+    message: '¿Está seguro que desea eliminar esta aplicación?',
+    header: 'Confirmación',
+    icon: 'pi pi-exclamation-triangle',
+    acceptLabel: 'Sí',
+    rejectLabel: 'No',
+    accept: () => {
+      this.deleteApplication(id); 
+    },
+    reject: () => {
+      this.messageService.add({
+        severity: 'info',
+        summary: 'Cancelado',
+        detail: 'La eliminación fue cancelada'
+      });
+    }
+  });
+}
 
 }
