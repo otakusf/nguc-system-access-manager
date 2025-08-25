@@ -25,7 +25,7 @@ import { UserRoleUnitDTO } from '../../declarations/interfaces/DTOs/userRoleUnit
 import { UserRoleUnitService } from '../../services/user-role-unit/user-role-unit.service';
 import { UnitComponent } from '../unit/unit.component';
 import { MessagesModule } from 'primeng/messages';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { AssignSystemRoleComponent } from '../assign-system-role/assign-system-role.component';
 import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 import { MenusService } from '../../services/menus.service';
@@ -34,6 +34,7 @@ import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
 import { RolesUnitsComponent } from '../../components/roles-units/roles-units.component';
 import { TagModule } from 'primeng/tag';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 
 @Component({
@@ -65,8 +66,10 @@ import { TagModule } from 'primeng/tag';
     MessagesModule,
     AssignSystemRoleComponent,
     RolesUnitsComponent,
-    TagModule
+    TagModule,
+    ConfirmDialogModule
   ],
+  providers: [ConfirmationService],
   templateUrl: './access-users.component.html',
   styleUrl: './access-users.component.scss'
 })
@@ -97,6 +100,7 @@ export class AccessUsersComponent {
     private messageService: MessageService,
     private menuRoleService: MenuRoleService,
     private menusService: MenusService,
+    private confirmationService: ConfirmationService
   ) { }
 
   fetchAssignmentsByEmail() {
@@ -168,75 +172,75 @@ export class AccessUsersComponent {
   }
 
   removeOnlyRole(assignment: UserRoleUnitDTO): void {
-  const { email, idApplication, idUnit, idRole } = assignment;
+    const { email, idApplication, idUnit, idRole } = assignment;
 
-  if (!email || !idApplication || idRole == null || idUnit == null) {
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'error',
-      summary: 'Datos incompletos',
-      detail: 'Faltan datos para eliminar el rol.'
-    });
-    return;
-  }
-
-  this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit, idRole).subscribe({
-    next: () => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'success',
-        summary: 'Rol eliminado',
-        detail: 'Se eliminó el rol correctamente.'
-      });
-      this.fetchAssignmentsByEmail();
-    },
-    error: (error) => {
-      console.error('Error al eliminar rol:', error);
+    if (!email || !idApplication || idRole == null || idUnit == null) {
       this.messageService.add({
         key: 'layout-toast',
         severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo eliminar el rol.'
+        summary: 'Datos incompletos',
+        detail: 'Faltan datos para eliminar el rol.'
       });
+      return;
     }
-  });
-}
 
-
-
-removeOnlyUnit(assignment: UserRoleUnitDTO): void {
-  const { email, idApplication, idUnit } = assignment;
-
-  if (!email || !idApplication || idUnit === undefined) {
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'error',
-      summary: 'Datos incompletos',
-      detail: 'Faltan datos para eliminar la unidad.'
+    this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit, idRole).subscribe({
+      next: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'success',
+          summary: 'Rol eliminado',
+          detail: 'Se eliminó el rol correctamente.'
+        });
+        this.fetchAssignmentsByEmail();
+      },
+      error: (error) => {
+        console.error('Error al eliminar rol:', error);
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo eliminar el rol.'
+        });
+      }
     });
-    return;
   }
 
-  this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit).subscribe({
-    next: () => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'success',
-        summary: 'Unidad eliminada',
-        detail: 'Se eliminó la unidad correctamente.'
-      });
-      this.fetchAssignmentsByEmail();
-    },
-    error: () => {
+
+
+  removeOnlyUnit(assignment: UserRoleUnitDTO): void {
+    const { email, idApplication, idUnit } = assignment;
+
+    if (!email || !idApplication || idUnit === undefined) {
       this.messageService.add({
         key: 'layout-toast',
         severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo eliminar la unidad.'
+        summary: 'Datos incompletos',
+        detail: 'Faltan datos para eliminar la unidad.'
       });
+      return;
     }
-  });
-}
+
+    this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit).subscribe({
+      next: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'success',
+          summary: 'Unidad eliminada',
+          detail: 'Se eliminó la unidad correctamente.'
+        });
+        this.fetchAssignmentsByEmail();
+      },
+      error: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo eliminar la unidad.'
+        });
+      }
+    });
+  }
 
 
 
@@ -292,13 +296,46 @@ removeOnlyUnit(assignment: UserRoleUnitDTO): void {
     });
   }
 
-
-
   get userEmailSelected(): string {
     return this.assignments().length > 0 ? this.assignments()[0].email : '';
   }
 
+  confirmDeleteRole(assignment: UserRoleUnitDTO): void {
+    this.confirmationService.confirm({
+      message: '¿Estás seguro de que deseas eliminar esta asignación?',
+      header: 'Confirmar Eliminación',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.removeOnlyRole(assignment);
+      },
+      reject: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'info',
+          summary: 'Eliminación cancelada',
+          detail: 'No se eliminó el rol.'
+        });
+      }
+    });
+  }
 
+  confirmDeleteUnit(assignment: UserRoleUnitDTO): void {
+    this.confirmationService.confirm({
+      message: '¿Estás seguro de que deseas eliminar esta asignación?',
+      header: 'Confirmar Eliminación',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.removeOnlyUnit(assignment);
+      },
+      reject: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'info',
+          summary: 'Eliminación cancelada',
+          detail: 'No se eliminó la unidad.'
+        });
+      }
+    });
+  }
+  }
 
-
-}

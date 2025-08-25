@@ -18,17 +18,16 @@ import { CardModule } from 'primeng/card';
 import { DialogModule } from 'primeng/dialog';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
 import { FieldsetModule } from 'primeng/fieldset';
 import { RoleService } from '../../services/role/role.service';
-import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 import { RoleFormComponent } from '../../components/role-form/role-form.component';
 import { ApplicationsMenusComponent } from '../../components/applications-menus/applications-menus.component';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
-import { LoadingFrogComponent } from '../../components/loading-frog/loading-frog/loading-frog.component';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 
 @Component({
@@ -57,8 +56,10 @@ import { LoadingFrogComponent } from '../../components/loading-frog/loading-frog
     InputIconModule,
     FieldsetModule,
     RoleFormComponent,
-    ApplicationsMenusComponent
+    ApplicationsMenusComponent,
+    ConfirmDialogModule
   ],
+  providers: [ConfirmationService],
   templateUrl: './menu-role.component.html',
   styleUrl: './menu-role.component.scss'
 })
@@ -72,6 +73,7 @@ export class MenuRoleComponent {
   constructor(
     private roleService: RoleService,
     private messageService: MessageService,
+    private confirmationService: ConfirmationService,
     private router: Router) { }
 
 
@@ -96,6 +98,7 @@ export class MenuRoleComponent {
       next: (response) => {
         console.log('Aplicación creada:', response);
         this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol creado correctamente.' });
+        this.loadRoles();
       },
       error: (error) => {
         console.error('Error al crear el Rol:', error);
@@ -109,6 +112,7 @@ export class MenuRoleComponent {
       next: (response) => {
         console.log('Rol actualizado:', response);
         this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol actualizado correctamente.' });
+        this.loadRoles();
       },
       error: (error) => {
         console.error('Error al actualizar el Rol:', error);
@@ -119,15 +123,15 @@ export class MenuRoleComponent {
 
 
   loadRoles() {
-    this.roleService.getAllRoles().subscribe({
-      next: (roles) => {
-        this.roles.set(roles);
-      },
-      error: (error) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al cargar los roles' });
-      }
-    });
-  }
+  this.roleService.getAllRoles().subscribe({
+    next: (roles) => {
+      this.roles.set([...roles]); 
+    },
+    error: () => {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al cargar los roles' });
+    }
+  });
+}
 
   onNewRole() {
     this.selectedRole.set(this.initRole());
@@ -178,10 +182,6 @@ export class MenuRoleComponent {
 receiveDataUnit(data: any): void {
   this.showAddMenuRole = false;
   }
-  
-
-  
-
 
   onViewMenus(): void {
     if (!this.selectedRole()) {
@@ -203,6 +203,18 @@ receiveDataUnit(data: any): void {
     this.messageService.add({ key: 'layout-toast', severity: 'info', summary: 'Información', detail: 'Volviendo a la lista de roles.' });
   }
 
-
+  confirmDelete(idRole: number): void {
+    this.confirmationService.confirm({
+      message: '¿Estás seguro de que deseas eliminar este rol?',
+      header: 'Confirmación',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.deleteRole(idRole);
+      },
+      reject: () => {
+        this.messageService.add({ severity: 'info', summary: 'Información', detail: 'Eliminación cancelada' });
+      }
+    });
+  }
 
 }

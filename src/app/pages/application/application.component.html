@@ -84,7 +84,13 @@
           </ng-template>
         </p-button>
 
-        <p-button [rounded]="true" [text]="true" (onClick)="deleteApplication(app.idApplication)">
+        <!-- <p-button [rounded]="true" [text]="true" (onClick)="deleteApplication(app.idApplication)">
+          <ng-template #icon>
+            <span class="material-icons material-symbols-outlined">delete</span>
+          </ng-template>
+        </p-button> -->
+
+        <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(app.idApplication)">
           <ng-template #icon>
             <span class="material-icons material-symbols-outlined">delete</span>
           </ng-template>
@@ -106,3 +112,5 @@
 <crud-application (dataEmitter)="receiveDataUnit($event)" [application]="selectedApplication">
 </crud-application>
 }
+
+<p-confirmDialog></p-confirmDialog>

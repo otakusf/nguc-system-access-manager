@@ -119,12 +119,14 @@
             </ng-template>
           </p-button>
 
-          <p-button [rounded]="true" [text]="true" (onClick)="removeOnlyRole(assignment)"
+          <p-button [rounded]="true" [text]="true" (onClick)="confirmDeleteRole(assignment)"
             pTooltip="Eliminar Asignación">
             <ng-template #icon>
-              <span class="material-icons material-symbols-outlined">Delete</span>
+              <span class="material-icons material-symbols-outlined">delete</span>
             </ng-template>
           </p-button>
+
+
         </div>
       </td>
 
@@ -134,7 +136,7 @@
           {{ assignment.nombreUnidad }}
 
           <p-button *ngIf="assignment.idUnit !== 0" class="ml-auto" [rounded]="true" [text]="true"
-            (onClick)="removeOnlyUnit(assignment)" pTooltip="Eliminar Asignación">
+            (onClick)="confirmDeleteUnit(assignment)" pTooltip="Eliminar Asignación">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">Delete</span>
             </ng-template>
@@ -203,3 +205,5 @@
     </p-table>
   </ng-template>
 </p-dialog>
+
+<p-confirmDialog></p-confirmDialog>
