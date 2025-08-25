@@ -77,8 +77,14 @@
             <span class="material-icons material-symbols-outlined">edit</span>
           </ng-template>
         </p-button>
-
+<!-- 
         <p-button [rounded]="true" [text]="true" (onClick)="deleteRole(role.idRole)">
+          <ng-template #icon>
+            <span class="material-icons material-symbols-outlined">delete</span>
+          </ng-template>
+        </p-button> -->
+
+        <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(role.idRole)">
           <ng-template #icon>
             <span class="material-icons material-symbols-outlined">delete</span>
           </ng-template>
@@ -108,3 +114,5 @@
 (dataEmitter)="receiveDataUnit($event)">
 </app-applications-menus>
 }
+
+<p-confirmDialog></p-confirmDialog>
