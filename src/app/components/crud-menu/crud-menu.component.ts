@@ -40,7 +40,7 @@ export class CrudMenuComponent {
   @Input() menu: MenuDTO | null = null;
   @Input() idApplication!: number;
   @Input() idPadre: number | null = null;
-
+  menusDisponibles: MenuDTO[] = [];
 
 
   constructor(private fb: FormBuilder,
@@ -86,6 +86,21 @@ export class CrudMenuComponent {
         idSubApplication: [null, [Validators.min(1)]]
       });
     }
+
+    // cargar menús de la aplicación
+    this.menusService.getMenusAndSubMenusByApplication(this.idApplication).subscribe({
+      next: (menus: MenuDTO[]) => {
+        this.menusDisponibles = menus;
+      },
+      error: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudieron cargar los menús disponibles.'
+        });
+      }
+    });
   }
 
   getErrorMessage(controlName: string) {
@@ -174,7 +189,7 @@ export class CrudMenuComponent {
 
   get tituloFormulario(): string {
     if (this.menu && this.menu.idMenu && this.menu.idMenu !== 0) {
-      
+
       return this.menu.idPadre ? 'Edición de Submenú' : 'Edición de Menú';
     } else {
       return this.idPadre ? 'Creación de Submenú' : 'Creación de Menú';
@@ -183,11 +198,11 @@ export class CrudMenuComponent {
 
 
   get esSubMenu(): boolean {
-  if (this.menu && this.menu.idMenu && this.menu.idMenu !== 0) {
-    return this.menu.idPadre != null;
+    if (this.menu && this.menu.idMenu && this.menu.idMenu !== 0) {
+      return this.menu.idPadre != null;
+    }
+    return this.idPadre != null;
   }
-  return this.idPadre != null;
-}
 
 
 }
