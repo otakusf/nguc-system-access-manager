@@ -100,19 +100,18 @@ export class ApplicationsMenusComponent {
       next: (data) => {
         this.applicationMenus = data;
 
+          this.loadingInfo = false;
+
         if (this.idRole !== undefined) {
           this.menuRoleService.findMenusByIdRole(this.idRole).subscribe({
             next: (assignedMenus) => {
               const assignedIds = assignedMenus
                 .filter(m => m.idRole === this.idRole)
                 .map(m => m.idMenu);
-
               this.applicationMenus.forEach(app => {
                 (app as any).originalAssignedIds = [...assignedIds];
                 this.markSelectedMenus(app.menus, assignedIds);
               });
-
-              this.loadingInfo = false;
             },
             error: () => {
               this.loadingInfo = false;
