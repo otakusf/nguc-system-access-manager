@@ -5,7 +5,7 @@
 <p-table [value]="applications()" [rows]="5" [paginator]="true" [selectionMode]="'single'"
   [(selection)]="selectedApplication" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
+  [globalFilterFields]="['idApplication','nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
   [sortOrder]="1">
 
   <ng-template #caption>

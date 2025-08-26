@@ -14,7 +14,7 @@
 <p-table [value]="applicationMenus" [rows]="10" [paginator]="true" [showCurrentPageReport]="true"
   [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['nombreAplicacion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
+  [globalFilterFields]="['idApplication', 'nombreAplicacion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
   [sortOrder]="1" styleClass="mt-3">
 
   <ng-template #caption>

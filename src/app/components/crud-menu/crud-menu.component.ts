@@ -5,7 +5,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { iconosPrime } from '../../utils/iconos-prime';
-import { iconosMaterial } from '../../utils/iconos-material'; 
+import { iconosMaterial } from '../../utils/iconos-material';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { DropdownModule } from 'primeng/dropdown';
 import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
@@ -36,17 +36,17 @@ export class CrudMenuComponent {
   menuForm!: FormGroup;
   iconosPrime = iconosPrime;
   iconosCombinados = [...iconosPrime, ...iconosMaterial];
-  @Output() dataEmitter = new EventEmitter<{close: boolean; refresh?: boolean}>();
+  @Output() dataEmitter = new EventEmitter<{ close: boolean; refresh?: boolean }>();
   @Input() menu: MenuDTO | null = null;
   @Input() idApplication!: number;
   @Input() idPadre: number | null = null;
-  
-  
-   
+
+
+
   constructor(private fb: FormBuilder,
     private menusService: MenusService,
     private messageService: MessageService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     console.log(this.menu);
@@ -58,7 +58,7 @@ export class CrudMenuComponent {
         descripcion: [this.menu.descripcion,
         Validators.required],
         ruta: [this.menu.ruta
-         ],
+        ],
         icono: [this.menu.icono],
         orden: [this.menu.orden, Validators.maxLength(255)],
         url: [this.menu.url],
@@ -70,21 +70,21 @@ export class CrudMenuComponent {
         idSubApplication: [this.menu.idSubApplication]
       });
     } else {
-      
-    this.menuForm = this.fb.group({
-      nombre: ['', Validators.required , requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(100)],
-      descripcion: ['', Validators.required , requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(255)],
-      ruta: [{ value: '', disabled: this.idPadre === null }],
-      icono: [''],
-      orden: [1],
-      url: [false],
-      urlExterna: [false],
-      menusVisibles: [true],
-      nivel: [1],
-      idPadre: [this.idPadre ?? null], 
-      idCategory: [null],
-      idSubApplication: [null]
-    });
+
+      this.menuForm = this.fb.group({
+        nombre: ['', Validators.required, requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(100)],
+        descripcion: ['', Validators.required, requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(255)],
+        ruta: [{ value: '', disabled: this.idPadre === null }],
+        icono: [''],
+        orden: [1, [Validators.min(1)]],
+        url: [false],
+        urlExterna: [false],
+        menusVisibles: [true],
+        nivel: [1, [Validators.min(1)]],
+        idPadre: [this.idPadre ?? null, [Validators.min(1)]],
+        idCategory: [null, [Validators.min(1)]],
+        idSubApplication: [null, [Validators.min(1)]]
+      });
     }
   }
 
@@ -100,60 +100,60 @@ export class CrudMenuComponent {
   }
 
   onNewMenu(): void {
-  if (this.menuForm.invalid) {
-    this.menuForm.markAllAsTouched();
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'warn',
-      summary: 'Formulario incompleto',
-      detail: 'Complete todos los campos obligatorios.'
-    });
-    return;
+    if (this.menuForm.invalid) {
+      this.menuForm.markAllAsTouched();
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'warn',
+        summary: 'Formulario incompleto',
+        detail: 'Complete todos los campos obligatorios.'
+      });
+      return;
+    }
+
+    const menuData: any = {
+
+      ...this.menuForm.value,
+      idApplication: this.idApplication,
+    };
+
+    if (menuData.idMenu === 0) {
+      delete menuData.idMenu;
+    }
+
+    console.log('Valor del campo descripción:', this.menuForm.get('descripcion')?.value);
+    if (this.menu && this.menu.idMenu) {
+      this.menusService.updateMenu(this.menu.idMenu, menuData).subscribe({
+        next: () => {
+          this.messageService.add({
+            key: 'layout-toast', severity: 'success', summary: 'Menú actualizado', detail: 'El menú fue actualizado correctamente.'
+          });
+          this.dataEmitter.emit({ close: true, refresh: true });
+        },
+        error: () => {
+          this.messageService.add({
+            key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el menú.'
+          });
+        }
+      });
+    } else {
+      console.log("Creando menú con datos:", menuData);
+      this.menusService.createMenu(menuData).subscribe({
+        next: () => {
+          this.messageService.add({
+            key: 'layout-toast', severity: 'success', summary: 'Menú creado', detail: 'El menú fue creado correctamente.'
+          });
+          this.dataEmitter.emit({ close: true, refresh: true });
+          this.menuForm.reset();
+        },
+        error: () => {
+          this.messageService.add({
+            key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo crear el menú.'
+          });
+        }
+      });
+    }
   }
-
-  const menuData: any = {
-    
-  ...this.menuForm.value,
-   idApplication: this.idApplication,
-};
-
-if (menuData.idMenu === 0) {
-  delete menuData.idMenu;
-}
-
-console.log('Valor del campo descripción:', this.menuForm.get('descripcion')?.value);
-  if (this.menu && this.menu.idMenu) {
-    this.menusService.updateMenu(this.menu.idMenu, menuData).subscribe({
-      next: () => {
-        this.messageService.add({
-          key: 'layout-toast', severity: 'success', summary: 'Menú actualizado', detail: 'El menú fue actualizado correctamente.'
-        });
-        this.dataEmitter.emit({ close: true, refresh: true });
-      },
-      error: () => {
-        this.messageService.add({
-          key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el menú.'
-        });
-      }
-    });
-  } else {
-console.log("Creando menú con datos:", menuData);
-    this.menusService.createMenu(menuData).subscribe({
-      next: () => {
-        this.messageService.add({
-          key: 'layout-toast', severity: 'success', summary: 'Menú creado', detail: 'El menú fue creado correctamente.'
-        });
-        this.dataEmitter.emit({ close: true, refresh: true });
-        this.menuForm.reset();
-      },
-      error: () => {
-        this.messageService.add({
-          key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo crear el menú.'
-        });
-      }
-    });
-  }
-}
 
 
   createMenu() {
@@ -171,5 +171,23 @@ console.log("Creando menú con datos:", menuData);
     this.dataEmitter.emit({ close: true, refresh: false });
     console.log('Navigating to home');
   }
+
+  get tituloFormulario(): string {
+    if (this.menu && this.menu.idMenu && this.menu.idMenu !== 0) {
+      
+      return this.menu.idPadre ? 'Edición de Submenú' : 'Edición de Menú';
+    } else {
+      return this.idPadre ? 'Creación de Submenú' : 'Creación de Menú';
+    }
+  }
+
+
+  get esSubMenu(): boolean {
+  if (this.menu && this.menu.idMenu && this.menu.idMenu !== 0) {
+    return this.menu.idPadre != null;
+  }
+  return this.idPadre != null;
+}
+
 
 }
