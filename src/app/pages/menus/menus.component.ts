@@ -30,7 +30,6 @@ import { ApplicationService } from '../../services/application/application.servi
 import { PanelModule } from 'primeng/panel';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
-
 @Component({
   selector: 'app-menus',
   imports: [

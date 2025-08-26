@@ -1,4 +1,4 @@
-<div class="text-2xl font-bold mb-2"> Creación de Menú y Sub Menús </div>
+<div class="text-2xl font-bold mb-2">{{ tituloFormulario }}</div>
 
 <form [formGroup]="menuForm">
 
@@ -32,8 +32,6 @@
       }
     </div>
 
-
-
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Ruta <small *ngIf="menuForm.value.idPadre">(* requerida para submenú)</small></div>
       <input pInputText type="text" formControlName="ruta" />
@@ -60,7 +58,7 @@
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Orden</div>
-      <input pInputText type="number" formControlName="orden" />
+      <input pInputText type="number" formControlName="orden" min="1" />
     </div>
 
     <div class="col-span-1 grid grid-cols-1 pt-4">
@@ -82,22 +80,28 @@
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Nivel</div>
-      <input pInputText type="number" formControlName="nivel" />
+      <input pInputText type="number" formControlName="nivel" min="1" />
     </div>
 
-    <div class="col-span-1 grid grid-cols-1">
+    <!-- <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Menú Padre</div>
-      <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idPadre" />
+      <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idPadre" min="1" />
+    </div> -->
+
+    <div class="col-span-1 grid grid-cols-1" *ngIf="esSubMenu">
+      <div class="label">ID Menú Padre</div>
+      <input pInputText placeholder="Si aplica o dejar vacío" type="number" formControlName="idPadre" min="1" />
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Categoría</div>
-      <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idCategory" />
+      <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idCategory" min="1" />
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Sub Aplicación</div>
-      <input placeholder="Si aplica o dejar vacio" pInputText type="number" formControlName="idSubApplication" />
+      <input placeholder="Si aplica o dejar vacio" pInputText type="number" formControlName="idSubApplication"
+        min="1" />
     </div>
 
   </div>
