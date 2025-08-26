@@ -7,10 +7,10 @@
 <p-panel [header]="'Aplicación: ' + (applicationInfo?.nombre || '-')">
   <div class="p-2">
     <div class="mb-2">
-      <strong>Código de Aplicación:</strong> {{ applicationInfo?.idApplication }}
+      <strong>ID Aplicación:</strong> {{ applicationInfo?.idApplication }}
     </div>
     <div>
-      <strong>Código:</strong> {{ applicationInfo?.codigoApp }}
+      <strong>Código Aplicación:</strong> {{ applicationInfo?.codigoApp }}
     </div>
   </div>
 </p-panel>
@@ -18,7 +18,7 @@
 <p-table [value]="getOrderedMenus()" [rows]="10" [paginator]="true" [selectionMode]="'single'"
   [(selection)]="selectedMenu" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idMenu'"
+  [globalFilterFields]="['idMenu', 'nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idMenu'"
   [sortOrder]="1" styleClass="mt-3">
 
   <ng-template #caption>
@@ -71,8 +71,6 @@
         </span>
       </th>
 
-
-
       <th pSortableColumn="url">
         <span class="w-full inline-flex">
           URL
@@ -105,14 +103,9 @@
         </span>
       </td>
 
-      <td>{{ menu.descripcion }}</td>
-      <td>
-        <p-toggleswitch [(ngModel)]="menu.url" disabled="true"></p-toggleswitch>
-      </td>
-
-      <td>
-        <p-toggleswitch [(ngModel)]="menu.menusVisibles" disabled="true"></p-toggleswitch>
-      </td>
+      <td> {{ menu.descripcion }}</td>
+      <td> {{ menu.url ? 'Sí' : 'No' }}</td>
+      <td> {{ menu.menusVisibles ? 'Sí' : 'No' }}</td>
 
 
 
@@ -122,12 +115,6 @@
             <span class="material-icons material-symbols-outlined">edit</span>
           </ng-template>
         </p-button>
-
-        <!-- <p-button [rounded]="true" [text]="true" (onClick)="deleteMenu(menu.idMenu)">
-          <ng-template #icon>
-            <span class="material-icons material-symbols-outlined">delete</span>
-          </ng-template>
-        </p-button> -->
 
         <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(menu.idMenu)">
           <ng-template #icon>

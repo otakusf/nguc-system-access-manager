@@ -4,7 +4,7 @@
 [value]="applications()" [rows]="10" [paginator]="true" [selectionMode]="'single'"
   [(selection)]="selectedApplication" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]"  
+  [globalFilterFields]="['idApplication','nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]"  
   [sortField]="'idApplication'" [sortOrder]="1">
   
 
