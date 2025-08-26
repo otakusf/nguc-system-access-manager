@@ -82,15 +82,17 @@
       <div class="label">Nivel</div>
       <input pInputText type="number" formControlName="nivel" min="1" />
     </div>
-
-    <!-- <div class="col-span-1 grid grid-cols-1">
+    
+    <!-- <div class="col-span-1 grid grid-cols-1" *ngIf="esSubMenu">
       <div class="label">ID Menú Padre</div>
-      <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idPadre" min="1" />
+      <input pInputText placeholder="Si aplica o dejar vacío" type="number" formControlName="idPadre" min="1" />
     </div> -->
 
     <div class="col-span-1 grid grid-cols-1" *ngIf="esSubMenu">
-      <div class="label">ID Menú Padre</div>
-      <input pInputText placeholder="Si aplica o dejar vacío" type="number" formControlName="idPadre" min="1" />
+      <div class="label">Menú Padre</div>
+      <p-dropdown [options]="menusDisponibles" formControlName="idPadre" optionLabel="nombre" optionValue="idMenu"
+        placeholder="Seleccionar menú padre">
+      </p-dropdown>
     </div>
 
     <div class="col-span-1 grid grid-cols-1">

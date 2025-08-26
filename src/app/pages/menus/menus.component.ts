@@ -149,11 +149,8 @@ export class MenusComponent {
       });
       return;
     }
-
-
     this.isSubMenu = true;
     this.showAddMenu = true;
-
     this.selectedMenu = {
       idMenu: 0,
       nombre: '',
@@ -172,8 +169,6 @@ export class MenusComponent {
     };
   }
 
-
-
   showMenuEdit(menu: MenuDTO): void {
     this.visible = true;
     this.isSubMenu = menu.idPadre === 0 ? false : true;
@@ -181,7 +176,6 @@ export class MenusComponent {
     this.selectedMenu = { ...menu };
     this.showAddMenu = true;
   }
-
 
   deleteMenu(idMenu: number): void {
     this.menuService.deleteMenu(idMenu).subscribe({
