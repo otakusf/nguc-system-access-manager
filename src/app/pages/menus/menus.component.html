@@ -43,7 +43,7 @@
 
       <div class="flex items-center gap-1">
         <p-button (onClick)="onNewMenu()" label="Agregar Menú Principal" icon="pi pi-plus"></p-button>
-        <p-button (onClick)="onNewSubMenu()" label="Agregar Submenú" icon="pi pi-bars"></p-button>
+        <p-button (onClick)="onNewSubMenu()" label="Agregar Submenú" icon="pi pi-bars" [disabled]="!selectedMenu"></p-button>
         <p-button (onClick)="goBackToApplications()" label="Regresar" icon="pi pi-arrow-left"></p-button>
       </div>
 
@@ -135,10 +135,19 @@
 @if (showAddMenu) {
 
 
-<crud-menu *ngIf="showAddMenu" [menu]="selectedMenu" [idApplication]="idApplication"
+<!-- <crud-menu *ngIf="showAddMenu" [menu]="selectedMenu" [idApplication]="idApplication"
   [idPadre]="isSubMenu ? selectedMenu?.idMenu ?? null : null" (dataEmitter)="receiveDataUnit($event)">
-</crud-menu>
+</crud-menu> -->
 
+<crud-menu 
+  *ngIf="showAddMenu" 
+  [menu]="selectedMenu" 
+  [idApplication]="idApplication"
+  [idPadre]="isSubMenu ? selectedMenu?.idPadre ?? null : null"
+  (dataEmitter)="receiveDataUnit($event)">
+</crud-menu>
 }
 
 <p-confirmDialog></p-confirmDialog>
+
+
