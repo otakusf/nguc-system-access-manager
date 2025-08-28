@@ -103,7 +103,7 @@ export class MenusComponent {
 
     this.menuService.getMenusAndSubMenusByApplication(menu).subscribe({
       next: (response: MenuDTO[]) => {
-        console.log('Menús recibidos:', response);
+        console.log('Menús recibidos: ', response);
 
         if (!Array.isArray(response) || response.length === 0) {
           console.warn("No se encontraron menús visibles.");
