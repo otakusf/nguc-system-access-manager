@@ -13,6 +13,9 @@ import { MenusService } from '../../services/menus.service';
 import { MessageService } from 'primeng/api';
 import { noSpecialCharactersOnlyValidator, requiredAndNotBlankValidator } from '../../shared/validators/validators';
 import { ValidationsUtil } from '../../shared/validators/ValidationsUtil';
+import { CategoryDTO } from '../../declarations/interfaces/DTOs/category.dto';
+import { SubApplicationService } from '../../services/subApplication/sub-application.service';
+import { CategoryService } from '../../services/category/category.service';
 
 
 @Component({
@@ -41,11 +44,14 @@ export class CrudMenuComponent {
   @Input() idApplication!: number;
   @Input() idPadre: number | null = null;
   menusDisponibles: MenuDTO[] = [];
-
+  categoriasDisponibles: CategoryDTO[] = [];
+  subAplicacionesDisponibles: any[] = [];
 
   constructor(private fb: FormBuilder,
     private menusService: MenusService,
     private messageService: MessageService,
+    private subApplicationService: SubApplicationService,
+    private categoryService: CategoryService
   ) { }
 
   ngOnInit(): void {
@@ -98,6 +104,35 @@ export class CrudMenuComponent {
           severity: 'error',
           summary: 'Error',
           detail: 'No se pudieron cargar los menús disponibles.'
+        });
+      }
+    });
+
+    this.categoryService.getAllCategories().subscribe({
+      next: (categorias: CategoryDTO[]) => {
+        this.categoriasDisponibles = categorias;
+      },
+      error: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudieron cargar las categorías.'
+        });
+      }
+    });
+
+    // Cargar sub aplicaciones
+    this.subApplicationService.getAllSubApplications().subscribe({
+      next: (subApps: any[]) => {
+        this.subAplicacionesDisponibles = subApps;
+      },
+      error: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudieron cargar las sub aplicaciones.'
         });
       }
     });
