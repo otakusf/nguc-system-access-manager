@@ -82,7 +82,7 @@
       <div class="label">Nivel</div>
       <input pInputText type="number" formControlName="nivel" min="1" />
     </div>
-    
+
     <!-- <div class="col-span-1 grid grid-cols-1" *ngIf="esSubMenu">
       <div class="label">ID Menú Padre</div>
       <input pInputText placeholder="Si aplica o dejar vacío" type="number" formControlName="idPadre" min="1" />
@@ -95,7 +95,22 @@
       </p-dropdown>
     </div>
 
-    <div class="col-span-1 grid grid-cols-1">
+    <div class="col-span-1 grid grid-cols-1" *ngIf="esSubMenu">
+      <div class="label">Categoría</div>
+      <p-dropdown [options]="categoriasDisponibles" formControlName="idCategoria" optionLabel="nombre"
+        optionValue="idCategoria" placeholder="Seleccionar categoría">
+      </p-dropdown>
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1" *ngIf="esSubMenu">
+      <div class="label">SubAplicación</div>
+      <p-dropdown [options]="subAplicacionesDisponibles" formControlName="idSubAplicacion" optionLabel="nombre"
+        optionValue="idSubAplicacion" placeholder="Seleccionar subaplicación">
+      </p-dropdown>
+    </div>
+
+
+    <!-- <div class="col-span-1 grid grid-cols-1">
       <div class="label">ID Categoría</div>
       <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idCategory" min="1" />
     </div>
@@ -104,7 +119,7 @@
       <div class="label">ID Sub Aplicación</div>
       <input placeholder="Si aplica o dejar vacio" pInputText type="number" formControlName="idSubApplication"
         min="1" />
-    </div>
+    </div> -->
 
   </div>
 </form>
