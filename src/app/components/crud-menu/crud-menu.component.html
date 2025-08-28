@@ -24,8 +24,10 @@
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Descripción *</div>
+
       <input pInputText type="text" formControlName="descripcion" />
       @if(menuForm.get('descripcion')?.touched && menuForm.get('descripcion')?.invalid) {
+
       <small class="text-red-500">
         {{ getErrorMessage('descripcion') }}
       </small>
@@ -46,9 +48,11 @@
         <ng-template let-item pTemplate="item">
 
           <div class="flex align-items-center">
+
             <i class="pi" [ngClass]="item.value" style="margin-right: 0.5rem"></i>
             <i *ngIf="item.type === 'material'" class="material-icons" style="margin-right: 0.5rem">{{ item.value }}</i>
             <span>{{ item.label }}</span>
+
           </div>
 
         </ng-template>
@@ -83,43 +87,39 @@
       <input pInputText type="number" formControlName="nivel" min="1" />
     </div>
 
-    <!-- <div class="col-span-1 grid grid-cols-1" *ngIf="esSubMenu">
-      <div class="label">ID Menú Padre</div>
-      <input pInputText placeholder="Si aplica o dejar vacío" type="number" formControlName="idPadre" min="1" />
-    </div> -->
-
     <div class="col-span-1 grid grid-cols-1" *ngIf="esSubMenu">
       <div class="label">Menú Padre</div>
+
       <p-dropdown [options]="menusDisponibles" formControlName="idPadre" optionLabel="nombre" optionValue="idMenu"
         placeholder="Seleccionar menú padre">
+
+        <ng-template let-item pTemplate="item">
+          <span [ngClass]="{ 'font-bold': item.nivel === 0 }">
+            {{ item.nombre }}
+          </span>
+        </ng-template>
+
       </p-dropdown>
+
     </div>
 
-    <div class="col-span-1 grid grid-cols-1" >
+    <div class="col-span-1 grid grid-cols-1">
       <div class="label">Categoría</div>
+
       <p-dropdown [options]="categoriasDisponibles" formControlName="idCategoria" optionLabel="nombre"
         optionValue="idCategoria" placeholder="Seleccionar categoría">
       </p-dropdown>
+
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">SubAplicación</div>
+
       <p-dropdown [options]="subAplicacionesDisponibles" formControlName="idSubAplicacion" optionLabel="nombre"
         optionValue="idSubAplicacion" placeholder="Seleccionar subaplicación">
       </p-dropdown>
+
     </div>
-
-
-    <!-- <div class="col-span-1 grid grid-cols-1">
-      <div class="label">ID Categoría</div>
-      <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idCategory" min="1" />
-    </div>
-
-    <div class="col-span-1 grid grid-cols-1">
-      <div class="label">ID Sub Aplicación</div>
-      <input placeholder="Si aplica o dejar vacio" pInputText type="number" formControlName="idSubApplication"
-        min="1" />
-    </div> -->
 
   </div>
 </form>

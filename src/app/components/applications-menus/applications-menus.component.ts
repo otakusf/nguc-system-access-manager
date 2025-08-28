@@ -99,20 +99,21 @@ export class ApplicationsMenusComponent {
     this.menusService.getApplicationsWithMenus().subscribe({
       next: (data) => {
         this.applicationMenus = data;
-
           this.loadingInfo = false;
 
         if (this.idRole !== undefined) {
           this.menuRoleService.findMenusByIdRole(this.idRole).subscribe({
             next: (assignedMenus) => {
               const assignedIds = assignedMenus
-                .filter(m => m.idRole === this.idRole)
+                .filter(m => m.idRole === this.idRole)              
                 .map(m => m.idMenu);
+
               this.applicationMenus.forEach(app => {
                 (app as any).originalAssignedIds = [...assignedIds];
                 this.markSelectedMenus(app.menus, assignedIds);
               });
             },
+            
             error: () => {
               this.loadingInfo = false;
               this.errorMessage = 'Error al obtener menús asignados al rol.';
@@ -266,24 +267,6 @@ export class ApplicationsMenusComponent {
   }
 
 
-
-
-  buildTreeMenus(): void {
-    this.applicationMenus.forEach(app => {
-      const rootMenus = app.menus.filter(menu => !menu.idPadre);
-      const buildTreeNode = (menu: MenuDTO): TreeNode<MenuDTO> => ({
-        label: menu.nombre,
-        key: String(menu.idMenu),
-        data: menu,
-        children: (menu.subMenus || []).map(buildTreeNode)
-      });
-
-      const tree: TreeNode<MenuDTO>[] = rootMenus.map(buildTreeNode);
-      (app as any).treeMenus = tree;
-    });
-  }
-
-
   getMenuById(app: ApplicationMenusDTO, idMenu: number): MenuDTO | undefined {
     return app.menus.find(m => m.idMenu === idMenu);
   }
@@ -303,6 +286,26 @@ export class ApplicationsMenusComponent {
       }
     });
   }
+
+
+getFlatMenus(app: ApplicationMenusDTO): MenuDTO[] {
+  const flat: MenuDTO[] = [];
+
+  const flatten = (menus: MenuDTO[], level: number = 0) => {
+    for (const menu of menus) {
+      (menu as any).__nivelVisual = level; 
+      flat.push(menu);
+      if (menu.subMenus && menu.subMenus.length > 0) {
+        flatten(menu.subMenus, level + 1);
+      }
+    }
+  };
+
+  flatten(app.menus);
+  return flat;
+}
+
+
 
 
 }
