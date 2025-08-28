@@ -96,7 +96,8 @@ export class CrudMenuComponent {
     // cargar menús de la aplicación
     this.menusService.getMenusAndSubMenusByApplication(this.idApplication).subscribe({
       next: (menus: MenuDTO[]) => {
-        this.menusDisponibles = menus;
+        // this.menusDisponibles = menus;
+        this.menusDisponibles = this.flattenMenus(menus);
       },
       error: () => {
         this.messageService.add({
@@ -137,6 +138,31 @@ export class CrudMenuComponent {
       }
     });
   }
+
+
+  private flattenMenus(menus: MenuDTO[], level: number = 0): any[] {
+  let flat: any[] = [];
+
+  menus.forEach(menu => {
+    // flat.push({
+    //   idMenu: menu.idMenu,
+    //   nombre: `${''.repeat(level)}${menu.nombre}` 
+    // });
+
+    flat.push({
+      idMenu: menu.idMenu,
+      nombre: menu.nombre,
+      nivel: level
+    });
+
+    if (menu.subMenus && menu.subMenus.length > 0) {
+      flat = flat.concat(this.flattenMenus(menu.subMenus, level + 1));
+    }
+  });
+
+  return flat;
+}
+
 
   getErrorMessage(controlName: string) {
     const control = this.menuForm.get(controlName);
@@ -238,6 +264,5 @@ export class CrudMenuComponent {
     }
     return this.idPadre != null;
   }
-
 
 }
