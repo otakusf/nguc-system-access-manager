@@ -274,13 +274,6 @@ export class MenusComponent {
     .sort((a, b) => a.orden - b.orden);
 
   rootMenus.forEach(root => addMenuWithChildren(root));
-
-  console.log("MENUS ORDENADOS:", orderedMenus.map(m => ({
-    id: m.idMenu,
-    nombre: m.nombre,
-    nivel: m.__nivelVisual
-  })));
-
   return orderedMenus;
 }
 

@@ -174,14 +174,32 @@ export class RoleComponent {
     });
   }
 
+  // showRoleEdit(role: RoleDTO): void {
+  //   const updatedRole: RoleDTO = {
+  //     ...this.initRole(),
+  //     ...role
+  //   };
+  //   this.roleEdit.set(updatedRole);
+  //   this.visible = true;
+  // }
+  
   showRoleEdit(role: RoleDTO): void {
-    const updatedRole: RoleDTO = {
-      ...this.initRole(),
-      ...role
-    };
-    this.roleEdit.set(updatedRole);
-    this.visible = true;
-  }
+  this.messageService.add({
+    key: 'layout-toast',
+    severity: 'info',
+    summary: 'Editar Rol',
+    detail: `Se editará el registro del rol: ${role.nombre}`
+  });
+
+  const updatedRole: RoleDTO = {
+    ...this.initRole(),
+    ...role
+  };
+  this.roleEdit.set(updatedRole);
+  this.visible = true;
+}
+
+  
 
   deleteRole(id: number): void {
     this.roleService.deleteRole(id).subscribe({
@@ -197,23 +215,45 @@ export class RoleComponent {
   }
 
 
-  fetchRoles(): void {
+
+fetchRoles(): void {
   this.userRoleUnitService.findRolesByApp(this.idApplication).subscribe({
     next: (response) => {
-      this.role.set(response);
+      if (!response || response.length === 0) {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'warn',
+          summary: 'Advertencia',
+          detail: 'Aún no existen roles asignados para esta aplicación.'
+        });
+        this.role.set([]);
+      } else {
+        this.role.set(response);
+      }
     },
     error: (error) => {
-      if (error.status !== 404) {
+      if (error.status === 404) {
+        // Caso específico: no existen roles
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'warn',
+          summary: 'Advertencia',
+          detail: 'Aún no existen roles asignados para esta aplicación.'
+        });
+        this.role.set([]);
+      } else {
+        // Cualquier otro error
         this.messageService.add({
           key: 'layout-toast',
           severity: 'error',
           summary: 'Error',
-          detail: 'No se pudieron obtener los roles.'
+          detail: 'No se pudieron obtener los roles del servidor.'
         });
       }
     }
   });
 }
+
 
 
   goBackToApplications(): void {
