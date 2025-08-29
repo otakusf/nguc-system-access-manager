@@ -128,34 +128,81 @@ export class AssignMenuComponent {
     this.router.navigate(['/role', this.idApplication]);
   }
 
+  private flattenMenus(menus: MenuDTO[], parentId: number | null = null, nivel: number = 0): MenuDTO[] {
+  let flat: MenuDTO[] = [];
+
+  menus.forEach(menu => {
+    menu.idPadre = parentId;
+    menu.nivel = nivel;
+    flat.push(menu);
+
+    if (menu.subMenus && menu.subMenus.length > 0) {
+      flat = flat.concat(this.flattenMenus(menu.subMenus, menu.idMenu, nivel + 1));
+    }
+  });
+
+  return flat;
+}
+
+
+  // fetchMenusForApplication(idApplication: number): void {
+  //   this.menuRoleService.findMenusByRoleAndApplication(this.idRole, idApplication).subscribe({
+  //     next: (assigned) => {
+  //       this.assignedMenus = assigned.map(m => m.idMenu);
+
+  //       this.menusService.getMenusAndSubMenusByApplication(idApplication).subscribe({
+  //         next: (menus) => {
+  //           menus.forEach(menu => {
+  //             menu.checked = this.assignedMenus.includes(menu.idMenu);
+  //           });
+
+  //           this.availableMenus.set(menus);
+  //         },
+  //         error: () => {
+  //           this.messageService.add({
+  //             key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los menús.'
+  //           });
+  //         }
+  //       });
+  //     },
+  //     error: () => {
+  //       this.messageService.add({
+  //         key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron obtener los menús asignados.'
+  //       });
+  //     }
+  //   });
+  // }
 
   fetchMenusForApplication(idApplication: number): void {
-    this.menuRoleService.findMenusByRoleAndApplication(this.idRole, idApplication).subscribe({
-      next: (assigned) => {
-        this.assignedMenus = assigned.map(m => m.idMenu);
+  this.menuRoleService.findMenusByRoleAndApplication(this.idRole, idApplication).subscribe({
+    next: (assigned) => {
+      this.assignedMenus = assigned.map(m => m.idMenu);
 
-        this.menusService.getMenusAndSubMenusByApplication(idApplication).subscribe({
-          next: (menus) => {
-            menus.forEach(menu => {
-              menu.checked = this.assignedMenus.includes(menu.idMenu);
-            });
+      this.menusService.getMenusAndSubMenusByApplication(idApplication).subscribe({
+        next: (menus) => {
+          // 🔑 aplano la estructura
+          const flatMenus = this.flattenMenus(menus);
 
-            this.availableMenus.set(menus);
-          },
-          error: () => {
-            this.messageService.add({
-              key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los menús.'
-            });
-          }
-        });
-      },
-      error: () => {
-        this.messageService.add({
-          key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron obtener los menús asignados.'
-        });
-      }
-    });
-  }
+          flatMenus.forEach(menu => {
+            menu.checked = this.assignedMenus.includes(menu.idMenu);
+          });
+
+          this.availableMenus.set(flatMenus);
+        },
+        error: () => {
+          this.messageService.add({
+            key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los menús.'
+          });
+        }
+      });
+    },
+    error: () => {
+      this.messageService.add({
+        key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron obtener los menús asignados.'
+      });
+    }
+  });
+}
 
 
   loadApplicationInfo(id: number): void {
