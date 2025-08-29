@@ -1,21 +1,20 @@
 <div class="text-2xl font-bold mb-2"> Asignar Menus y Sub Menus al Rol(es) </div>
 
- <p-panel [header]="'Rol: ' + (roleInfo?.nombre || '-')">
-    <div class="p-2">
-      <div class="mb-2">
-        <strong>Código de Rol:</strong> {{ roleInfo?.idRole }}
-      </div>
-      <div>
-        <strong>Descripción:</strong> {{ roleInfo?.descripcion }}
-      </div>
+<p-panel [header]="'Rol: ' + (roleInfo?.nombre || '-')">
+  <div class="p-2">
+    <div class="mb-2">
+      <strong>Código de Rol:</strong> {{ roleInfo?.idRole }}
     </div>
-  </p-panel>
+    <div>
+      <strong>Descripción:</strong> {{ roleInfo?.descripcion }}
+    </div>
+  </div>
+</p-panel>
 
 <p-table [value]="applicationMenus" [rows]="10" [paginator]="true" [showCurrentPageReport]="true"
   [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['idApplication', 'nombreAplicacion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
-  [sortOrder]="1" styleClass="mt-3">
+  [globalFilterFields]="['idApplication', 'nombreAplicacion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortOrder]="1" styleClass="mt-3">
 
   <ng-template #caption>
     <div class="flex justify-between">
@@ -72,31 +71,40 @@
     </tr>
   </ng-template>
 
-  <ng-template pTemplate="body" let-app let-rowIndex="rowIndex">
-    <ng-container *ngFor="let menu of app.menus; let i = index">
+  <ng-template pTemplate="body" let-app>
+    <ng-container *ngFor="let menu of getFlatMenus(app); let i = index">
       <tr>
-
-        <td *ngIf="i === 0" [rowSpan]="app.menus.length">
+        <!-- Columna Aplicación: solo en la primera fila -->
+        <td *ngIf="i === 0" [rowSpan]="getFlatMenus(app).length">
           {{ app.nombreAplicacion }}
         </td>
 
-        <td [ngClass]="{ 'font-bold': !menu.idPadre }">
-          <span *ngIf="menu.idPadre" class="ml-4"></span>
-          {{ menu.nombre }}
+        <!-- Menú con sangría según el nivel -->
+        <td>
+          <span [style.paddingLeft.px]="(menu.__nivelVisual ?? 0) * 20"
+            [ngClass]="{ 'font-bold': (menu.__nivelVisual ?? 0) === 0 }">
+            {{ menu.nombre }}
+          </span>
+
+
         </td>
 
-        <td [ngClass]="{ 'font-bold': !menu.idPadre }">
-          {{ menu.descripcion }}
-        </td>
+        <td>{{ menu.descripcion }}</td>
+
+        <!-- <td class="text-center">
+          <p-checkbox [(ngModel)]="menu.checked" [binary]="true"></p-checkbox>
+        </td> -->
 
         <td class="text-center">
           <p-checkbox [(ngModel)]="menu.checked" [binary]="true"
-            [disabled]="menu.idPadre && !getMenuById(app, menu.idPadre)?.checked" (onChange)="onToggleMenu(menu, app)">
+            [disabled]="!!(menu.idPadre && !getMenuById(app, menu.idPadre)?.checked)" (onChange)="onToggleMenu(menu, app)">
           </p-checkbox>
         </td>
+
       </tr>
     </ng-container>
   </ng-template>
+
 
 </p-table>
 
