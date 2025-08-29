@@ -44,7 +44,7 @@
 
       <th pSortableColumn="nombre">
         <span class="w-full inline-flex">
-          Nombre <p-sortIcon class="ml-auto" field="nombre" />
+          Rol <p-sortIcon class="ml-auto" field="nombre" />
         </span>
       </th>
 
@@ -97,7 +97,7 @@
 
 <p-dialog header="Crear/Editar Roles" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
 
-  <role-form [role]="roleEdit()" (onConfirm)="onDialogConfirm($event)"></role-form>
+  <role-form [role]="roleEdit()" (onConfirm)="onDialogConfirm($event)" (onCancel)="visible = false"></role-form>
 
 </p-dialog>
 

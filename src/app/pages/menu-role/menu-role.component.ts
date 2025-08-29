@@ -88,7 +88,18 @@ export class MenuRoleComponent {
     if (!roleInfo.idRole || roleInfo.idRole === 0) {
       this.createRole(roleInfo);
     } else {
-      this.updateRole(roleInfo);
+
+      this.confirmationService.confirm({
+        message: '¿Quieres editar este Rol?',
+        header: 'Confirmación de Edición',
+        icon: 'pi pi-pencil',
+        accept: () => {
+          this.updateRole(roleInfo);
+        },
+        reject: () => {
+          this.messageService.add({ severity: 'info', summary: 'Cancelado', detail: 'Edición cancelada' });
+        }
+      });
     }
   }
 
@@ -123,15 +134,15 @@ export class MenuRoleComponent {
 
 
   loadRoles() {
-  this.roleService.getAllRoles().subscribe({
-    next: (roles) => {
-      this.roles.set([...roles]); 
-    },
-    error: () => {
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al cargar los roles' });
-    }
-  });
-}
+    this.roleService.getAllRoles().subscribe({
+      next: (roles) => {
+        this.roles.set([...roles]);
+      },
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al cargar los roles' });
+      }
+    });
+  }
 
   onNewRole() {
     this.selectedRole.set(this.initRole());
@@ -170,17 +181,17 @@ export class MenuRoleComponent {
 
 
   goBackToApplications(): void {
-  this.router.navigate(['/application']);
-  this.messageService.add({
-    key: 'layout-toast',
-    severity: 'info',
-    summary: 'Información',
-    detail: 'Volviendo a la lista de aplicaciones.'
-  });
-}
+    this.router.navigate(['/application']);
+    this.messageService.add({
+      key: 'layout-toast',
+      severity: 'info',
+      summary: 'Información',
+      detail: 'Volviendo a la lista de aplicaciones.'
+    });
+  }
 
-receiveDataUnit(data: any): void {
-  this.showAddMenuRole = false;
+  receiveDataUnit(data: any): void {
+    this.showAddMenuRole = false;
   }
 
   onViewMenus(): void {
