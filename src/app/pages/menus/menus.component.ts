@@ -96,8 +96,6 @@ export class MenusComponent {
   }
 
 
-
-
   fetchMenusByApplication(menu: number): void {
     console.log('Buscando menús y submenús para la aplicación ID:', menu);
 
@@ -233,28 +231,59 @@ export class MenusComponent {
   }
 
 
+  // getOrderedMenus(): MenuDTO[] {
+  //   const flatMenus = this.menus();
+  //   const orderedMenus: MenuDTO[] = [];
+
+  //   const addMenuWithChildren = (menu: MenuDTO, level: number = 0) => {
+  //     menu['__nivelVisual'] = level;
+  //     orderedMenus.push(menu);
+
+  //     if (menu.subMenus && menu.subMenus.length > 0) {
+  //       const sortedChildren = [...menu.subMenus].sort((a, b) => a.orden - b.orden);
+  //       sortedChildren.forEach(child => addMenuWithChildren(child, level + 1));
+  //     }
+  //   };
+
+  //   const rootMenus = flatMenus
+  //     .filter(menu => menu.idPadre === null)
+  //     .sort((a, b) => a.orden - b.orden);
+
+  //   rootMenus.forEach(root => addMenuWithChildren(root));
+
+  //   return orderedMenus;
+  // }
+
   getOrderedMenus(): MenuDTO[] {
-    const flatMenus = this.menus();
-    const orderedMenus: MenuDTO[] = [];
+  const flatMenus = this.menus(); 
+  const orderedMenus: MenuDTO[] = [];
 
-    const addMenuWithChildren = (menu: MenuDTO, level: number = 0) => {
-      menu['__nivelVisual'] = level;
-      orderedMenus.push(menu);
+  const addMenuWithChildren = (menu: MenuDTO, level: number = 0) => {
 
-      if (menu.subMenus && menu.subMenus.length > 0) {
-        const sortedChildren = [...menu.subMenus].sort((a, b) => a.orden - b.orden);
-        sortedChildren.forEach(child => addMenuWithChildren(child, level + 1));
-      }
-    };
+    (menu as any).__nivelVisual = level;
+    orderedMenus.push(menu);
 
-    const rootMenus = flatMenus
-      .filter(menu => menu.idPadre === null)
-      .sort((a, b) => a.orden - b.orden);
+    if (menu.subMenus && menu.subMenus.length > 0) {
+      const sortedChildren = [...menu.subMenus].sort((a, b) => a.orden - b.orden);
+      sortedChildren.forEach(child => addMenuWithChildren(child, level + 1));
+    }
+  };
 
-    rootMenus.forEach(root => addMenuWithChildren(root));
+  const rootMenus = flatMenus
+    .filter(menu => menu.idPadre === null)
+    .sort((a, b) => a.orden - b.orden);
 
-    return orderedMenus;
-  }
+  rootMenus.forEach(root => addMenuWithChildren(root));
+
+  console.log("MENUS ORDENADOS:", orderedMenus.map(m => ({
+    id: m.idMenu,
+    nombre: m.nombre,
+    nivel: m.__nivelVisual
+  })));
+
+  return orderedMenus;
+}
+
 
   confirmDelete(id: number) {
     this.confirmationService.confirm({

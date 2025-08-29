@@ -18,8 +18,7 @@
 <p-table [value]="getOrderedMenus()" [rows]="10" [paginator]="true" [selectionMode]="'single'"
   [(selection)]="selectedMenu" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['idMenu', 'nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idMenu'"
-  [sortOrder]="1" styleClass="mt-3">
+  [globalFilterFields]="['idMenu', 'nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" styleClass="mt-3">
 
   <ng-template #caption>
     <div class="flex justify-between">
@@ -43,7 +42,8 @@
 
       <div class="flex items-center gap-1">
         <p-button (onClick)="onNewMenu()" label="Agregar Menú Principal" icon="pi pi-plus"></p-button>
-        <p-button (onClick)="onNewSubMenu()" label="Agregar Submenú" icon="pi pi-bars" [disabled]="!selectedMenu"></p-button>
+        <p-button (onClick)="onNewSubMenu()" label="Agregar Submenú" icon="pi pi-bars"
+          [disabled]="!selectedMenu"></p-button>
         <p-button (onClick)="goBackToApplications()" label="Regresar" icon="pi pi-arrow-left"></p-button>
       </div>
 
@@ -95,12 +95,18 @@
       <td>{{ menu.idMenu }}</td>
 
       <td>
-        <span [ngStyle]="{ 'margin-left.px': menu.__nivelVisual * 20 }"
+        <!-- <span [ngStyle]="{ 'margin-left.px': menu.__nivelVisual * 20 }"
           [ngClass]="{ 'font-bold': menu.__nivelVisual === 0 }">
 
           <span *ngIf="menu.__nivelVisual > 0" class="text-gray-400"></span>
           {{ menu.nombre }}
+        </span> -->
+
+        <span [style.paddingLeft.px]="(menu.__nivelVisual ?? 0) * 20"
+          [ngClass]="{ 'font-bold': (menu.__nivelVisual ?? 0) === 0 }">
+          {{ menu.nombre }}
         </span>
+
       </td>
 
       <td> {{ menu.descripcion }}</td>
@@ -139,15 +145,9 @@
   [idPadre]="isSubMenu ? selectedMenu?.idMenu ?? null : null" (dataEmitter)="receiveDataUnit($event)">
 </crud-menu> -->
 
-<crud-menu 
-  *ngIf="showAddMenu" 
-  [menu]="selectedMenu" 
-  [idApplication]="idApplication"
-  [idPadre]="isSubMenu ? selectedMenu?.idPadre ?? null : null"
-  (dataEmitter)="receiveDataUnit($event)">
+<crud-menu *ngIf="showAddMenu" [menu]="selectedMenu" [idApplication]="idApplication"
+  [idPadre]="isSubMenu ? selectedMenu?.idPadre ?? null : null" (dataEmitter)="receiveDataUnit($event)">
 </crud-menu>
 }
 
 <p-confirmDialog></p-confirmDialog>
-
-
