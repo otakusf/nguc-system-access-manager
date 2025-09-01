@@ -29,7 +29,7 @@ import { noSpecialCharactersOnlyValidator, requiredAndNotBlankValidator } from '
 })
 export class CrudApplicationComponent {
   applicationForm!: FormGroup;
-  @Output() dataEmitter = new EventEmitter<{close: boolean; refresh?: boolean}>();
+  @Output() dataEmitter = new EventEmitter<{ close: boolean; refresh?: boolean }>();
   @Input() application: ApplicationDTO | null = null;
 
 
@@ -41,7 +41,7 @@ export class CrudApplicationComponent {
   ) {
   }
 
-   getErrorMessage(controlName: string) {
+  getErrorMessage(controlName: string) {
     const control = this.applicationForm.get(controlName);
     return control ? ValidationsUtil.getErrorMessage(control) : 'Campo requerido';
   }
@@ -62,16 +62,16 @@ export class CrudApplicationComponent {
           [Validators.required, requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(255)]
         ],
         url: [this.application.url || '',
-          [noSpecialCharactersOnlyValidator, Validators.maxLength(255)]
+        [noSpecialCharactersOnlyValidator, Validators.maxLength(255)]
         ],
         urlAlternativo: [this.application.urlAlternativo || '',
-          [noSpecialCharactersOnlyValidator, Validators.maxLength(255)]
+        [noSpecialCharactersOnlyValidator, Validators.maxLength(255)]
         ],
         subDominio: [this.application.subDominio || '',
-          [noSpecialCharactersOnlyValidator, Validators.maxLength(255)]
+        [noSpecialCharactersOnlyValidator, Validators.maxLength(255)]
         ],
         urlImagen: [this.application.urlImagen || '',
-          [noSpecialCharactersOnlyValidator, Validators.maxLength(255)]
+        [noSpecialCharactersOnlyValidator, Validators.maxLength(255)]
         ],
         visiblePublico: [this.application.visiblePublico],
         vistaIconos: [this.application.vistaIconos]
@@ -86,7 +86,7 @@ export class CrudApplicationComponent {
           '',
           [Validators.required, requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(255)]
         ],
-        url : ['', 
+        url: ['',
           [noSpecialCharactersOnlyValidator, Validators.maxLength(255)]
         ],
         urlAlternativo: ['',
@@ -131,8 +131,6 @@ export class CrudApplicationComponent {
     }
   }
 
-
-
   createApplication(application: ApplicationDTO): void {
     this.applicationService.createApplication(application).subscribe({
       next: (response) => {
@@ -147,7 +145,7 @@ export class CrudApplicationComponent {
         let detail = 'No se pudo crear la aplicación.';
 
         if (error.status === 409 && error.error?.message) {
-          detail = error.error.message; 
+          detail = error.error.message;
         }
 
         this.messageService.add({
@@ -181,7 +179,14 @@ export class CrudApplicationComponent {
     console.log('Cancel button clicked');
   }
 
-  
-  
+
+  get tituloFormulario(): string {
+    if (this.application && this.application.idApplication && this.application.idApplication !== 0) {
+      return 'Edición de Aplicación';
+    } else {
+      return 'Creación de Aplicación';
+    }
+  }
+
 
 }
