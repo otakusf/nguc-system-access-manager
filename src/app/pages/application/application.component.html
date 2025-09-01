@@ -5,8 +5,8 @@
 <p-table [value]="applications()" [rows]="10" [paginator]="true" [selectionMode]="'single'"
   [(selection)]="selectedApplication" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['idApplication','nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
-  [sortOrder]="1">
+  [globalFilterFields]="['idApplication','nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]"
+  [sortField]="'idApplication'" [sortOrder]="1">
 
   <ng-template #caption>
     <div class="flex justify-between">
@@ -44,7 +44,7 @@
 
       <th pSortableColumn="nombre">
         <span class="w-full inline-flex">
-          Nombre <p-sortIcon class="ml-auto" field="nombre" />
+          Aplicación <p-sortIcon class="ml-auto" field="nombre" />
         </span>
       </th>
 
@@ -83,12 +83,6 @@
             <span class="material-icons material-symbols-outlined">edit</span>
           </ng-template>
         </p-button>
-
-        <!-- <p-button [rounded]="true" [text]="true" (onClick)="deleteApplication(app.idApplication)">
-          <ng-template #icon>
-            <span class="material-icons material-symbols-outlined">delete</span>
-          </ng-template>
-        </p-button> -->
 
         <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(app.idApplication)">
           <ng-template #icon>

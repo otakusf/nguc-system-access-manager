@@ -54,8 +54,8 @@
         </span>
       </th>
 
-      <th> 
-        
+      <th>
+
         <span class="w-full inline-flex">
           Acciones
         </span>
@@ -77,12 +77,6 @@
             <span class="material-icons material-symbols-outlined">edit</span>
           </ng-template>
         </p-button>
-<!-- 
-        <p-button [rounded]="true" [text]="true" (onClick)="deleteRole(role.idRole)">
-          <ng-template #icon>
-            <span class="material-icons material-symbols-outlined">delete</span>
-          </ng-template>
-        </p-button> -->
 
         <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(role.idRole)">
           <ng-template #icon>
@@ -95,7 +89,7 @@
   </ng-template>
 </p-table>
 
-<p-dialog header="Crear/Editar Roles" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
+<p-dialog [header]="tituloFormulario" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
 
   <role-form [role]="roleEdit()" (onConfirm)="onDialogConfirm($event)" (onCancel)="visible = false"></role-form>
 
@@ -108,10 +102,8 @@
 
 
 @if(showAddMenuRole){
-<app-applications-menus 
-*ngIf="selectedRole()?.idRole"
-[idRole]="selectedRole()?.idRole"
-(dataEmitter)="receiveDataUnit($event)">
+<app-applications-menus *ngIf="selectedRole()?.idRole" [idRole]="selectedRole()?.idRole"
+  (dataEmitter)="receiveDataUnit($event)">
 </app-applications-menus>
 }
 

@@ -186,23 +186,24 @@ export class ApplicationComponent {
 
 
   confirmDelete(id: number) {
-  this.confirmationService.confirm({
-    message: '¿Está seguro que desea eliminar esta aplicación?',
-    header: 'Confirmación',
-    icon: 'pi pi-exclamation-triangle',
-    acceptLabel: 'Sí',
-    rejectLabel: 'No',
-    accept: () => {
-      this.deleteApplication(id); 
-    },
-    reject: () => {
-      this.messageService.add({
-        severity: 'info',
-        summary: 'Cancelado',
-        detail: 'La eliminación fue cancelada'
-      });
-    }
-  });
-}
+    this.confirmationService.confirm({
+      message: '¿Está seguro que desea eliminar esta aplicación?',
+      header: 'Confirmación',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí',
+      rejectLabel: 'No',
+      accept: () => {
+        this.deleteApplication(id);
+      },
+      reject: () => {
+        this.messageService.add({
+          severity: 'info',
+          summary: 'Cancelado',
+          detail: 'La eliminación fue cancelada'
+        });
+      }
+    });
+  }
+
 
 }

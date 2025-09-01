@@ -57,7 +57,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
     CrudMenuComponent,
     PanelModule,
     ConfirmDialogModule
-],
+  ],
   providers: [ConfirmationService],
   templateUrl: './menus.component.html',
   styleUrl: './menus.component.scss'
@@ -230,52 +230,28 @@ export class MenusComponent {
     }
   }
 
-
-  // getOrderedMenus(): MenuDTO[] {
-  //   const flatMenus = this.menus();
-  //   const orderedMenus: MenuDTO[] = [];
-
-  //   const addMenuWithChildren = (menu: MenuDTO, level: number = 0) => {
-  //     menu['__nivelVisual'] = level;
-  //     orderedMenus.push(menu);
-
-  //     if (menu.subMenus && menu.subMenus.length > 0) {
-  //       const sortedChildren = [...menu.subMenus].sort((a, b) => a.orden - b.orden);
-  //       sortedChildren.forEach(child => addMenuWithChildren(child, level + 1));
-  //     }
-  //   };
-
-  //   const rootMenus = flatMenus
-  //     .filter(menu => menu.idPadre === null)
-  //     .sort((a, b) => a.orden - b.orden);
-
-  //   rootMenus.forEach(root => addMenuWithChildren(root));
-
-  //   return orderedMenus;
-  // }
-
   getOrderedMenus(): MenuDTO[] {
-  const flatMenus = this.menus(); 
-  const orderedMenus: MenuDTO[] = [];
+    const flatMenus = this.menus();
+    const orderedMenus: MenuDTO[] = [];
 
-  const addMenuWithChildren = (menu: MenuDTO, level: number = 0) => {
+    const addMenuWithChildren = (menu: MenuDTO, level: number = 0) => {
 
-    (menu as any).__nivelVisual = level;
-    orderedMenus.push(menu);
+      (menu as any).__nivelVisual = level;
+      orderedMenus.push(menu);
 
-    if (menu.subMenus && menu.subMenus.length > 0) {
-      const sortedChildren = [...menu.subMenus].sort((a, b) => a.orden - b.orden);
-      sortedChildren.forEach(child => addMenuWithChildren(child, level + 1));
-    }
-  };
+      if (menu.subMenus && menu.subMenus.length > 0) {
+        const sortedChildren = [...menu.subMenus].sort((a, b) => a.orden - b.orden);
+        sortedChildren.forEach(child => addMenuWithChildren(child, level + 1));
+      }
+    };
 
-  const rootMenus = flatMenus
-    .filter(menu => menu.idPadre === null)
-    .sort((a, b) => a.orden - b.orden);
+    const rootMenus = flatMenus
+      .filter(menu => menu.idPadre === null)
+      .sort((a, b) => a.orden - b.orden);
 
-  rootMenus.forEach(root => addMenuWithChildren(root));
-  return orderedMenus;
-}
+    rootMenus.forEach(root => addMenuWithChildren(root));
+    return orderedMenus;
+  }
 
 
   confirmDelete(id: number) {
