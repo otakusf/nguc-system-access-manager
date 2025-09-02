@@ -17,6 +17,7 @@ export interface MenuDTO {
     idSubApplication?: number | null;
     subMenus?: MenuDTO[];
     Unit?: UnitDTO[];
-    checked?: boolean; 
+    checked?: boolean;
+    enabled?: boolean; 
     __nivelVisual?: number;
   }

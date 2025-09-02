@@ -129,10 +129,7 @@ export class RoleComponent {
   }
 
 
-  onNewRole(): void {
-    this.visible = true;
-    this.roleEdit.set(this.initRole());
-  }
+ 
 
   onViewMenu(): void {
     if (!this.selectedRole) {

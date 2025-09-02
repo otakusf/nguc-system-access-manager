@@ -99,13 +99,13 @@ export class ApplicationsMenusComponent {
     this.menusService.getApplicationsWithMenus().subscribe({
       next: (data) => {
         this.applicationMenus = data;
-          this.loadingInfo = false;
+        this.loadingInfo = false;
 
         if (this.idRole !== undefined) {
           this.menuRoleService.findMenusByIdRole(this.idRole).subscribe({
             next: (assignedMenus) => {
               const assignedIds = assignedMenus
-                .filter(m => m.idRole === this.idRole)              
+                .filter(m => m.idRole === this.idRole)
                 .map(m => m.idMenu);
 
               this.applicationMenus.forEach(app => {
@@ -113,7 +113,7 @@ export class ApplicationsMenusComponent {
                 this.markSelectedMenus(app.menus, assignedIds);
               });
             },
-            
+
             error: () => {
               this.loadingInfo = false;
               this.errorMessage = 'Error al obtener menús asignados al rol.';
@@ -132,14 +132,25 @@ export class ApplicationsMenusComponent {
   }
 
 
+  // markSelectedMenus(menuList: MenuDTO[], assignedIds: number[]): void {
+  //   menuList.forEach(menu => {
+  //     menu.checked = assignedIds.includes(menu.idMenu);
+  //     if (menu.subMenus && menu.subMenus.length > 0) {
+  //       this.markSelectedMenus(menu.subMenus, assignedIds);
+  //     }
+  //   });
+  // }
+
   markSelectedMenus(menuList: MenuDTO[], assignedIds: number[]): void {
-    menuList.forEach(menu => {
-      menu.checked = assignedIds.includes(menu.idMenu);
-      if (menu.subMenus && menu.subMenus.length > 0) {
-        this.markSelectedMenus(menu.subMenus, assignedIds);
-      }
-    });
-  }
+  menuList.forEach(menu => {
+    menu.checked = assignedIds.includes(menu.idMenu);
+    menu.enabled = !menu.idPadre;
+    if (menu.subMenus && menu.subMenus.length > 0) {
+      this.markSelectedMenus(menu.subMenus, assignedIds);
+    }
+  });
+}
+
 
   private getAllCheckedMenuIds(menus: MenuDTO[]): number[] {
     const ids: number[] = [];
@@ -158,23 +169,47 @@ export class ApplicationsMenusComponent {
 
 
 
+  // onToggleMenu(menu: MenuDTO, app: ApplicationMenusDTO): void {
+  //   if (!menu.idPadre && !menu.checked) {
+  //     app.menus
+  //       .filter(child => child.idPadre === menu.idMenu)
+  //       .forEach(child => child.checked = false);
+  //   }
+
+  //   if (menu.idPadre) {
+  //     const siblings = app.menus.filter(m => m.idPadre === menu.idPadre);
+  //     const parent = this.getMenuById(app, menu.idPadre);
+
+  //     if (parent) {
+  //       const anyChecked = siblings.some(m => m.checked);
+  //       parent.checked = anyChecked;
+  //     }
+  //   }
+  // }
+
   onToggleMenu(menu: MenuDTO, app: ApplicationMenusDTO): void {
-    if (!menu.idPadre && !menu.checked) {
-      app.menus
-        .filter(child => child.idPadre === menu.idMenu)
-        .forEach(child => child.checked = false);
+  if (!menu.idPadre) {
+
+    if (menu.checked) {
+
+      menu.subMenus?.forEach(child => child.enabled = true);
+    } else {
+
+      menu.subMenus?.forEach(child => {
+        child.enabled = false;
+        child.checked = false;
+      });
     }
+  } else {
 
-    if (menu.idPadre) {
-      const siblings = app.menus.filter(m => m.idPadre === menu.idPadre);
-      const parent = this.getMenuById(app, menu.idPadre);
-
-      if (parent) {
-        const anyChecked = siblings.some(m => m.checked);
-        parent.checked = anyChecked;
-      }
+    const parent = this.getMenuById(app, menu.idPadre);
+    if (parent && parent.subMenus) {
+      parent.checked = parent.subMenus.some(m => m.checked);
     }
   }
+}
+
+
 
 
   goHome(): void {
@@ -194,7 +229,6 @@ export class ApplicationsMenusComponent {
       const tipoAplicacion = app.tipoAplicacion ?? 'WEB';
       const originalAssigned = (app as any).originalAssignedIds || [];
 
-      // Obtener todos los menús visibles (padres e hijos)
       const availableMenus: MenuDTO[] = [];
 
       const flattenMenus = (menus: MenuDTO[]) => {
@@ -207,7 +241,6 @@ export class ApplicationsMenusComponent {
       };
       flattenMenus(app.menus);
 
-      // Igual que en onAgregateMenu()
       const assignList = availableMenus.filter(
         m => m.checked && !originalAssigned.includes(m.idMenu)
       );
@@ -288,24 +321,20 @@ export class ApplicationsMenusComponent {
   }
 
 
-getFlatMenus(app: ApplicationMenusDTO): MenuDTO[] {
-  const flat: MenuDTO[] = [];
+  getFlatMenus(app: ApplicationMenusDTO): MenuDTO[] {
+    const flat: MenuDTO[] = [];
 
-  const flatten = (menus: MenuDTO[], level: number = 0) => {
-    for (const menu of menus) {
-      (menu as any).__nivelVisual = level; 
-      flat.push(menu);
-      if (menu.subMenus && menu.subMenus.length > 0) {
-        flatten(menu.subMenus, level + 1);
+    const flatten = (menus: MenuDTO[], level: number = 0) => {
+      for (const menu of menus) {
+        (menu as any).__nivelVisual = level;
+        flat.push(menu);
+        if (menu.subMenus && menu.subMenus.length > 0) {
+          flatten(menu.subMenus, level + 1);
+        }
       }
-    }
-  };
+    };
 
-  flatten(app.menus);
-  return flat;
-}
-
-
-
-
+    flatten(app.menus);
+    return flat;
+  }
 }
