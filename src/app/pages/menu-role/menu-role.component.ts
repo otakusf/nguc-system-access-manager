@@ -228,4 +228,13 @@ export class MenuRoleComponent {
     });
   }
 
+   get tituloFormulario(): string {
+    if (this.roleEdit() && this.roleEdit().idRole && this.roleEdit().idRole !== 0) {
+      return 'Edición de Rol';
+    } else {
+      return 'Creación de Rol';
+    }
+  }
+
+
 }

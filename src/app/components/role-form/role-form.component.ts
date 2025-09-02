@@ -50,26 +50,26 @@ export class RoleFormComponent {
     });
   }
 
- onSubmit() {
-  this.submitted = true;
-  if (this.roleForm.valid) {
-    const formValue = { ...this.roleForm.value };
+  onSubmit() {
+    this.submitted = true;
+    if (this.roleForm.valid) {
+      const formValue = { ...this.roleForm.value };
 
-    const existingId = this.role().idRole;
-    if (existingId && existingId > 0) {
-      formValue.idRole = existingId;
+      const existingId = this.role().idRole;
+      if (existingId && existingId > 0) {
+        formValue.idRole = existingId;
+      } else {
+        delete formValue.idRole;
+      }
+
+      this.roleForm.reset();
+      this.submitted = false;
+      this.onConfirm.emit(formValue);
     } else {
-      delete formValue.idRole;
+      console.log("Formulario inválido");
+      this.roleForm.markAllAsTouched();
     }
-
-    this.roleForm.reset();
-    this.submitted = false;
-    this.onConfirm.emit(formValue);
-  } else {
-    console.log("Formulario inválido");
-    this.roleForm.markAllAsTouched();
   }
-}
 
   onCancelClick() {
     this.roleForm.reset();
@@ -77,11 +77,10 @@ export class RoleFormComponent {
     this.onCancel.emit();
   }
 
-   getErrorMessage(controlName: string) {
-      const control = this.roleForm.get(controlName);
-      return control ? ValidationsUtil.getErrorMessage(control) : 'Campo requerido';
-    }
+  getErrorMessage(controlName: string) {
+    const control = this.roleForm.get(controlName);
+    return control ? ValidationsUtil.getErrorMessage(control) : 'Campo requerido';
+  }
 }
-
 
 
