@@ -75,12 +75,11 @@
   <ng-template pTemplate="body" let-app>
     <ng-container *ngFor="let menu of getFlatMenus(app); let i = index">
       <tr>
-        <!-- Columna Aplicación: solo en la primera fila -->
+
         <td *ngIf="i === 0" [rowSpan]="getFlatMenus(app).length">
           {{ app.nombreAplicacion }}
         </td>
 
-        <!-- Menú con sangría según el nivel -->
         <td>
           <span [style.paddingLeft.px]="(menu.__nivelVisual ?? 0) * 20"
             [ngClass]="{ 'font-bold': (menu.__nivelVisual ?? 0) === 0 }">
@@ -92,13 +91,9 @@
 
         <td>{{ menu.descripcion }}</td>
 
-        <!-- <td class="text-center">
-          <p-checkbox [(ngModel)]="menu.checked" [binary]="true"></p-checkbox>
-        </td> -->
-
         <td class="text-center">
-          <p-checkbox [(ngModel)]="menu.checked" [binary]="true"
-            [disabled]="!!(menu.idPadre && !getMenuById(app, menu.idPadre)?.checked)"
+  
+          <p-checkbox [(ngModel)]="menu.checked" [binary]="true" [disabled]="!menu.enabled"
             (onChange)="onToggleMenu(menu, app)">
           </p-checkbox>
         </td>

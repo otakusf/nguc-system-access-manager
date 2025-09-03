@@ -55,16 +55,12 @@
         <th>Teléfono</th>
         <th>Habilitado</th>
         <th>Banner ID</th>
-        <th>
-          <span class="w-full">
-            Seleccione uno o más usuarios para asignación y visualización de unidades
-          </span>
-        </th>
+        <th>Acciones</th>
       </tr>
 
     </ng-template>
 
-    <ng-template pTemplate="body" let-u>
+    <ng-template pTemplate="body" let-u let-rowIndex="rowIndex">
       <tr [pSelectableRow]="u">
         <td>{{ u.displayName }}</td>
         <td>
@@ -77,7 +73,7 @@
         <td>{{ u.enabled ? 'Sí' : 'No' }}</td>
         <td>{{ u.bannerId || '-' }}</td>
         <td class="text-center">
-          <p-checkbox [(ngModel)]="u.selected" [binary]="true"></p-checkbox>
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="removeUser(rowIndex)" />
         </td>
       </tr>
     </ng-template>
@@ -107,13 +103,9 @@
         <div>
           <strong>Rol asignado:</strong>
           <ng-container *ngIf="selectedUser as user">
-            <!-- <span class="text-green-600 font-bold" *ngIf="(user.unidadesAsignadas || []).length > 0">SÍ</span>
-            <span class="text-red-500" *ngIf="(user.unidadesAsignadas || []).length === 0">NO</span> -->
             <span class="text-green-600 font-bold"
               *ngIf="(user.roleUnitsMap?.[selectedRole?.idRole!] ?? []).length > 0">SÍ</span>
-            <span class="text-red-500"
-              *ngIf="!user.roleUnitsMap || user.roleUnitsMap[selectedRole?.idRole!]?.length === 0">NO</span>
-
+            <span class="text-red-500" *ngIf="(user.roleUnitsMap?.[selectedRole?.idRole!] ?? []).length === 0">NO</span>
           </ng-container>
           <span *ngIf="!selectedUser" class="text-gray-400 italic">
             Seleccione un usuario
@@ -121,63 +113,40 @@
         </div>
       </div>
 
-      <ng-container *ngIf="selectedRole">
-        <ng-container *ngFor="let user of users">
-          <div *ngIf="user.selected">
-            <h4 class="font-semibold mt-4 mb-2 text-blue-700">
-              Unidades para: {{ user.displayName }}
-            </h4>
+      <p-panel header="Lista de Unidades" styleClass="mt-3">
+        <h4 class="font-semibold mt-4 mb-2 text-blue-700">
+          Unidades
+          <span *ngIf="selectedUser">para: {{ selectedUser.displayName }}</span>
+        </h4>
 
-            <p-table [value]="unitsByRole" [paginator]="true" [rows]="5" [responsiveLayout]="'scroll'"
-              [globalFilterFields]="['nombre', 'bannerId']" [sortField]="'idUnit'" [sortOrder]="1"
-              [rowsPerPageOptions]="[5, 10, 20]" [tableStyle]="{ 'min-width': '50rem' }" #dtUnidad>
+        <p-table [value]="allUnits" [paginator]="true" [rows]="5" [responsiveLayout]="'scroll'"
+          [globalFilterFields]="['nombre', 'bannerId']" [sortField]="'idUnit'" [sortOrder]="1"
+          [rowsPerPageOptions]="[5, 10, 20]" [tableStyle]="{ 'min-width': '50rem' }" #dtUnidad>
 
-              <ng-template pTemplate="caption">
-                <div class="flex justify-between">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>ID Unidad</th>
+              <th>Nombre</th>
+              <th>Banner ID</th>
+              <th>Asignar</th>
+            </tr>
+          </ng-template>
 
-                  <div class="flex">
-                    <p-iconfield iconPosition="left" class="ml-auto">
-                      <p-inputicon>
-                        <i class="pi pi-search"></i>
-                      </p-inputicon>
-                      <input pInputText type="text" (input)="handleGlobalFilter($event, dtUnidad)"
-                        placeholder="Buscar unidad..." />
-                    </p-iconfield>
-                  </div>
-                </div>
-              </ng-template>
+          <ng-template pTemplate="body" let-unit>
+            <tr>
+              <td>{{ unit.idUnit }}</td>
+              <td>{{ unit.nombre }}</td>
+              <td>{{ unit.bannerId || '-' }}</td>
+              <td class="text-center">
+                <p-checkbox *ngIf="selectedUser" [(ngModel)]="selectedUser.unidadesSeleccionadas" [value]="unit.idUnit">
+                </p-checkbox>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-panel>
 
-              <ng-template pTemplate="header">
-                <tr>
-                  <th pSortableColumn="idUnit">
-                    ID Unidad <p-sortIcon field="idUnit"></p-sortIcon>
-                  </th>
-                  <th pSortableColumn="nombre">
-                    Nombre <p-sortIcon field="nombre"></p-sortIcon>
-                  </th>
-                  <th pSortableColumn="bannerId">
-                    Banner ID <p-sortIcon field="bannerId"></p-sortIcon>
-                  </th>
-                  <th>Asignar</th>
-                </tr>
-              </ng-template>
 
-              <ng-template pTemplate="body" let-unit>
-                <tr>
-                  <td>{{ unit.idUnit }}</td>
-                  <td>{{ unit.nombre }}</td>
-                  <td>{{ unit.bannerId || '-' }}</td>
-                  <td class="text-center">
-                    <p-checkbox [(ngModel)]="user.unidadesSeleccionadas" [value]="unit.idUnit"
-                      [disabled]="user.unidadesAsignadas.includes(unit.idUnit)"></p-checkbox>
-                  </td>
-                </tr>
-              </ng-template>
-            </p-table>
-
-          </div>
-        </ng-container>
-      </ng-container>
     </div>
   </div>
 </p-panel>
@@ -188,7 +157,7 @@
 
 
 
-<p-button label="Cancelar" icon="pi pi-times" class="mt-3 ml-2" (onClick)="goHome()" severity="danger"/>
+<p-button label="Cancelar" icon="pi pi-times" class="mt-3 ml-2" (onClick)="goHome()" severity="danger" />
 <p-toast position="top-right" [style]="{ width: '400px' }">
 </p-toast>
 

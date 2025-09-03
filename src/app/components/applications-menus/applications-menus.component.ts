@@ -34,7 +34,6 @@ import { forkJoin, of } from 'rxjs';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { RoleService } from '../../services/role/role.service';
 
-
 @Component({
   selector: 'app-applications-menus',
   imports: [
@@ -141,15 +140,34 @@ export class ApplicationsMenusComponent {
   //   });
   // }
 
+  // markSelectedMenus(menuList: MenuDTO[], assignedIds: number[]): void {
+  //   menuList.forEach(menu => {
+  //     menu.checked = assignedIds.includes(menu.idMenu);
+  //     menu.enabled = !menu.idPadre;
+  //     if (menu.subMenus && menu.subMenus.length > 0) {
+  //       this.markSelectedMenus(menu.subMenus, assignedIds);
+  //     }
+  //   });
+  // }
+
   markSelectedMenus(menuList: MenuDTO[], assignedIds: number[]): void {
-  menuList.forEach(menu => {
-    menu.checked = assignedIds.includes(menu.idMenu);
-    menu.enabled = !menu.idPadre;
-    if (menu.subMenus && menu.subMenus.length > 0) {
-      this.markSelectedMenus(menu.subMenus, assignedIds);
-    }
-  });
-}
+    menuList.forEach(menu => {
+      menu.checked = assignedIds.includes(menu.idMenu);
+
+      if (!menu.idPadre) {
+
+        menu.enabled = true;
+      } else {
+
+        menu.enabled = assignedIds.includes(menu.idPadre);
+      }
+
+      if (menu.subMenus && menu.subMenus.length > 0) {
+        this.markSelectedMenus(menu.subMenus, assignedIds);
+      }
+    });
+  }
+
 
 
   private getAllCheckedMenuIds(menus: MenuDTO[]): number[] {
@@ -167,48 +185,29 @@ export class ApplicationsMenusComponent {
     return ids;
   }
 
-
-
-  // onToggleMenu(menu: MenuDTO, app: ApplicationMenusDTO): void {
-  //   if (!menu.idPadre && !menu.checked) {
-  //     app.menus
-  //       .filter(child => child.idPadre === menu.idMenu)
-  //       .forEach(child => child.checked = false);
-  //   }
-
-  //   if (menu.idPadre) {
-  //     const siblings = app.menus.filter(m => m.idPadre === menu.idPadre);
-  //     const parent = this.getMenuById(app, menu.idPadre);
-
-  //     if (parent) {
-  //       const anyChecked = siblings.some(m => m.checked);
-  //       parent.checked = anyChecked;
-  //     }
-  //   }
-  // }
-
   onToggleMenu(menu: MenuDTO, app: ApplicationMenusDTO): void {
-  if (!menu.idPadre) {
+    if (!menu.idPadre) {
 
-    if (menu.checked) {
+      if (menu.checked) {
 
-      menu.subMenus?.forEach(child => child.enabled = true);
+        menu.subMenus?.forEach(child => {
+          child.enabled = true;
+        });
+      } else {
+
+        menu.subMenus?.forEach(child => {
+          child.checked = false;
+          child.enabled = false;
+        });
+      }
     } else {
 
-      menu.subMenus?.forEach(child => {
-        child.enabled = false;
-        child.checked = false;
-      });
-    }
-  } else {
-
-    const parent = this.getMenuById(app, menu.idPadre);
-    if (parent && parent.subMenus) {
-      parent.checked = parent.subMenus.some(m => m.checked);
+      const parent = this.getMenuById(app, menu.idPadre);
+      if (parent && parent.subMenus) {
+        parent.checked = parent.subMenus.some(m => m.checked);
+      }
     }
   }
-}
-
 
 
 
