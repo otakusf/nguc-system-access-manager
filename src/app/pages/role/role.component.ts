@@ -239,6 +239,7 @@ export class RoleComponent {
   fetchRoles(): void {
     this.userRoleUnitService.findRolesByApp(this.idApplication).subscribe({
       next: (response) => {
+        console.log('Roles recibidos desde el backend:', response);
         if (!response || response.length === 0) {
           this.messageService.add({
             key: 'layout-toast',

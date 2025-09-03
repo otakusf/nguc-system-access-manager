@@ -38,10 +38,10 @@ export class UserRoleUnitService {
       .pipe(catchError(error => this.handleError(error, 'Error creando user role unit')));
   }
 
-    bulkCreate(data: UserRoleUnitDTO[]): Observable<UserRoleUnitDTO[]> {
-  return this.http.post<UserRoleUnitDTO[]>(`${this.baseUrl}/bulk-create`, data, { headers: this.headers })
-    .pipe(catchError(error => this.handleError(error, 'Error creando múltiples asignaciones')));
-}
+  bulkCreate(data: UserRoleUnitDTO[]): Observable<UserRoleUnitDTO[]> {
+    return this.http.post<UserRoleUnitDTO[]>(`${this.baseUrl}/bulk-create`, data, { headers: this.headers })
+      .pipe(catchError(error => this.handleError(error, 'Error creando múltiples asignaciones')));
+  }
 
   update(id: number, data: UserRoleUnitDTO): Observable<UserRoleUnitDTO> {
     return this.http.put<UserRoleUnitDTO>(`${this.baseUrl}/update/${id}`, data, { headers: this.headers })
@@ -89,13 +89,7 @@ export class UserRoleUnitService {
     }).pipe(catchError(error => this.handleError(error, 'Error buscando por app, email y rol')));
   }
 
-  findByAppEmailRoleUnit(idApp: number, email: string, idRole: number, idUnit: number): Observable<UserRoleUnitDTO> {
-  return this.http.get<UserRoleUnitDTO>(`${this.baseUrl}/findByIdAppEmailIdRoleIdAndUnitId`, {
-    params: { idApp, email, idRole, idUnit },
-    headers: this.headers
-  });
-}
-
+ 
   findRolesByAppCode(codigoApp: string): Observable<RoleDTO[]> {
     return this.http.get<RoleDTO[]>(`${this.baseUrl}/findRolesByAppCode/${codigoApp}`, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error obteniendo roles por código de app')));
@@ -154,22 +148,22 @@ export class UserRoleUnitService {
   }
 
   removeRoleAssignment(email: string, idApplication: number, idUnit: number, idRole?: number): Observable<string> {
-  let params = new HttpParams()
-    .set('email', email)
-    .set('idApplication', idApplication)
-    .set('idUnit', idUnit);
-  if (idRole) {
-    params = params.set('idRole', idRole);
-  }
+    let params = new HttpParams()
+      .set('email', email)
+      .set('idApplication', idApplication)
+      .set('idUnit', idUnit);
+    if (idRole) {
+      params = params.set('idRole', idRole);
+    }
 
-  return this.http.delete(`${this.baseUrl}/removeRoleAssignment`, {
-    headers: this.headers,
-    params,
-    responseType: 'text' 
-  }).pipe(
-    catchError(error => this.handleError(error, 'Error eliminando asignación de rol'))
-  );
-}
+    return this.http.delete(`${this.baseUrl}/removeRoleAssignment`, {
+      headers: this.headers,
+      params,
+      responseType: 'text'
+    }).pipe(
+      catchError(error => this.handleError(error, 'Error eliminando asignación de rol'))
+    );
+  }
 
 
   getAssignmentsByEmail(email: string): Observable<UserRoleUnitDTO[]> {
@@ -199,14 +193,22 @@ export class UserRoleUnitService {
   }
 
   getUnitsByApplicationAndRole(idApplication: number, idRole: number): Observable<UnitDTO[]> {
-  return this.http.get<UnitDTO[]>(`${this.baseUrl}/units/byApplicationAndRole`, {
-    params: { idApplication, idRole },
-    headers: this.headers
-  }).pipe(
-    catchError(error => this.handleError(error, 'Error obteniendo unidades por aplicación y rol'))
-  );
-}
+    return this.http.get<UnitDTO[]>(`${this.baseUrl}/units/byApplicationAndRole`, {
+      params: { idApplication, idRole },
+      headers: this.headers
+    }).pipe(
+      catchError(error => this.handleError(error, 'Error obteniendo unidades por aplicación y rol'))
+    );
+  }
 
+  getUnitsByAppEmailAndRole(idApp: number, email: string, idRole: number): Observable<UnitDTO[]> {
+    return this.http.get<UnitDTO[]>(`${this.baseUrl}/findUnitsByAppEmailAndRole`, {
+      params: { idApplication: idApp, email, idRole },
+      headers: this.headers
+    }).pipe(
+      catchError(error => this.handleError(error, 'Error obteniendo unidades por aplicación, email y rol'))
+    );
+  }
 
   private handleError(error: any, message: string) {
     console.error(message, error);
