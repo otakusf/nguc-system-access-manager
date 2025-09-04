@@ -18,7 +18,7 @@
             <i class="pi pi-search"></i>
           </p-inputicon>
 
-          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+          <input pInputText type="text" maxlength="50" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
             placeholder="Buscar" />
         </p-iconfield>
       </div>
@@ -56,7 +56,7 @@
 
       <th pSortableColumn="visiblePublico">
         <span class="w-full inline-flex">
-          Visible al Público <p-sortIcon class="ml-auto" field="visiblePublico" />
+          Visible al Público
         </span>
       </th>
 

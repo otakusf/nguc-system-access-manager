@@ -5,7 +5,7 @@
 <p-fieldset legend="Buscar Usuario">
   <div class="flex flex-wrap gap-4 mt-2">
     <div>
-      <input type="text" pInputText [(ngModel)]="email" maxlength="50"
+      <input type="text" pInputText [(ngModel)]="email" maxlength="20"
         placeholder="Ingrese su nombre de usuario o correo electrónico" class="w-full"
         (input)="email = email.toLowerCase()" (keydown.enter)="fetchAssignmentsByEmail()" />
     </div>
@@ -47,7 +47,7 @@
             <i class="pi pi-search"></i>
           </p-inputicon>
 
-          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+          <input pInputText type="text" maxlength="50" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
             placeholder="Buscar" />
         </p-iconfield>
       </div>
@@ -138,7 +138,7 @@
           <p-button *ngIf="assignment.idUnit !== 0" class="ml-auto" [rounded]="true" [text]="true"
             (onClick)="confirmDeleteUnit(assignment)" pTooltip="Eliminar Asignación">
             <ng-template #icon>
-              <span class="material-icons material-symbols-outlined">Delete</span>
+              <span class="material-icons material-symbols-outlined">delete</span>
             </ng-template>
           </p-button>
         </div>
