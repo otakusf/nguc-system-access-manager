@@ -99,7 +99,7 @@ export class UserRoleUnitComponent {
       if (assigned.length > 0) {
         user.unidadesSeleccionadas = [...assigned];
       } else {
-        user.unidadesSeleccionadas = [0];
+        user.unidadesSeleccionadas = [];
       }
     }
   }
@@ -150,107 +150,8 @@ export class UserRoleUnitComponent {
     }
   }
 
-
-  // fetchAssignmentsByEmail(): void {
-  //   const trimmedEmail = this.email.trim();
-
-  //   if (!trimmedEmail) {
-  //     this.messageService.add({
-  //       key: 'layout-toast',
-  //       severity: 'warn',
-  //       summary: 'Correo requerido',
-  //       detail: 'Por favor, ingresa un correo electrónico o username válido'
-  //     });
-  //     return;
-  //   }
-
-  //   if (this.users.some(u => u.email.toLowerCase() === trimmedEmail.toLowerCase())) {
-  //     this.messageService.add({
-  //       key: 'layout-toast',
-  //       severity: 'info',
-  //       summary: 'Usuario ya agregado',
-  //       detail: 'Este usuario ya está en la lista.'
-  //     });
-  //     return;
-  //   }
-
-  //   this.loadingInfo = true;
-
-  //   this.usersService.getUserByEmail(trimmedEmail).subscribe({
-  //     next: (user: UserDTO) => {
-  //       const extendedUser: UserWithAssignments = {
-  //         ...user,
-  //         unidadesAsignadas: [],
-  //         asignado: false,
-  //         unidadesSeleccionadas: [],
-  //         roleUnitsMap: {}
-  //       };
-
-  //       this.users.push(extendedUser);
-
-
-  //       if (!this.selectedRole || this.unitsByRole.length === 0) {
-  //         this.users.push(extendedUser);
-  //         this.loadingInfo = false;
-  //         this.messageService.add({
-  //           key: 'layout-toast',
-  //           severity: 'success',
-  //           summary: 'Usuario encontrado',
-  //           detail: `Información cargada para ${user.displayName}`
-  //         });
-  //         this.email = '';
-  //         return;
-  //       }
-
-  //       this.userRoleUnitService
-  //         .getUnitsByAppEmailAndRole(this.idApplication!, user.email, this.selectedRole!.idRole!)
-  //         .subscribe({
-  //           next: (units) => {
-  //             const assignedIds = units.map(u => u.idUnit);
-
-  //             extendedUser.unidadesAsignadas = assignedIds;
-  //             extendedUser.unidadesSeleccionadas = assignedIds.length > 0 ? [...assignedIds] : [0];
-  //             extendedUser.roleUnitsMap = {
-  //               ...extendedUser.roleUnitsMap,
-  //               [this.selectedRole!.idRole!]: assignedIds
-  //             };
-  //             extendedUser.asignado = assignedIds.length > 0;
-
-  //             this.users.push(extendedUser);
-  //             this.loadingInfo = false;
-  //             this.messageService.add({
-  //               key: 'layout-toast',
-  //               severity: 'success',
-  //               summary: 'Usuario encontrado',
-  //               detail: `Información cargada para ${user.displayName}`
-  //             });
-  //             this.email = '';
-  //           },
-  //           error: () => {
-  //             this.loadingInfo = false;
-  //             this.messageService.add({
-  //               key: 'layout-toast',
-  //               severity: 'error',
-  //               summary: 'Error',
-  //               detail: 'No se pudieron obtener las unidades del usuario.'
-  //             });
-  //           }
-  //         });
-  //     },
-  //     error: () => {
-  //       this.loadingInfo = false;
-  //       this.messageService.add({
-  //         key: 'layout-toast',
-  //         severity: 'error',
-  //         summary: 'No encontrado',
-  //         detail: 'No se pudo encontrar el usuario con el correo ingresado.'
-  //       });
-  //     }
-  //   });
-  // }
-
   fetchAssignmentsByEmail(): void {
-    const trimmedEmail = this.email.trim();
+    let trimmedEmail = this.email.trim();
 
     if (!trimmedEmail) {
       this.messageService.add({
@@ -260,6 +161,10 @@ export class UserRoleUnitComponent {
         detail: 'Por favor, ingresa un correo electrónico o username válido'
       });
       return;
+    }
+
+    if (!trimmedEmail.includes('@')) {
+      trimmedEmail = `${trimmedEmail}@ucuenca.edu.ec`;
     }
 
     if (this.users.some(u => u.email.toLowerCase() === trimmedEmail.toLowerCase())) {
@@ -396,7 +301,7 @@ export class UserRoleUnitComponent {
             user.unidadesAsignadas = [...assignedIds];
             user.unidadesSeleccionadas = [...assignedIds];
           } else {
-            user.roleUnitsMap[role.idRole!] = [0];
+            user.roleUnitsMap[role.idRole!] = [];
             user.unidadesAsignadas = [];
             user.unidadesSeleccionadas = [0];
           }
@@ -419,102 +324,48 @@ export class UserRoleUnitComponent {
   }
 
 
-  // saveChanges(): void {
-  //   this.loadingInfo = true;
-  //   if (!this.selectedRole || this.unitsByRole.length === 0) return;
 
-  //   const assignmentsToCreate: UserRoleUnitDTO[] = [];
+  removeOnlyUnit(assignment: UserRoleUnitDTO, refresh: boolean = true): void {
+    const { email, idApplication, idUnit } = assignment;
 
-  //   const selectedUsers = this.users.filter(user => user.selected);
+    if (!email || !idApplication || idUnit === undefined) {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'error',
+        summary: 'Datos incompletos',
+        detail: 'Faltan datos para eliminar la unidad.'
+      });
+      return;
+    }
 
-  //   if (selectedUsers.length === 0) {
-  //     this.messageService.add({
-  //       key: 'layout-toast',
-  //       severity: 'warn',
-  //       summary: 'Sin selección',
-  //       detail: 'Debes seleccionar al menos un usuario.'
-  //     });
-  //     return;
-  //   }
-
-  //   let algunaUnidadSeleccionada = false;
-
-  //   selectedUsers.forEach(user => {
-  //     if ((user.unidadesSeleccionadas ?? []).length > 0) {
-  //       algunaUnidadSeleccionada = true;
-  //     }
-  //   });
-
-  //   if (!algunaUnidadSeleccionada) {
-  //     this.messageService.add({
-  //       key: 'layout-toast',
-  //       severity: 'warn',
-  //       summary: 'Unidades requeridas',
-  //       detail: 'Debes seleccionar al menos una unidad antes de guardar.'
-  //     });
-  //     this.loadingInfo = false;
-  //     return;
-  //   }
-
-  //   selectedUsers.forEach(user => {
-  //     const unidades = user.unidadesSeleccionadas ?? [];
-
-  //     const isNewRole = (this.selectedRole?.units?.length ?? 0) === this.allUnits.length;
-
-  //     unidades.forEach(unitId => {
-  //       const yaAsignado = user.unidadesAsignadas?.includes(unitId);
+    this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit).subscribe({
+      next: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'success',
+          summary: 'Unidad eliminada',
+          detail: 'Se eliminó la unidad correctamente.'
+        });
 
 
-  //       if (isNewRole || !yaAsignado) {
-  //         assignmentsToCreate.push({
-  //           email: user.email,
-  //           idApplication: this.idApplication!,
-  //           idRole: this.selectedRole!.idRole!,
-  //           idUnit: unitId,
-  //           tipoAplicacion: 'WEB'
-  //         });
-  //       }
-  //     });
-  //   });
+        if (refresh) {
+          this.fetchAssignmentsByEmail();
+        }
+      },
+      error: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo eliminar la unidad.'
+        });
+      }
+    });
+  }
 
-  //   if (assignmentsToCreate.length === 0) {
-  //     this.messageService.add({
-  //       key: 'layout-toast',
-  //       severity: 'info',
-  //       summary: 'Sin cambios',
-  //       detail: 'Los usuarios seleccionados ya tienen asignaciones existentes.'
-  //     });
-  //     return;
-  //   }
-
-  //   this.userRoleUnitService.bulkCreate(assignmentsToCreate).subscribe({
-  //     next: () => {
-  //       this.loadingInfo = false;
-  //       this.messageService.add({
-  //         key: 'layout-toast',
-  //         severity: 'success',
-  //         summary: 'Éxito',
-  //         detail: 'Asignaciones creadas exitosamente.'
-  //       });
-
-  //       selectedUsers.forEach(user => user.selected = false);
-  //     },
-  //     error: () => {
-  //       this.loadingInfo = false;
-  //       this.messageService.add({
-  //         key: 'layout-toast',
-  //         severity: 'error',
-  //         summary: 'Error',
-  //         detail: 'Error al guardar asignaciones.'
-  //       });
-  //     }
-  //   });
-  // }
 
 
   saveChanges(): void {
-    this.loadingInfo = true;
-
     if (!this.selectedRole) {
       this.messageService.add({
         key: 'layout-toast',
@@ -522,15 +373,13 @@ export class UserRoleUnitComponent {
         summary: 'Rol requerido',
         detail: 'Debes seleccionar un rol antes de guardar.'
       });
-      this.loadingInfo = false;
       return;
     }
 
     const assignmentsToCreate: UserRoleUnitDTO[] = [];
-
+    const assignmentsToRemove: UserRoleUnitDTO[] = [];
 
     const selectedUsers = this.selectedUser ? [this.selectedUser] : [];
-
 
     if (selectedUsers.length === 0) {
       this.messageService.add({
@@ -539,34 +388,28 @@ export class UserRoleUnitComponent {
         summary: 'Sin selección',
         detail: 'Debes seleccionar al menos un usuario.'
       });
-      this.loadingInfo = false;
       return;
     }
-
-    const algunaUnidadSeleccionada = selectedUsers.some(
-      user => (user.unidadesSeleccionadas ?? []).length > 0
-    );
-
-    if (!algunaUnidadSeleccionada) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Unidades requeridas',
-        detail: 'Debes seleccionar al menos una unidad antes de guardar.'
-      });
-      this.loadingInfo = false;
-      return;
-    }
-
 
     selectedUsers.forEach(user => {
-      const unidades = user.unidadesSeleccionadas ?? [];
+      const nuevas = user.unidadesSeleccionadas ?? [];
+      const antiguas = user.unidadesAsignadas ?? [];
 
-      unidades.forEach(unitId => {
-        const yaAsignado = user.unidadesAsignadas?.includes(unitId);
-
-        if (!yaAsignado) {
+      nuevas.forEach(unitId => {
+        if (!antiguas.includes(unitId)) {
           assignmentsToCreate.push({
+            email: user.email,
+            idApplication: this.idApplication!,
+            idRole: this.selectedRole!.idRole!,
+            idUnit: unitId,
+            tipoAplicacion: 'WEB'
+          });
+        }
+      });
+
+      antiguas.forEach(unitId => {
+        if (!nuevas.includes(unitId)) {
+          assignmentsToRemove.push({
             email: user.email,
             idApplication: this.idApplication!,
             idRole: this.selectedRole!.idRole!,
@@ -577,43 +420,53 @@ export class UserRoleUnitComponent {
       });
     });
 
-    if (assignmentsToCreate.length === 0) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'info',
-        summary: 'Sin cambios',
-        detail: 'Los usuarios seleccionados ya tienen todas las asignaciones existentes.'
-      });
-      this.loadingInfo = false;
-      return;
+
+    if (assignmentsToCreate.length > 0 || assignmentsToRemove.length > 0) {
+      this.loadingInfo = true;
     }
 
-    this.userRoleUnitService.bulkCreate(assignmentsToCreate).subscribe({
-      next: () => {
-        this.loadingInfo = false;
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'success',
-          summary: 'Éxito',
-          detail: 'Asignaciones creadas exitosamente.'
-        });
+    if (assignmentsToCreate.length > 0) {
+      this.userRoleUnitService.bulkCreate(assignmentsToCreate).subscribe({
+        next: () => {
+          this.messageService.add({
+            key: 'layout-toast',
+            severity: 'success',
+            summary: 'Éxito',
+            detail: 'Asignaciones creadas exitosamente.'
+          });
+          this.loadingInfo = false;
+          this.goHome();
+        },
+        error: () => {
+          this.messageService.add({
+            key: 'layout-toast',
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Error al guardar asignaciones.'
+          });
+          this.loadingInfo = false;
+        }
+      });
+    }
 
-        // limpiar selección
-        selectedUsers.forEach(user => (user.selected = false));
-      },
-      error: () => {
-        this.loadingInfo = false;
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Error al guardar asignaciones.'
-        });
-      }
-    });
+    if (assignmentsToRemove.length > 0) {
+      assignmentsToRemove.forEach(assignment => {
+        this.removeOnlyUnit(assignment, false);
+      });
+      this.loadingInfo = false;
+    }
+
+    if (assignmentsToCreate.length === 0 && assignmentsToRemove.length === 0) {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'warn',
+        summary: 'Sin cambios',
+        detail: 'Se debe seleccioar o deseleccionar al menos una unidad para guardar.'
+      });
+    }
   }
 
-
+  
   goHome(): void {
     this.dataEmitter.emit(false);
   }
@@ -718,7 +571,5 @@ export class UserRoleUnitComponent {
       this.selectedUser = undefined;
     }
   }
-
-
 
 }

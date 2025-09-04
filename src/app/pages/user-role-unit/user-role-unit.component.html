@@ -9,10 +9,10 @@
 <p-panel *ngIf="applicationInfo" [header]="'Aplicación: ' + applicationInfo.nombre">
   <div class="p-2">
     <div class="mb-2">
-      <strong>Código de Aplicación:</strong> {{ applicationInfo.idApplication }}
+      <strong>ID Aplicación:</strong> {{ applicationInfo.idApplication }}
     </div>
     <div>
-      <strong>Código:</strong> {{ applicationInfo.codigoApp }}
+      <strong>Código de Aplicación:</strong> {{ applicationInfo.codigoApp }}
     </div>
   </div>
 </p-panel>
@@ -22,21 +22,22 @@
   <div class="flex flex-wrap gap-4 mt-2">
 
     <div class="w-80 ">
-      <input type="text" pInputText [(ngModel)]="email" maxlength="50" placeholder="Ingrese correo institucional"
-        class="w-full" (input)="onEmailInput($event)" (keydown.enter)="fetchAssignmentsByEmail()" />
+      <input type="text" pInputText [(ngModel)]="email" maxlength="50"
+        placeholder="Ingrese usuario o correo Institucional" class="w-full" (input)="onEmailInput($event)"
+        (keydown.enter)="fetchAssignmentsByEmail()" />
     </div>
 
     <div>
       <p-button icon="pi pi-search" [rounded]="true" [text]="true" severity="primary"
-        (onClick)="fetchAssignmentsByEmail()" pTooltip="Buscar usuario" />
+        (onClick)="fetchAssignmentsByEmail()" maxlength="50" pTooltip="Buscar usuario" />
     </div>
 
-    <div class="flex items-center">
+    <!-- <div class="flex items-center">
       <label for="excelUpload" class="p-button p-button-outlined p-button-sm cursor-pointer">
         <i class="pi pi-upload mr-2"></i> Importar archivo
       </label>
       <input id="excelUpload" type="file" (change)="handleFileUpload($event)" accept=".xlsx,.csv" hidden />
-    </div>
+    </div> -->
 
   </div>
 </p-fieldset>
@@ -122,7 +123,22 @@
         <p-table [value]="allUnits" [paginator]="true" [rows]="5" [responsiveLayout]="'scroll'"
           [globalFilterFields]="['nombre', 'bannerId']" [sortField]="'idUnit'" [sortOrder]="1"
           [rowsPerPageOptions]="[5, 10, 20]" [tableStyle]="{ 'min-width': '50rem' }" #dtUnidad>
+          <ng-template pTemplate="caption">
+            <div class="flex justify-between">
 
+              <div class="flex">
+                <p-iconfield iconPosition="left" class="ml-auto">
+
+                  <p-inputicon>
+                    <i class="pi pi-search"></i>
+                  </p-inputicon>
+
+                  <input pInputText type="text" maxlength="50" (input)="dtUnidad.filterGlobal($any($event.target) .value, 'contains')"
+                    placeholder="Buscar" />
+                </p-iconfield>
+              </div>
+            </div>
+          </ng-template>
           <ng-template pTemplate="header">
             <tr>
               <th>ID Unidad</th>
@@ -155,11 +171,9 @@
 <p-button label="Guardar Cambios" icon="pi pi-save" class="mt-3 ml-2" [disabled]="!selectedRole || !users.length"
   styleClass="mt-3" (onClick)="saveChanges()" />
 
-
-
 <p-button label="Cancelar" icon="pi pi-times" class="mt-3 ml-2" (onClick)="goHome()" severity="danger" />
-<p-toast position="top-right" [style]="{ width: '400px' }">
-</p-toast>
+
+<p-toast position="top-right" [style]="{ width: '400px' }"> </p-toast>
 
 <p-dialog [(visible)]="showConfirmationDialog" [header]="'Confirmación'" [modal]="true" [style]="{ width: '400px' }"
   (onHide)="showConfirmationDialog = false">
@@ -171,7 +185,6 @@
   </p-footer>
 
 </p-dialog>
-
 
 <p-dialog [(visible)]="showSuccessDialog" [header]="'Éxito'" [modal]="true" [style]="{ width: '400px' }"
   (onHide)="showSuccessDialog = false">
