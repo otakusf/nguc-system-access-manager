@@ -34,7 +34,7 @@
             <i class="pi pi-search"></i>
           </p-inputicon>
 
-          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
+          <input pInputText type="text" maxlength="50" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
             placeholder="Buscar" />
         </p-iconfield>
 
@@ -67,7 +67,7 @@
 
       <th pSortableColumn="descripcion">
         <span class="w-full inline-flex">
-          Descripción <p-sortIcon class="ml-auto" field="descripcion" />
+          Descripción 
         </span>
       </th>
 
