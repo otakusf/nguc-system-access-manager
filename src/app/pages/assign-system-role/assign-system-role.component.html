@@ -46,12 +46,14 @@
 
 
         <td>
-          <p-button [rounded]="true" [text]="true" (onClick)="agregateSystem(assignment)">
-            <ng-template #icon>
-              <span class="material-icons material-symbols-outlined"
-                pTooltip="Asignar Sistemas a Usuario">task_alt</span>
-            </ng-template>
-          </p-button>
+          <div class="flex justify-center items-center h-full w-full">
+            <p-button [rounded]="true" [text]="true" (onClick)="agregateSystem(assignment)">
+              <ng-template #icon>
+                <span class="material-icons material-symbols-outlined"
+                  pTooltip="Asignar sistema y unidad(es) a usuario.">task_alt</span>
+              </ng-template>
+            </p-button>
+          </div>
         </td>
       </tr>
     </ng-container>
