@@ -259,6 +259,18 @@ export class AccessUsersComponent {
     this.userFound = true;
   }
 
+  private flattenMenus(menus: any[]): any[] {
+    let result: any[] = [];
+    menus.forEach(menu => {
+      result.push(menu);
+      if (menu.subMenus && menu.subMenus.length > 0) {
+        result = result.concat(this.flattenMenus(menu.subMenus));
+      }
+    });
+    return result;
+  }
+
+
   onViewMenus(assignment: UserRoleUnitDTO) {
     this.selectedAssignment = assignment;
     this.assignedMenusVisible = true;
@@ -271,7 +283,8 @@ export class AccessUsersComponent {
 
         this.menusService.getMenusAndSubMenusByApplication(idApplication).subscribe({
           next: (allMenus) => {
-            const filteredMenus = allMenus.filter(menu => assignedMenuIds.includes(menu.idMenu));
+            const flatMenus = this.flattenMenus(allMenus);
+            const filteredMenus = flatMenus.filter(m => assignedMenuIds.includes(m.idMenu));
             this.menusAssigned.set(filteredMenus);
           },
           error: () => {
@@ -305,6 +318,8 @@ export class AccessUsersComponent {
       message: '¿Estás seguro de que deseas eliminar esta asignación?',
       header: 'Confirmar Eliminación',
       icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí',
+      rejectLabel: 'No',
       accept: () => {
         this.removeOnlyRole(assignment);
       },
@@ -324,6 +339,8 @@ export class AccessUsersComponent {
       message: '¿Estás seguro de que deseas eliminar esta asignación?',
       header: 'Confirmar Eliminación',
       icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí',
+      rejectLabel: 'No',
       accept: () => {
         this.removeOnlyUnit(assignment);
       },
@@ -337,5 +354,5 @@ export class AccessUsersComponent {
       }
     });
   }
-  }
+}
 
