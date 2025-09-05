@@ -164,8 +164,6 @@ export class UserRoleUnitService {
       catchError(error => this.handleError(error, 'Error eliminando asignación de rol'))
     );
   }
-
-
   getAssignmentsByEmail(email: string): Observable<UserRoleUnitDTO[]> {
     return this.http.get<UserRoleUnitDTO[]>(`${this.baseUrl}/assignmentsByEmail`, {
       params: { email },
