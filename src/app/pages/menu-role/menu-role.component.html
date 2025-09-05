@@ -7,7 +7,7 @@
 <p-table [value]="roles()" [rows]="10" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
   [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['idRole','nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idRole'"
+  [globalFilterFields]="['idRole','nombre']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idRole'"
   [sortOrder]="1">
 
   <ng-template #caption>

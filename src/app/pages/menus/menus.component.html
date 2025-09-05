@@ -18,7 +18,7 @@
 <p-table [value]="getOrderedMenus()" [rows]="10" [paginator]="true" [selectionMode]="'single'"
   [(selection)]="selectedMenu" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['idMenu', 'nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" styleClass="mt-3">
+  [globalFilterFields]="['idMenu', 'nombre']" [rowsPerPageOptions]="[5,10, 25, 50]" styleClass="mt-3">
 
   <ng-template #caption>
     <div class="flex justify-between">
@@ -95,13 +95,6 @@
       <td>{{ menu.idMenu }}</td>
 
       <td>
-        <!-- <span [ngStyle]="{ 'margin-left.px': menu.__nivelVisual * 20 }"
-          [ngClass]="{ 'font-bold': menu.__nivelVisual === 0 }">
-
-          <span *ngIf="menu.__nivelVisual > 0" class="text-gray-400"></span>
-          {{ menu.nombre }}
-        </span> -->
-
         <span [style.paddingLeft.px]="(menu.__nivelVisual ?? 0) * 20"
           [ngClass]="{ 'font-bold': (menu.__nivelVisual ?? 0) === 0 }">
           {{ menu.nombre }}
