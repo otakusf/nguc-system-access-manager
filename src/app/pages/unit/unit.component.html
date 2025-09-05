@@ -2,15 +2,15 @@
 <form [formGroup]="unitForm">
 
 
-<div class="flex items-center justify-between gap-2 mb-2">
-  <p-button icon="pi pi-home" [rounded]="true" [text]="true" (onClick)="goHome()" />
+  <div class="flex items-center justify-between gap-2 mb-2">
+    <p-button icon="pi pi-home" [rounded]="true" [text]="true" (onClick)="goHome()" />
 
-  <div class="flex gap-2 justify-end">
-    <p-button label="Guardar" (onClick)="createUnit()" icon="pi pi-plus" class="mr-2"></p-button>
-    <p-button label="Cancelar" (onClick)="goHome()" icon="pi pi-times" severity="danger" class="mr-2"></p-button>
-    <p-button label="Regresar" (onClick)="goHome()" icon="pi pi-arrow-left" class="mr-2"></p-button>
+    <div class="flex gap-2 justify-end">
+      <p-button label="Guardar" (onClick)="createUnit()" icon="pi pi-plus" class="mr-2"></p-button>
+      <p-button label="Cancelar" (onClick)="goHome()" icon="pi pi-times" severity="danger" class="mr-2"></p-button>
+      <p-button label="Regresar" (onClick)="goHome()" icon="pi pi-arrow-left" class="mr-2"></p-button>
+    </div>
   </div>
-</div>
 
 
   <div class="grid grid-cols-2 gap-4 mt-4">
@@ -48,7 +48,8 @@
     <div class="col-span-1 grid grid-cols-1">
 
       <div class="label">Tipo Unidad Herencia</div>
-      <input pInputText type="text" formControlName="tipoUnidadHerencia" placeholder="Tipo Unidad Herencia (Si aplica)" />
+      <input pInputText type="text" formControlName="tipoUnidadHerencia"
+        placeholder="Tipo Unidad Herencia (Si aplica)" />
       @if(unitForm.get('tipoUnidadHerencia')?.touched && unitForm.get('tipoUnidadHerencia')?.invalid) {
       <small class="text-red-500">
         {{ getErrorMessage('tipoUnidadHerencia') }}
@@ -96,19 +97,35 @@
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
-      <div class="label">ID Unidad Padre</div>
-      <input pInputText type="number" formControlName="idUnidadPadre" placeholder="ID Unidad Padre (Si aplica)" />
+      <div class="label">Unidad Padre</div>
+
+      <p-dropdown [options]="unidadesDisponibles" formControlName="idUnidadPadre" optionLabel="nombre"
+        optionValue="idUnit" placeholder="Seleccionar Unidad Padre">
+
+
+        <ng-template let-item pTemplate="item">
+          <span>
+            {{ item.nombre }}
+          </span>
+        </ng-template>
+
+      </p-dropdown>
+
       @if(unitForm.get('idUnidadPadre')?.touched && unitForm.get('idUnidadPadre')?.invalid) {
       <small class="text-red-500">
         {{ getErrorMessage('idUnidadPadre') }}
-
       </small>
       }
     </div>
 
+
     <div class="col-span-1 grid grid-cols-1">
-      <div class="label">ID Tipo Unidad</div>
-      <input pInputText type="number" formControlName="idTypeUnit" placeholder="ID Tipo Unidad (Si aplica)" />
+      <div class="label">Tipo de Unidad</div>
+
+      <p-dropdown [options]="typeUnitsDisponibles" formControlName="idTypeUnit" optionLabel="nombre"
+        optionValue="idTypeUnit" placeholder="Seleccionar Tipo de Unidad">
+      </p-dropdown>
+
       @if(unitForm.get('idTypeUnit')?.touched && unitForm.get('idTypeUnit')?.invalid) {
       <small class="text-red-500">
         {{ getErrorMessage('idTypeUnit') }}

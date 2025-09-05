@@ -9,6 +9,8 @@ import { UnitService } from '../../services/unit/unit.service';
 import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
 import { noSpecialCharactersOnlyValidator, onlyNumbersValidator, requiredAndNotBlankValidator } from '../../shared/validators/validators';
 import { ValidationsUtil } from '../../shared/validators/ValidationsUtil';
+import { DropdownModule } from 'primeng/dropdown';
+import { TypeUnitService } from '../../services/typeUnit/type-unit.service';
 
 
 @Component({
@@ -19,7 +21,8 @@ import { ValidationsUtil } from '../../shared/validators/ValidationsUtil';
     ButtonModule,
     FormsModule,
     CommonModule,
-    DatePickerModule
+    DatePickerModule,
+    DropdownModule
   ],
   templateUrl: './unit.component.html',
   styleUrl: './unit.component.scss'
@@ -29,13 +32,22 @@ import { ValidationsUtil } from '../../shared/validators/ValidationsUtil';
 export class UnitComponent {
   unitForm!: FormGroup;
   @Output() dataEmitter = new EventEmitter<boolean>();
+  unidadesDisponibles: any[] = [];
+  typeUnitsDisponibles: any[] = [];
 
   constructor(
     private unitService: UnitService,
     private messageService: MessageService,
+    private typeUnitService: TypeUnitService
   ) { }
 
   ngOnInit(): void {
+    this.initForm();
+    this.loadUnits();
+    this.loadTypeUnits();
+  }
+
+  private initForm(): void {
     this.unitForm = new FormGroup({
       nombre: new FormControl('', [
         Validators.required,
@@ -63,7 +75,7 @@ export class UnitComponent {
       fechaCreacion: new FormControl(new Date()),
       fechaArranque: new FormControl(new Date()),
       fechaVigencia: new FormControl(new Date()),
-     webSite: new FormControl('', [
+      webSite: new FormControl('', [
         noSpecialCharactersOnlyValidator,
         Validators.maxLength(255)
       ]),
@@ -72,6 +84,55 @@ export class UnitComponent {
     });
   }
 
+  private loadUnits(): void {
+    this.unitService.getAllUnits().subscribe({
+      next: (units) => {
+        this.unidadesDisponibles = this.flattenUnits(units);
+      },
+      error: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudieron cargar las unidades.'
+        });
+      }
+    });
+  }
+
+  private loadTypeUnits(): void {
+  this.typeUnitService.getAllTypeUnits().subscribe({
+    next: (types) => {
+      this.typeUnitsDisponibles = types;
+    },
+    error: () => {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudieron cargar los tipos de unidad.'
+      });
+    }
+  });
+}
+
+
+  private flattenUnits(units: any[], level: number = 0): any[] {
+    let flat: any[] = [];
+    units.forEach(u => {
+      flat.push({
+        idUnit: u.idUnit,
+        nombre: u.nombre,
+        nivel: level
+      });
+
+      if (u.subUnidades && u.subUnidades.length > 0) {
+        flat = flat.concat(this.flattenUnits(u.subUnidades, level + 1));
+      }
+    });
+    return flat;
+
+  }
 
   createUnit() {
     if (this.unitForm.invalid) {
@@ -112,9 +173,11 @@ export class UnitComponent {
   }
 
   getErrorMessage(controlName: string) {
-      const control = this.unitForm.get(controlName);
-      return control ? ValidationsUtil.getErrorMessage(control) : 'Campo requerido';
-    }
+    const control = this.unitForm.get(controlName);
+    return control ? ValidationsUtil.getErrorMessage(control) : 'Campo requerido';
+  }
+
+
 
 
 }
