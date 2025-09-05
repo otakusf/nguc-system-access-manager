@@ -29,7 +29,6 @@ import { UnitService } from '../../services/unit/unit.service';
 import { DropdownModule } from 'primeng/dropdown';
 import { LoadingFrogComponent } from "../../components/loading-frog/loading-frog/loading-frog.component";
 
-
 @Component({
   selector: 'assign-system-role',
   imports: [
@@ -56,7 +55,7 @@ import { LoadingFrogComponent } from "../../components/loading-frog/loading-frog
     InputIconModule,
     DropdownModule,
     LoadingFrogComponent
-],
+  ],
   templateUrl: './assign-system-role.component.html',
   styleUrl: './assign-system-role.component.scss'
 })
@@ -94,8 +93,23 @@ export class AssignSystemRoleComponent {
     this.userRoleUnitService.getGroupedAssignments().subscribe({
       next: (res) => {
         this.loadingInfo = false;
+
+        res.forEach(app => {
+          app.asignaciones.forEach((assignment: UserRoleUnitDTO) => {
+            this.userRoleUnitService.getUnitsByAppEmailAndRole(
+              assignment.idApplication!,
+              this.userEmail,
+              assignment.idRole!
+            ).subscribe(units => {
+
+              assignment.unidadesSeleccionadas = units.map(u => u.idUnit);
+            });
+          });
+        });
+
         this.assignments.set(res);
         this.userFound = true;
+
         this.messageService.add({
           key: 'layout-toast',
           severity: 'success',
@@ -115,6 +129,7 @@ export class AssignSystemRoleComponent {
       }
     });
   }
+
 
   loadAllUnits(): void {
     this.unitService.getAllUnits().subscribe(units => {
