@@ -114,7 +114,7 @@ export class RolesUnitsComponent {
               key: 'layout-toast',
               severity: 'warn',
               summary: 'Sin resultados',
-              detail: 'No se encontraron roles no asignados'
+              detail: 'No existen roles pendientes de asignación.'
             });
           }
           console.log('Roles no asignados:', roles);

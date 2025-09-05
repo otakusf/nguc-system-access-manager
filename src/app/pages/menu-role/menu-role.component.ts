@@ -157,15 +157,35 @@ export class MenuRoleComponent {
       descripcion: ''
     };
   }
-
-  showRoleEdit(role: RoleDTO): void {
-    const updatedRole: RoleDTO = {
-      ...this.initRole(),
-      ...role
-    };
-    this.roleEdit.set(updatedRole);
-    this.visible = true;
+  
+    showRoleEdit(role: RoleDTO): void {
+    this.confirmationService.confirm({
+      message: `¿Está seguro que desea editar el rol "${role.nombre}"?`,
+      header: 'Confirmación de Edición',
+      icon: 'pi pi-pencil',
+      acceptLabel: 'Sí',
+      rejectLabel: 'No',
+      acceptButtonStyleClass: 'p-button-success p-button-text',
+      rejectButtonStyleClass: 'p-button-danger p-button-text',
+      accept: () => {
+        const updatedRole: RoleDTO = {
+          ...this.initRole(),
+          ...role
+        };
+        this.roleEdit.set(updatedRole);
+        this.visible = true;
+      },
+      reject: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'info',
+          summary: 'Cancelado',
+          detail: 'La edición fue cancelada'
+        });
+      }
+    });
   }
+
 
   deleteRole(idRole: number) {
     this.roleService.deleteRole(idRole).subscribe({
@@ -219,6 +239,8 @@ export class MenuRoleComponent {
       message: '¿Estás seguro de que deseas eliminar este rol?',
       header: 'Confirmación',
       icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí',
+      rejectLabel: 'No',
       accept: () => {
         this.deleteRole(idRole);
       },
@@ -235,6 +257,4 @@ export class MenuRoleComponent {
       return 'Creación de Rol';
     }
   }
-
-
 }
