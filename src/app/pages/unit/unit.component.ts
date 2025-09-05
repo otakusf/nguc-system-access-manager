@@ -34,6 +34,7 @@ export class UnitComponent {
   @Output() dataEmitter = new EventEmitter<boolean>();
   unidadesDisponibles: any[] = [];
   typeUnitsDisponibles: any[] = [];
+  loadingInfo = false;
 
   constructor(
     private unitService: UnitService,
@@ -66,8 +67,6 @@ export class UnitComponent {
         Validators.maxLength(100)
       ]),
       tipoUnidadHerencia: new FormControl('', [
-        Validators.required,
-        requiredAndNotBlankValidator,
         noSpecialCharactersOnlyValidator,
         Validators.maxLength(100)
       ]),
@@ -101,20 +100,20 @@ export class UnitComponent {
   }
 
   private loadTypeUnits(): void {
-  this.typeUnitService.getAllTypeUnits().subscribe({
-    next: (types) => {
-      this.typeUnitsDisponibles = types;
-    },
-    error: () => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudieron cargar los tipos de unidad.'
-      });
-    }
-  });
-}
+    this.typeUnitService.getAllTypeUnits().subscribe({
+      next: (types) => {
+        this.typeUnitsDisponibles = types;
+      },
+      error: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudieron cargar los tipos de unidad.'
+        });
+      }
+    });
+  }
 
 
   private flattenUnits(units: any[], level: number = 0): any[] {
@@ -145,9 +144,11 @@ export class UnitComponent {
     }
 
     const unit: UnitDTO = this.unitForm.value;
+    this.loadingInfo = true;
 
     this.unitService.createUnit(unit).subscribe({
       next: (res) => {
+
         this.messageService.add({
           key: 'layout-toast',
           severity: 'success',
@@ -155,7 +156,10 @@ export class UnitComponent {
           detail: 'La unidad fue creada correctamente.'
         });
         this.unitForm.reset({ fechaCreacion: new Date() });
+        this.loadingInfo = false;
       },
+
+
       error: (err) => {
         this.messageService.add({
           key: 'layout-toast',
@@ -166,6 +170,7 @@ export class UnitComponent {
         console.error(err);
       }
     });
+
   }
 
   goHome(): void {
