@@ -16,7 +16,7 @@ import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 import { UserRoleUnitDTO } from '../../declarations/interfaces/DTOs/userRoleUnit.dto';
-import { catchError, forkJoin, map, of } from 'rxjs';
+import { forkJoin} from 'rxjs';
 import { UserWithAssignments } from '../../declarations/interfaces/DTOs/UserWithAssignments';
 import { TagModule } from 'primeng/tag';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -417,7 +417,7 @@ export class UserRoleUnitComponent {
     }
 
     if (assignmentsToCreate.length > 0) {
-      this.userRoleUnitService.bulkCreate(assignmentsToCreate).subscribe({
+      this.userRoleUnitService.bulkCreateNoValidation(assignmentsToCreate).subscribe({
         next: () => {
           this.messageService.add({
             key: 'layout-toast',
@@ -426,7 +426,6 @@ export class UserRoleUnitComponent {
             detail: 'Asignaciones creadas exitosamente.'
           });
           this.loadingInfo = false;
-          this.goHome();
         },
         error: () => {
           this.messageService.add({
