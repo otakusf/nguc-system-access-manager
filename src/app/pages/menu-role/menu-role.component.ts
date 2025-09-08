@@ -157,8 +157,8 @@ export class MenuRoleComponent {
       descripcion: ''
     };
   }
-  
-    showRoleEdit(role: RoleDTO): void {
+
+  showRoleEdit(role: RoleDTO): void {
     this.confirmationService.confirm({
       message: `¿Está seguro que desea editar el rol "${role.nombre}"?`,
       header: 'Confirmación de Edición',
@@ -214,19 +214,36 @@ export class MenuRoleComponent {
     this.showAddMenuRole = false;
   }
 
+  // onViewMenus(): void {
+  //   if (!this.selectedRole()) {
+  //     this.messageService.add({
+  //       key: 'layout-toast',
+  //       severity: 'warn',
+  //       summary: 'Advertencia',
+  //       detail: 'Debe seleccionar un rol.'
+  //     });
+  //     return;
+  //   }
+  //   this.showAddMenuRole = true;
+  //   this.visible = false;
+  // }
+
   onViewMenus(): void {
-    if (!this.selectedRole()) {
+    const role = this.selectedRole();
+    if (!role || !role.idRole) {
       this.messageService.add({
         key: 'layout-toast',
         severity: 'warn',
         summary: 'Advertencia',
-        detail: 'Debe seleccionar un rol.'
+        detail: 'Debe seleccionar un rol válido.'
       });
       return;
     }
+
     this.showAddMenuRole = true;
     this.visible = false;
   }
+
 
 
   onViewRoles() {
@@ -250,7 +267,7 @@ export class MenuRoleComponent {
     });
   }
 
-   get tituloFormulario(): string {
+  get tituloFormulario(): string {
     if (this.roleEdit() && this.roleEdit().idRole && this.roleEdit().idRole !== 0) {
       return 'Edición de Rol';
     } else {
