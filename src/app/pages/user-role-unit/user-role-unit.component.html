@@ -42,7 +42,6 @@
   </div>
 </p-fieldset>
 
-
 <p-panel header="Información del Usuario" styleClass="mt-3">
 
   <p-table [value]="users" [tableStyle]="{ 'min-width': '50rem' }" [selectionMode]="'single'"
@@ -132,8 +131,8 @@
                     <i class="pi pi-search"></i>
                   </p-inputicon>
 
-                  <input pInputText type="text" maxlength="50" (input)="dtUnidad.filterGlobal($any($event.target) .value, 'contains')"
-                    placeholder="Buscar" />
+                  <input pInputText type="text" maxlength="50"
+                    (input)="dtUnidad.filterGlobal($any($event.target) .value, 'contains')" placeholder="Buscar" />
                 </p-iconfield>
               </div>
             </div>
@@ -160,8 +159,6 @@
           </ng-template>
         </p-table>
       </p-panel>
-
-
     </div>
   </div>
 </p-panel>

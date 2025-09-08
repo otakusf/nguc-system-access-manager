@@ -43,6 +43,11 @@ export class UserRoleUnitService {
       .pipe(catchError(error => this.handleError(error, 'Error creando múltiples asignaciones')));
   }
 
+  bulkCreateNoValidation(data: UserRoleUnitDTO[]): Observable<UserRoleUnitDTO[]> {
+    return this.http.post<UserRoleUnitDTO[]>(`${this.baseUrl}/bulk-create-no-validation`, data, { headers: this.headers })
+      .pipe(catchError(error => this.handleError(error, 'Error creando múltiples asignaciones sin validación')));
+  }
+
   update(id: number, data: UserRoleUnitDTO): Observable<UserRoleUnitDTO> {
     return this.http.put<UserRoleUnitDTO>(`${this.baseUrl}/update/${id}`, data, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error actualizando user role unit')));
