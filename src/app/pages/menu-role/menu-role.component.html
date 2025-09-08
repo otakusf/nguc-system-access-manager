@@ -101,9 +101,13 @@
 }
 
 
-@if(showAddMenuRole){
+<!-- @if(showAddMenuRole){
 <app-applications-menus *ngIf="selectedRole()?.idRole" [idRole]="selectedRole()?.idRole"
   (dataEmitter)="receiveDataUnit($event)">
+</app-applications-menus>
+} -->
+@if(showAddMenuRole && selectedRole()?.idRole){
+<app-applications-menus [idRole]="selectedRole()?.idRole" (dataEmitter)="receiveDataUnit($event)">
 </app-applications-menus>
 }
 
