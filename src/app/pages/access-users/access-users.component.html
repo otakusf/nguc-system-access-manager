@@ -31,7 +31,7 @@
 </div>
 }
 
-<p-table [value]="assignments()" [rows]="5" [paginator]="true" [showCurrentPageReport]="true"
+<p-table [value]="assignments()" [rows]="10" [paginator]="true" [showCurrentPageReport]="true"
   [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
   [globalFilterFields]="['nombreAplicacion','nombreUnidad', 'nombreRol']" [rowsPerPageOptions]="[5,10, 25, 50]"
