@@ -23,14 +23,12 @@
       </div>
     </div>
   </p-panel>
-
 </div>
-
 
 <p-table [value]="availableMenus()" [rows]="10" [paginator]="true" [showCurrentPageReport]="true"
   [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" >
+  [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]">
 
   <ng-template #caption>
     <div class="flex justify-between">

@@ -59,13 +59,12 @@ export class RoleService {
   }
 
   getRolesWithUnitsByApplication(idApplication: number): Observable<RoleDTO[]> {
-  return this.http.get<RoleDTO[]>(`${this.baseUrl}/rolesWithUnitsByApplication/${idApplication}`, {
-    headers: this.headers
-  }).pipe(
-    catchError(error => this.handleError(error, 'Error obteniendo roles con unidades'))
-  );
-}
-
+    return this.http.get<RoleDTO[]>(`${this.baseUrl}/rolesWithUnitsByApplication/${idApplication}`, {
+      headers: this.headers
+    }).pipe(
+      catchError(error => this.handleError(error, 'Error obteniendo roles con unidades'))
+    );
+  }
 
   private handleError(error: any, message: string) {
     console.error(message, error);

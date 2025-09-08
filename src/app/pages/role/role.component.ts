@@ -117,7 +117,6 @@ export class RoleComponent {
     };
   }
 
-
   onDialogConfirm(roleInfo: RoleDTO): void {
     this.visible = false;
 
@@ -127,9 +126,6 @@ export class RoleComponent {
       this.updateRole(roleInfo);
     }
   }
-
-
- 
 
   onViewMenu(): void {
     if (!this.selectedRole) {
@@ -349,13 +345,13 @@ export class RoleComponent {
     this.showUserView = false;
   }
 
-   get tituloFormulario(): string {
+  get tituloFormulario(): string {
     if (this.roleEdit() && this.roleEdit().idRole && this.roleEdit().idRole !== 0) {
       return 'Edición de Rol';
     } else {
       return 'Creación de Rol';
     }
   }
-  
+
 }
 
