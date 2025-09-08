@@ -33,30 +33,30 @@ import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 @Component({
   selector: 'app-assign-users',
   imports: [
-      CommonModule,
-      FormsModule,
-      TableModule,
-      ButtonModule,
-      InputTextModule,
-      DatePickerModule,
-      SelectModule,
-      BreadcrumbModule,
-      ToggleSwitchModule,
-      FloatLabelModule,
-      ChipModule,
-      StepsModule,
-      PasswordModule,
-      OrderListModule,
-      TooltipModule,
-      CardModule,
-      DialogModule,
-      SelectButtonModule,
-      MultiSelectModule,
-      IconFieldModule,
-      InputIconModule,
-      FieldsetModule,
-      UserRoleUnitComponent
-    ],
+    CommonModule,
+    FormsModule,
+    TableModule,
+    ButtonModule,
+    InputTextModule,
+    DatePickerModule,
+    SelectModule,
+    BreadcrumbModule,
+    ToggleSwitchModule,
+    FloatLabelModule,
+    ChipModule,
+    StepsModule,
+    PasswordModule,
+    OrderListModule,
+    TooltipModule,
+    CardModule,
+    DialogModule,
+    SelectButtonModule,
+    MultiSelectModule,
+    IconFieldModule,
+    InputIconModule,
+    FieldsetModule,
+    UserRoleUnitComponent
+  ],
   templateUrl: './assign-users.component.html',
   styleUrl: './assign-users.component.scss'
 })
@@ -66,7 +66,7 @@ export class AssignUsersComponent {
   selectedRole: RoleDTO | null = null;
   visible = false;
   showUserRoleUnit = false;
-  
+
 
   constructor(
     private applicationService: ApplicationService,
@@ -93,25 +93,25 @@ export class AssignUsersComponent {
   }
 
   onUserRoleUnit(): void {
-  if (!this.selectedApplication) {
-    this.messageService.add({ key: 'layout-toast', severity: 'warn', summary: 'Atención', detail: 'Debe seleccionar una aplicación.' });
-    return;
+    if (!this.selectedApplication) {
+      this.messageService.add({ key: 'layout-toast', severity: 'warn', summary: 'Atención', detail: 'Debe seleccionar una aplicación.' });
+      return;
+    }
+    this.showUserRoleUnit = true;
   }
-  this.showUserRoleUnit = true;
-}
 
-receiveDataUnit(event: any){
+  receiveDataUnit(event: any) {
     this.showUserRoleUnit = false;
   }
-  
+
   goBackToApplications(): void {
-  this.router.navigate(['/application']);
-  this.messageService.add({
-    key: 'layout-toast',
-    severity: 'info',
-    summary: 'Información',
-    detail: 'Volviendo a la lista de aplicaciones.'
-  });
-}
+    this.router.navigate(['/application']);
+    this.messageService.add({
+      key: 'layout-toast',
+      severity: 'info',
+      summary: 'Información',
+      detail: 'Volviendo a la lista de aplicaciones.'
+    });
+  }
 
 }

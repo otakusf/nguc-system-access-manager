@@ -61,13 +61,13 @@
 
       <th pSortableColumn="nombre">
         <span class="w-full inline-flex">
-        Menús <p-sortIcon class="ml-auto" field="nombre" />
+          Menús <p-sortIcon class="ml-auto" field="nombre" />
         </span>
       </th>
 
       <th pSortableColumn="descripcion">
         <span class="w-full inline-flex">
-          Descripción 
+          Descripción
         </span>
       </th>
 
@@ -105,10 +105,8 @@
       <td> {{ menu.descripcion }}</td>
       <td> {{ menu.url ? 'Sí' : 'No' }}</td>
       <td> {{ menu.menusVisibles ? 'Sí' : 'No' }}</td>
-
-
-
       <td>
+
         <p-button [rounded]="true" [text]="true" (onClick)="showMenuEdit(menu)">
           <ng-template #icon>
             <span class="material-icons material-symbols-outlined">edit</span>
@@ -119,7 +117,7 @@
           <ng-template #icon>
             <span class="material-icons material-symbols-outlined">delete</span>
           </ng-template>
-        </p-button>
+        </p-button>        
       </td>
 
     </tr>

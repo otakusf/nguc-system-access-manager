@@ -76,8 +76,6 @@ export class MenuRoleComponent {
     private confirmationService: ConfirmationService,
     private router: Router) { }
 
-
-
   ngOnInit() {
     this.loadRoles();
   }

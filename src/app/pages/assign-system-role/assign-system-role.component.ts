@@ -137,8 +137,6 @@ export class AssignSystemRoleComponent {
     });
   }
 
-
-
   agregateSystem(assignment: UserRoleUnitDTO): void {
 
     const unidades = assignment.unidadesSeleccionadas ?? [];
@@ -203,7 +201,6 @@ export class AssignSystemRoleComponent {
     });
   }
 
-
   cancelDialog(): void {
     this.visible = false;
     this.selectAssignment = null;
@@ -211,6 +208,5 @@ export class AssignSystemRoleComponent {
     this.showAddUnit = false;
 
   }
-
 
 }

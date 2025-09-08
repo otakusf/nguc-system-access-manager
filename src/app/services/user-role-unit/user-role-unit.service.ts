@@ -89,7 +89,7 @@ export class UserRoleUnitService {
     }).pipe(catchError(error => this.handleError(error, 'Error buscando por app, email y rol')));
   }
 
- 
+
   findRolesByAppCode(codigoApp: string): Observable<RoleDTO[]> {
     return this.http.get<RoleDTO[]>(`${this.baseUrl}/findRolesByAppCode/${codigoApp}`, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error obteniendo roles por código de app')));

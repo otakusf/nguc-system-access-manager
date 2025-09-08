@@ -5,7 +5,7 @@
   <div class="grid grid-cols-2 gap-4 mt-4">
 
     <div class="col-span-1 grid grid-cols-1">
-      
+
       <div class="label">Nombre *</div>
       <input pInputText type="text" formControlName="nombre" />
       @if(applicationForm.get('nombre')?.touched && applicationForm.get('nombre')?.invalid) {
@@ -75,7 +75,6 @@
       <div class="label">Vista Iconos</div>
       <p-toggleswitch id="vistaIconos" formControlName="vistaIconos" binary="true"></p-toggleswitch>
     </div>
-
 
   </div>
 </form>

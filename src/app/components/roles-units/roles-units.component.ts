@@ -144,67 +144,62 @@ export class RolesUnitsComponent {
     });
   }
 
-
   saveAssignment(idApplication: number, idRole: number): void {
-  const unidades = this.roleUnitSelection[idRole] ?? [];
+    const unidades = this.roleUnitSelection[idRole] ?? [];
 
-  if (unidades.length === 0) {
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'warn',
-      summary: 'Unidades no seleccionadas',
-      detail: 'Seleccione al menos una unidad antes de asignar.'
-    });
-    return;
-  }
-
-  if (!idApplication || !idRole || !this.userEmail) {
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'error',
-      summary: 'Datos faltantes',
-      detail: 'No se puede crear la asignación porque faltan datos clave.'
-    });
-    return;
-  }
-
-  const payload: UserRoleUnitDTO[] = unidades.map(idUnidad => ({
-    idApplication,
-    idRole,
-    idUnit: idUnidad,
-    email: this.userEmail,
-    tipoAplicacion: 'WEB'
-  }));
-
-  console.log('Payload enviado desde saveAssignment:', payload);
-
-  this.userRoleUnitService.bulkCreate(payload).subscribe({
-    next: (res) => {
+    if (unidades.length === 0) {
       this.messageService.add({
         key: 'layout-toast',
-        severity: 'success',
-        summary: 'Asignación exitosa',
-        detail: `Se asignaron ${res.length} unidad(es) correctamente.`
+        severity: 'warn',
+        summary: 'Unidades no seleccionadas',
+        detail: 'Seleccione al menos una unidad antes de asignar.'
       });
-      this.loadUnassignedRoles();
-      delete this.roleUnitSelection[idRole]; 
-      this.dataEmitter.emit(true);
-    },
-    error: (err) => {
-      console.error('Error al asignar unidades:', err);
+      return;
+    }
+
+    if (!idApplication || !idRole || !this.userEmail) {
       this.messageService.add({
         key: 'layout-toast',
         severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo completar la asignación.'
+        summary: 'Datos faltantes',
+        detail: 'No se puede crear la asignación porque faltan datos clave.'
       });
+      return;
     }
-  });
-}
 
+    const payload: UserRoleUnitDTO[] = unidades.map(idUnidad => ({
+      idApplication,
+      idRole,
+      idUnit: idUnidad,
+      email: this.userEmail,
+      tipoAplicacion: 'WEB'
+    }));
 
+    console.log('Payload enviado desde saveAssignment:', payload);
 
-
+    this.userRoleUnitService.bulkCreate(payload).subscribe({
+      next: (res) => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'success',
+          summary: 'Asignación exitosa',
+          detail: `Se asignaron ${res.length} unidad(es) correctamente.`
+        });
+        this.loadUnassignedRoles();
+        delete this.roleUnitSelection[idRole];
+        this.dataEmitter.emit(true);
+      },
+      error: (err) => {
+        console.error('Error al asignar unidades:', err);
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo completar la asignación.'
+        });
+      }
+    });
+  }
 
   goHome(): void {
     this.dataEmitter.emit(false);
@@ -223,8 +218,4 @@ export class RolesUnitsComponent {
       }
     });
   }
-
-
-
-
 }
