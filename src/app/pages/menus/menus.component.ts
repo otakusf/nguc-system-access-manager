@@ -252,16 +252,19 @@ export class MenusComponent {
     return orderedMenus;
   }
 
+  confirmDelete(menu: MenuDTO) {
+    const esPadre = !menu.idPadre || menu.idPadre === 0;
 
-  confirmDelete(id: number) {
     this.confirmationService.confirm({
-      message: '¿Está seguro que desea eliminar este menú?',
+      message: esPadre
+        ? '¿Está seguro que desea eliminar este menú? Se eliminará también con todos sus submenús.'
+        : '¿Está seguro que desea eliminar este submenú?',
       header: 'Confirmación',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Sí',
       rejectLabel: 'No',
       accept: () => {
-        this.deleteMenu(id);
+        this.deleteMenu(menu.idMenu);
       },
       reject: () => {
         this.messageService.add({
@@ -272,4 +275,5 @@ export class MenusComponent {
       }
     });
   }
+
 }

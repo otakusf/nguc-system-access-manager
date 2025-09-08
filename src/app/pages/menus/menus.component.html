@@ -115,7 +115,7 @@
           </ng-template>
         </p-button>
 
-        <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(menu.idMenu)">
+        <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(menu)">
           <ng-template #icon>
             <span class="material-icons material-symbols-outlined">delete</span>
           </ng-template>
@@ -132,11 +132,6 @@
 }
 
 @if (showAddMenu) {
-
-
-<!-- <crud-menu *ngIf="showAddMenu" [menu]="selectedMenu" [idApplication]="idApplication"
-  [idPadre]="isSubMenu ? selectedMenu?.idMenu ?? null : null" (dataEmitter)="receiveDataUnit($event)">
-</crud-menu> -->
 
 <crud-menu *ngIf="showAddMenu" [menu]="selectedMenu" [idApplication]="idApplication"
   [idPadre]="isSubMenu ? selectedMenu?.idPadre ?? null : null" (dataEmitter)="receiveDataUnit($event)">
