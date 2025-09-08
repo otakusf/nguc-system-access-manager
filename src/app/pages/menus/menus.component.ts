@@ -225,7 +225,6 @@ export class MenusComponent {
     this.selectedMenu = null;
 
     if (evt?.refresh) {
-
       setTimeout(() => this.fetchMenusByApplication(this.idApplication), 0);
     }
   }
