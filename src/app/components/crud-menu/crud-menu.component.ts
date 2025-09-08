@@ -78,13 +78,18 @@ export class CrudMenuComponent {
     } else {
 
       this.menuForm = this.fb.group({
-        nombre: ['', Validators.required, requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(100)],
-        descripcion: ['', Validators.required, requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(255)],
+        nombre: ['', [
+          Validators.required,
+          requiredAndNotBlankValidator,
+          noSpecialCharactersOnlyValidator,
+          Validators.maxLength(100)
+        ]],
+        descripcion: ['', [Validators.required, requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(255)]],
         ruta: [{ value: '', disabled: this.idPadre === null }],
         icono: [''],
         orden: [1, [Validators.min(1)]],
-        url: [false, noSpecialCharactersOnlyValidator, Validators.maxLength(255)],
-        urlExterna: [false,  noSpecialCharactersOnlyValidator, Validators.maxLength(255)],
+        url: [false, [noSpecialCharactersOnlyValidator, Validators.maxLength(255)]],
+        urlExterna: [false, [noSpecialCharactersOnlyValidator, Validators.maxLength(255)]],
         menusVisibles: [true],
         nivel: [1, [Validators.min(1)]],
         idPadre: [this.idPadre ?? null, [Validators.min(1)]],
@@ -141,27 +146,27 @@ export class CrudMenuComponent {
 
 
   private flattenMenus(menus: MenuDTO[], level: number = 0): any[] {
-  let flat: any[] = [];
+    let flat: any[] = [];
 
-  menus.forEach(menu => {
-    // flat.push({
-    //   idMenu: menu.idMenu,
-    //   nombre: `${''.repeat(level)}${menu.nombre}` 
-    // });
+    menus.forEach(menu => {
+      // flat.push({
+      //   idMenu: menu.idMenu,
+      //   nombre: `${''.repeat(level)}${menu.nombre}` 
+      // });
 
-    flat.push({
-      idMenu: menu.idMenu,
-      nombre: menu.nombre,
-      nivel: level
+      flat.push({
+        idMenu: menu.idMenu,
+        nombre: menu.nombre,
+        nivel: level
+      });
+
+      if (menu.subMenus && menu.subMenus.length > 0) {
+        flat = flat.concat(this.flattenMenus(menu.subMenus, level + 1));
+      }
     });
 
-    if (menu.subMenus && menu.subMenus.length > 0) {
-      flat = flat.concat(this.flattenMenus(menu.subMenus, level + 1));
-    }
-  });
-
-  return flat;
-}
+    return flat;
+  }
 
 
   getErrorMessage(controlName: string) {
