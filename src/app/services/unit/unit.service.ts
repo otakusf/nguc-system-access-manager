@@ -14,7 +14,7 @@ export class UnitService {
 
   constructor(private http: HttpClient) { }
 
-getAllUnits(): Observable<UnitDTO[]> {
+  getAllUnits(): Observable<UnitDTO[]> {
     return this.http.get<UnitDTO[]>(`${this.baseUrl}/listUnit`, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error obteniendo las unidades')));
   }

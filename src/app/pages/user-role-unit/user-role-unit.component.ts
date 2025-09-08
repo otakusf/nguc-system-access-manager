@@ -247,7 +247,6 @@ export class UserRoleUnitComponent {
     });
   }
 
-
   loadApplicationInfo(id: number): void {
     this.applicationService.getApplicationById(id).subscribe({
       next: (app) => this.applicationInfo = app,
@@ -282,9 +281,6 @@ export class UserRoleUnitComponent {
     });
   }
 
-
-
-
   onSelectRole(role: RoleDTO): void {
     this.selectedRole = role;
 
@@ -311,7 +307,6 @@ export class UserRoleUnitComponent {
     });
   }
 
-
   userHasRole(role: RoleDTO): boolean {
     if (!this.selectedUser || !this.selectedUser.roleUnitsMap) return false;
     const assignedUnits = this.selectedUser.roleUnitsMap[role.idRole] || [];
@@ -322,8 +317,6 @@ export class UserRoleUnitComponent {
     const input = event.target as HTMLInputElement;
     dt.filterGlobal(input.value, 'contains');
   }
-
-
 
   removeOnlyUnit(assignment: UserRoleUnitDTO, refresh: boolean = true): void {
     const { email, idApplication, idUnit } = assignment;
@@ -362,8 +355,6 @@ export class UserRoleUnitComponent {
       }
     });
   }
-
-
 
   saveChanges(): void {
     if (!this.selectedRole) {
@@ -466,7 +457,7 @@ export class UserRoleUnitComponent {
     }
   }
 
-  
+
   goHome(): void {
     this.dataEmitter.emit(false);
   }

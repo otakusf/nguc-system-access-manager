@@ -129,7 +129,6 @@ export class MenusComponent {
     });
   }
 
-
   onNewMenu(): void {
     this.selectedMenu = null;
     this.isSubMenu = false;

@@ -1,12 +1,11 @@
 @if (!showUserRoleUnit) {
 <div class="text-2xl font-bold mb-2"> Listado de Aplicaciones </div>
-<p-table 
-[value]="applications()" [rows]="10" [paginator]="true" [selectionMode]="'single'"
+<p-table [value]="applications()" [rows]="10" [paginator]="true" [selectionMode]="'single'"
   [(selection)]="selectedApplication" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['idApplication','nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]"  
+  [globalFilterFields]="['idApplication','nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]"
   [sortField]="'idApplication'" [sortOrder]="1">
-  
+
 
   <ng-template #caption>
 
@@ -78,10 +77,8 @@
 }
 
 @if (showUserRoleUnit) {
-  <user-role-unit
-  *ngIf="showUserRoleUnit && selectedApplication?.idApplication"
-  [idApplication]="selectedApplication?.idApplication" 
-  (dataEmitter)="receiveDataUnit($event)" >
+<user-role-unit *ngIf="showUserRoleUnit && selectedApplication?.idApplication"
+  [idApplication]="selectedApplication?.idApplication" (dataEmitter)="receiveDataUnit($event)">
 </user-role-unit>
 
 

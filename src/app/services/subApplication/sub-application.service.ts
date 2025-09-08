@@ -9,7 +9,7 @@ import { SubApplicationDTO } from '../../declarations/interfaces/DTOs/subApplica
 })
 export class SubApplicationService {
 
-    private baseUrl: string = `${environment.ENV_NEW_GAS_URL}/modernSubApplication`;
+  private baseUrl: string = `${environment.ENV_NEW_GAS_URL}/modernSubApplication`;
   private headers = new HttpHeaders({ 'Content-Type': 'application/json' });
 
   constructor(private http: HttpClient) { }

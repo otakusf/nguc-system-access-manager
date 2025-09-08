@@ -159,7 +159,6 @@ export class UnitComponent {
         this.loadingInfo = false;
       },
 
-
       error: (err) => {
         this.messageService.add({
           key: 'layout-toast',
@@ -181,10 +180,6 @@ export class UnitComponent {
     const control = this.unitForm.get(controlName);
     return control ? ValidationsUtil.getErrorMessage(control) : 'Campo requerido';
   }
-
-
-
-
 }
 
 

@@ -1,8 +1,6 @@
 @if(!showAddMenuRole){
 
-
 <div class="text-2xl font-bold mb-2"> Gestión de Menús y Roles </div>
-
 
 <p-table [value]="roles()" [rows]="10" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
   [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
@@ -32,7 +30,6 @@
       </div>
     </div>
   </ng-template>
-
 
   <ng-template #header>
     <tr>
@@ -101,11 +98,6 @@
 }
 
 
-<!-- @if(showAddMenuRole){
-<app-applications-menus *ngIf="selectedRole()?.idRole" [idRole]="selectedRole()?.idRole"
-  (dataEmitter)="receiveDataUnit($event)">
-</app-applications-menus>
-} -->
 @if(showAddMenuRole && selectedRole()?.idRole){
 <app-applications-menus [idRole]="selectedRole()?.idRole" (dataEmitter)="receiveDataUnit($event)">
 </app-applications-menus>

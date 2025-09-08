@@ -18,10 +18,10 @@ export class TypeUnitService {
     return this.http.get<TypeUnitDTO[]>(`${this.baseUrl}/list`, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error obteniendo tipos de unidad')));
   }
-   
-   private handleError(error: any, message: string) {
-      console.error(message, error);
-      return throwError(() => new Error(message));
-    }
+
+  private handleError(error: any, message: string) {
+    console.error(message, error);
+    return throwError(() => new Error(message));
+  }
 
 }
