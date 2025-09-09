@@ -14,12 +14,10 @@ export class SubApplicationService {
 
   constructor(private http: HttpClient) { }
 
-  /** GET: Listar todas las sub aplicaciones */
   getAllSubApplications(): Observable<SubApplicationDTO[]> {
     return this.http.get<SubApplicationDTO[]>(`${this.baseUrl}/listSubApplications`);
   }
 
-  /** GET: Buscar sub aplicación por ID */
   getSubApplicationById(id: number): Observable<SubApplicationDTO> {
     return this.http.get<SubApplicationDTO>(`${this.baseUrl}/searchById/${id}`);
   }

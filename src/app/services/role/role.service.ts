@@ -40,12 +40,6 @@ export class RoleService {
       .pipe(catchError(error => this.handleError(error, 'Error eliminando rol')));
   }
 
-
-  testConnection(): Observable<string> {
-    return this.http.get(`${this.baseUrl}/test`, { responseType: 'text' })
-      .pipe(catchError(error => this.handleError(error, 'Error en endpoint de prueba')));
-  }
-
   getUnassignedRolesByAppAndEmail(idApplication: number, userEmail: string): Observable<RoleDTO[]> {
     return this.http.get<RoleDTO[]>(`${this.baseUrl}/unassignedRoles`, {
       headers: this.headers,
