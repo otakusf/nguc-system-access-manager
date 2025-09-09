@@ -105,6 +105,29 @@ export class AuthService {
     this.setToken(undefined);
   }
 
+  // endSession() {
+  //   localStorage.clear();
+  //   sessionStorage.clear();
+  //   // The timer will clean the token and session data automatically
+  //   // we just have to redirect to the login
+  //   // We do it like that so if the user reloads the page instead
+  //   // of clicking the modal the we are sure that the session data is deleted
+  //   let baseUrl: string = this.environment.ENV_APP_BASE_URL;
+
+  //   if (baseUrl.endsWith('/'))
+  //     baseUrl = baseUrl.slice(0, -1);
+
+  //   // Save it (just in case) to have a chance to redirct where the user want
+  //   localStorage.setItem('redirect', this.router.url);
+
+  //   let ssoBaseUrl: string = this.environment.ENV_LOGOUT_URL;
+  //   if (ssoBaseUrl.endsWith('/'))
+  //     ssoBaseUrl = ssoBaseUrl.slice(0, -1);
+
+  //   // window.location.href = `${ssoBaseUrl}/auth?app_id=${this.environment.ENV_APP_CODE}&redirect_url=${baseUrl}/sso_callback`;
+  //   window.location.href = `${ssoBaseUrl}`;
+  // }
+
   endSession() {
     localStorage.clear();
     sessionStorage.clear();
@@ -119,8 +142,8 @@ export class AuthService {
     );
     setTimeout(() => {
       logoutWindow?.close();
-      window.location.href = '/system-access-manager/';
-    }, 500);
+      window.location.href = '/system-access-manager/';;
+    }, 500); 
   }
 
 }
