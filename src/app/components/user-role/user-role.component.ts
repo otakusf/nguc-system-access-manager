@@ -55,7 +55,7 @@ import { AuthService } from '../../services/auth/auth.service';
     InputIconModule,
     DropdownModule,
     PanelModule
-],
+  ],
   templateUrl: './user-role.component.html',
   styleUrl: './user-role.component.scss'
 })
@@ -90,9 +90,6 @@ export class UserRoleComponent {
 
 
   fetchUsersByAppAndRole(): void {
-
-    
-
     this.userRoleUnitService.getEmailsByApplicationAndRole(this.idApplication, this.idRole).subscribe({
       next: (correos) => {
         if (!correos || correos.length === 0) {

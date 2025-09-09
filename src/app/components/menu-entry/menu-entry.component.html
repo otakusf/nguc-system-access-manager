@@ -1,162 +1,140 @@
-
 @if (menuData().subMenus && menuData().subMenus!.length>0 && !parentOnly()) {
-    <p-accordion
-        class="accordeon"
-        value="0"
-        [dt]="accordeonTheme" >
-        <p-accordion-panel value="0">
-            <p-accordion-header>
-                <ng-template #toggleicon let-active="active">
+<p-accordion class="accordeon" value="0" [dt]="accordeonTheme">
+    <p-accordion-panel value="0">
+        <p-accordion-header>
+            <ng-template #toggleicon let-active="active">
 
-                    <span class="order-first inline-flex items-center">
+                <span class="order-first inline-flex items-center">
 
-                        <span class="icon material-icons material-symbols-outlined">
-                            @if (active) {
-                                remove
-                            }@else {
-                                add
-                            }
-                        </span>
-                        <span
-                            class="ml-6 ">
-                            {{ menuData()!.nombre }}
-                        </span>
+                    <span class="icon material-icons material-symbols-outlined">
+                        @if (active) {
+                        remove
+                        }@else {
+                        add
+                        }
                     </span>
+                    <span class="ml-6 ">
+                        {{ menuData()!.nombre }}
+                    </span>
+                </span>
 
-                </ng-template>
-            </p-accordion-header>
-            <p-accordion-content>
-                <div class="flex flex-col ml-4">
-                     @for (subMenu of menuData()!.subMenus; track $index) {
+            </ng-template>
+        </p-accordion-header>
+        <p-accordion-content>
+            <div class="flex flex-col ml-4">
+                @for (subMenu of menuData()!.subMenus; track $index) {
 
-                        @if(subMenu.menusVisibles){
-                        <button
-                            [ngClass]="{
+                @if(subMenu.menusVisibles){
+                <button [ngClass]="{
                                 'active': subMenuActive(subMenu)
-                            }"
-                            (click)="onMenuClick(subMenu)"
-                              class="menu-btn-link submenu-btn-link">
+                            }" (click)="onMenuClick(subMenu)" class="menu-btn-link submenu-btn-link">
 
-                              <span [class]="buildIconClass(subMenu)" >
-                                  @if (isMaterialIcon(subMenu)) {
-                                      {{subMenu.icono}}
-                                  }
-                              </span>
-
-                              <div class="text">
-                                  {{ subMenu.nombre }}
-                              </div>
-                          </button>
-
-                          }
-
-                       }
-
-
-                  </div>
-              </p-accordion-content>
-          </p-accordion-panel>
-
-      </p-accordion>
-
-
-      <!-- This is shown only when the screen is kinda narrow -->
-    <p-button
-          class="popover-menu-btn-sm"
-          (click)="menuPO.toggle($event)"
-          [text]="true"
-          [pTooltip]="menuData()!.nombre"
-          tooltipPosition="right"
-        >
-        <span [class]="buildIconClass() " >
-            @if (isMaterialIcon(menuData()!)) {
-                {{menuData()!.icono}}
-            }
-        </span>
-    </p-button>
-
-      <p-tieredmenu #menuPO [model]="tieredMenu" [popup]="true" >
-          <ng-template #item let-item let-hasSubmenu="hasSubmenu">
-              <ng-container *ngIf="item.routerLink; else withoutRoute">
-                  <a [routerLink]="item.routerLink" [href]="item.href" class="p-tieredmenu-item-link">
-                    <span [class]="buildTieredIconClass(item) " >
-                        @if (isMaterialTieredIcon(item)) {
-                            {{item.icon}}
+                    <span [class]="buildIconClass(subMenu)">
+                        @if (isMaterialIcon(subMenu)) {
+                        {{subMenu.icono}}
                         }
                     </span>
-                      <span class="ml-2">{{ item.label }}</span>
-                  </a>
-              </ng-container>
-              <ng-template #withoutRoute>
-                  <ng-container *ngIf="item.url; else withoutUrl">
-                      <a [href]="item.url" [target]="item.target" class="p-tieredmenu-item-link">
-                    <span [class]="buildTieredIconClass(item) " >
+
+                    <div class="text">
+                        {{ subMenu.nombre }}
+                    </div>
+                </button>
+
+                }
+
+                }
+
+
+            </div>
+        </p-accordion-content>
+    </p-accordion-panel>
+
+</p-accordion>
+
+
+<!-- This is shown only when the screen is kinda narrow -->
+<p-button class="popover-menu-btn-sm" (click)="menuPO.toggle($event)" [text]="true" [pTooltip]="menuData()!.nombre"
+    tooltipPosition="right">
+    <span [class]="buildIconClass() ">
+        @if (isMaterialIcon(menuData()!)) {
+        {{menuData()!.icono}}
+        }
+    </span>
+</p-button>
+
+<p-tieredmenu #menuPO [model]="tieredMenu" [popup]="true">
+    <ng-template #item let-item let-hasSubmenu="hasSubmenu">
+        <ng-container *ngIf="item.routerLink; else withoutRoute">
+            <a [routerLink]="item.routerLink" [href]="item.href" class="p-tieredmenu-item-link">
+                <span [class]="buildTieredIconClass(item) ">
+                    @if (isMaterialTieredIcon(item)) {
+                    {{item.icon}}
+                    }
+                </span>
+                <span class="ml-2">{{ item.label }}</span>
+            </a>
+        </ng-container>
+        <ng-template #withoutRoute>
+            <ng-container *ngIf="item.url; else withoutUrl">
+                <a [href]="item.url" [target]="item.target" class="p-tieredmenu-item-link">
+                    <span [class]="buildTieredIconClass(item) ">
                         @if (isMaterialTieredIcon(item)) {
-                            {{item.icon}}
+                        {{item.icon}}
                         }
                     </span>
-                          <span class="ml-2">{{ item.label }}</span>
-                          <span *ngIf="hasSubmenu" class="pi pi-angle-right ml-auto"></span>
-                      </a>
-                  </ng-container>
-                  <ng-template #withoutUrl>
-                      <a class="p-tieredmenu-item-link">
-                    <span [class]="buildTieredIconClass(item) " >
+                    <span class="ml-2">{{ item.label }}</span>
+                    <span *ngIf="hasSubmenu" class="pi pi-angle-right ml-auto"></span>
+                </a>
+            </ng-container>
+            <ng-template #withoutUrl>
+                <a class="p-tieredmenu-item-link">
+                    <span [class]="buildTieredIconClass(item) ">
                         @if (isMaterialTieredIcon(item)) {
-                            {{item.icon}}
+                        {{item.icon}}
                         }
                     </span>
-                          <span class="ml-2">{{ item.label }}</span>
-                          <span *ngIf="hasSubmenu" class="pi pi-angle-right ml-auto"></span>
-                      </a>
-                  </ng-template>
-              </ng-template>
-          </ng-template>
-      </p-tieredmenu>
+                    <span class="ml-2">{{ item.label }}</span>
+                    <span *ngIf="hasSubmenu" class="pi pi-angle-right ml-auto"></span>
+                </a>
+            </ng-template>
+        </ng-template>
+    </ng-template>
+</p-tieredmenu>
 
 }@else{
 
-    <div class="btn-link-group">
-      <button
-          [pTooltip]="menuData()!.nombre"
-          tooltipPosition="right"
-          [ngClass]="{
+<div class="btn-link-group">
+    <button [pTooltip]="menuData()!.nombre" tooltipPosition="right" [ngClass]="{
               'active': active
-          }"
-          (click)="redirect(menuData()!)"
-          class="menu-btn-link tooltip-btn">
+          }" (click)="redirect(menuData()!)" class="menu-btn-link tooltip-btn">
 
-          <span [class]="buildIconClass()" >
-              @if (isMaterialIcon(menuData()!)) {
-                  {{menuData()!.icono}}
-              }
-          </span>
+        <span [class]="buildIconClass()">
+            @if (isMaterialIcon(menuData()!)) {
+            {{menuData()!.icono}}
+            }
+        </span>
 
-          <div class="text">
-              {{ menuData()!.nombre }}
-          </div>
-      </button>
+        <div class="text">
+            {{ menuData()!.nombre }}
+        </div>
+    </button>
 
-      <button
-          [ngClass]="{
+    <button [ngClass]="{
               'active': active
-          }"
-          (click)="redirect(menuData()!)"
-          class="menu-btn-link btn">
+          }" (click)="redirect(menuData()!)" class="menu-btn-link btn">
 
-          <span [class]="buildIconClass()" >
-              @if (isMaterialIcon(menuData()!)) {
-                  {{menuData()!.icono}}
-              }
-          </span>
+        <span [class]="buildIconClass()">
+            @if (isMaterialIcon(menuData()!)) {
+            {{menuData()!.icono}}
+            }
+        </span>
 
-          <div class="text">
-              {{ menuData()!.nombre }}
-          </div>
-      </button>
+        <div class="text">
+            {{ menuData()!.nombre }}
+        </div>
+    </button>
 
 
-    </div>
+</div>
 
 }
-

@@ -174,7 +174,7 @@ export class AssignSystemRoleComponent {
 
     this.userRoleUnitService.bulkCreate(payload).subscribe({
       next: (res) => {
-        const total = payload.length; 
+        const total = payload.length;
         this.messageService.add({
           key: 'layout-toast',
           severity: 'success',
