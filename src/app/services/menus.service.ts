@@ -43,61 +43,6 @@ export class MenusService {
     );
   }
 
-  searchMenusByName(name: string): Observable<MenuDTO[]> {
-    return this.http.get<MenuDTO[]>(`${this.baseUrl}/search?name=${name}`, { headers: this.headers }).pipe(
-      catchError(error => this.handleError(error, 'Error buscando menús por nombre'))
-    );
-  }
-
-  getMenusByUser(idAplicacion: number, username: string, idUnidad: number): Observable<MenuDTO[]> {
-    return this.http.get<MenuDTO[]>(`${this.baseUrl}/findMenusByUsername?idAplicacion=${idAplicacion}&username=${username}&idUnidad=${idUnidad}`, { headers: this.headers }).pipe(
-      catchError(error => this.handleError(error, 'Error obteniendo menús por usuario y aplicación'))
-    );
-  }
-
-  getMenusByUsernameAndCodeApp(codigoApp: string, username: string, idUnidad: number): Observable<MenuDTO[]> {
-    return this.http.get<MenuDTO[]>(`${this.baseUrl}/findMenusByUsernameByCodeApp?codigoApp=${codigoApp}&username=${username}&idUnidad=${idUnidad}`, { headers: this.headers }).pipe(
-      catchError(error => this.handleError(error, 'Error obteniendo menús por usuario y código de aplicación'))
-    );
-  }
-
-  getMenusWithUnits(): Observable<MenuDTO[]> {
-    return this.http.get<MenuDTO[]>(`${this.baseUrl}/listMenusWithUnits`, { headers: this.headers }).pipe(
-      catchError(error => this.handleError(error, 'Error obteniendo menús con unidades'))
-    );
-  }
-
-  getMenuWithUnitsById(idMenu: number): Observable<MenuDTO> {
-    return this.http.get<MenuDTO>(`${this.baseUrl}/findMenusByUnits/${idMenu}`, { headers: this.headers }).pipe(
-      catchError(error => this.handleError(error, 'Error obteniendo menú con unidades'))
-    );
-  }
-
-  getMenusWithUnitsByApplicationId(idApplication: number): Observable<MenuDTO[]> {
-    return this.http.get<MenuDTO[]>(`${this.baseUrl}/findMenusBy/${idApplication}`, { headers: this.headers }).pipe(
-      catchError(error => this.handleError(error, 'Error obteniendo menús con unidades por ID de aplicación'))
-    );
-  }
-
-  getMenusWithUnitsByIdApplicationByUsername(idApplication: number, username: string): Observable<MenuDTO[]> {
-    return this.http.get<MenuDTO[]>(`${this.baseUrl}/findMenusByAppAndUsername/${idApplication}/${username}`, { headers: this.headers }).pipe(
-      catchError(error => this.handleError(error, 'Error obteniendo menús con unidades por usuario y aplicación'))
-    );
-  }
-
-  getMenusByUserWithoutUnit(idAplicacion: number, username: string): Observable<MenuDTO[]> {
-    return this.http.get<MenuDTO[]>(`${this.baseUrl}/findMenusSubMenusWithUnits/${idAplicacion}/${username}`, { headers: this.headers }).pipe(
-      catchError(error => this.handleError(error, 'Error obteniendo menús sin unidad por usuario y aplicación'))
-    );
-  }
-
-  getMenusByUserWithoutUnitByCodeApp(codigoApp: string, username: string): Observable<MenuDTO[]> {
-    return this.http.get<MenuDTO[]>(`${this.baseUrl}/findMenusSubMenusWithUnitsByCodeApp/${codigoApp}/${username}`, { headers: this.headers }).pipe(
-      catchError(error => this.handleError(error, 'Error obteniendo menús sin unidad por usuario y código de aplicación'))
-    );
-  }
-
-
   getMenusAndSubMenusByApplication(idApplication: number): Observable<MenuDTO[]> {
     return this.http.get<MenuDTO[]>(`${this.baseUrl}/findMenusWithSubMenus/${idApplication}`)
       .pipe(
