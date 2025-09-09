@@ -119,8 +119,8 @@ export class AuthService {
     );
     setTimeout(() => {
       logoutWindow?.close();
-      window.location.href = '/application';;
-    }, 500); 
+      window.location.href = '/system-access-manager/';
+    }, 500);
   }
 
 }
