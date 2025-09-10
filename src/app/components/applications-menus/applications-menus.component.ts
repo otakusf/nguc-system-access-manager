@@ -131,42 +131,24 @@ export class ApplicationsMenusComponent {
   }
 
 
-  // markSelectedMenus(menuList: MenuDTO[], assignedIds: number[]): void {
-  //   menuList.forEach(menu => {
-  //     menu.checked = assignedIds.includes(menu.idMenu);
-  //     if (menu.subMenus && menu.subMenus.length > 0) {
-  //       this.markSelectedMenus(menu.subMenus, assignedIds);
-  //     }
-  //   });
-  // }
-
-  // markSelectedMenus(menuList: MenuDTO[], assignedIds: number[]): void {
-  //   menuList.forEach(menu => {
-  //     menu.checked = assignedIds.includes(menu.idMenu);
-  //     menu.enabled = !menu.idPadre;
-  //     if (menu.subMenus && menu.subMenus.length > 0) {
-  //       this.markSelectedMenus(menu.subMenus, assignedIds);
-  //     }
-  //   });
-  // }
-
   markSelectedMenus(menuList: MenuDTO[], assignedIds: number[]): void {
-    menuList.forEach(menu => {
-      menu.checked = assignedIds.includes(menu.idMenu);
+  menuList.forEach(menu => {
 
-      if (!menu.idPadre) {
+    menu.checked = assignedIds.includes(menu.idMenu);
 
-        menu.enabled = true;
-      } else {
+    if (!menu.idPadre) {
 
-        menu.enabled = assignedIds.includes(menu.idPadre);
-      }
+      menu.enabled = true;
+    } else {
 
-      if (menu.subMenus && menu.subMenus.length > 0) {
-        this.markSelectedMenus(menu.subMenus, assignedIds);
-      }
-    });
-  }
+      menu.enabled = false;
+    }
+
+    if (menu.subMenus && menu.subMenus.length > 0) {
+      this.markSelectedMenus(menu.subMenus, assignedIds);
+    }
+  });
+}
 
 
 
