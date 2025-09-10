@@ -32,20 +32,24 @@
         (onClick)="fetchAssignmentsByEmail()" maxlength="50" pTooltip="Buscar usuario" />
     </div>
 
-    <!-- <div class="flex items-center">
+    <div class="flex items-center">
       <label for="excelUpload" class="p-button p-button-outlined p-button-sm cursor-pointer">
         <i class="pi pi-upload mr-2"></i> Importar archivo
       </label>
       <input id="excelUpload" type="file" (change)="handleFileUpload($event)" accept=".xlsx,.csv" hidden />
-    </div> -->
+    </div>
 
   </div>
 </p-fieldset>
 
 <p-panel header="Información del Usuario" styleClass="mt-3">
 
-  <p-table [value]="users" [tableStyle]="{ 'min-width': '50rem' }" [selectionMode]="'single'"
-    [(selection)]="selectedUser" [showCurrentPageReport]="true">
+  <p-table [value]="users" [rows]="10" [paginator]="true" [totalRecords]="users.length" [showCurrentPageReport]="true"
+    [rowsPerPageOptions]="[10,20,50]"
+    [responsiveLayout]="'scroll'"
+    [globalFilterFields]="['displayName','email','recoveryEmail','telephoneNumber','bannerId']"
+    [(selection)]="selectedUser" [selectionMode]="'single'">
+
     <ng-template pTemplate="header">
 
       <tr>
@@ -119,7 +123,7 @@
         </h4>
 
         <p-table [value]="allUnits" [paginator]="true" [rows]="5" [responsiveLayout]="'scroll'"
-          [globalFilterFields]="['nombre', 'bannerId']" [sortField]="'idUnit'" [sortOrder]="1"
+          [globalFilterFields]="['idUnit','nombre', 'bannerId']" [sortField]="'idUnit'" [sortOrder]="1"
           [rowsPerPageOptions]="[5, 10, 20]" [tableStyle]="{ 'min-width': '50rem' }" #dtUnidad>
           <ng-template pTemplate="caption">
             <div class="flex justify-between">

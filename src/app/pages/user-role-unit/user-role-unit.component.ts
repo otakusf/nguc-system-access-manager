@@ -16,7 +16,7 @@ import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 import { UserRoleUnitDTO } from '../../declarations/interfaces/DTOs/userRoleUnit.dto';
-import { forkJoin} from 'rxjs';
+import { forkJoin } from 'rxjs';
 import { UserWithAssignments } from '../../declarations/interfaces/DTOs/UserWithAssignments';
 import { TagModule } from 'primeng/tag';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -370,21 +370,27 @@ export class UserRoleUnitComponent {
     const assignmentsToCreate: UserRoleUnitDTO[] = [];
     const assignmentsToRemove: UserRoleUnitDTO[] = [];
 
-    const selectedUsers = this.selectedUser ? [this.selectedUser] : [];
+
+    const selectedUsers = this.users;
 
     if (selectedUsers.length === 0) {
       this.messageService.add({
         key: 'layout-toast',
         severity: 'warn',
-        summary: 'Sin selección',
-        detail: 'Debes seleccionar al menos un usuario.'
+        summary: 'Sin usuarios',
+        detail: 'Debes tener al menos un usuario cargado en la tabla.'
       });
       return;
     }
 
     selectedUsers.forEach(user => {
-      const nuevas = user.unidadesSeleccionadas ?? [];
+      let nuevas = user.unidadesSeleccionadas ?? [];
       const antiguas = user.unidadesAsignadas ?? [];
+
+
+      if (nuevas.length === 0) {
+        nuevas = [0];
+      }
 
       nuevas.forEach(unitId => {
         if (!antiguas.includes(unitId)) {
@@ -410,7 +416,6 @@ export class UserRoleUnitComponent {
         }
       });
     });
-
 
     if (assignmentsToCreate.length > 0 || assignmentsToRemove.length > 0) {
       this.loadingInfo = true;
@@ -451,10 +456,11 @@ export class UserRoleUnitComponent {
         key: 'layout-toast',
         severity: 'warn',
         summary: 'Sin cambios',
-        detail: 'Se debe seleccioar o deseleccionar al menos una unidad para guardar.'
+        detail: 'Debes seleccionar o deseleccionar al menos una unidad para guardar.'
       });
     }
   }
+
 
 
   goHome(): void {
@@ -503,7 +509,7 @@ export class UserRoleUnitComponent {
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const jsonData: any[] = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
-      const possibleKeys = ['email', 'correo', 'correo electrónico', 'mail'];
+      const possibleKeys = ['email', 'correo', 'correo electrónico', 'mail', 'email_institucional'];
       const rawEmails: string[] = [];
 
       jsonData.forEach(row => {
@@ -524,27 +530,34 @@ export class UserRoleUnitComponent {
           key: 'layout-toast',
           severity: 'warn',
           summary: 'Sin nuevos correos',
-          detail: 'No se encontraron correos nuevos en el archivo. Ya están en la lista o la columna no fue reconocida.'
+          detail: 'No se encontraron correos nuevos en el archivo.'
         });
         return;
       }
 
-      const MAX_TO_SEARCH = 15;
-      const emailsToSearch = uniqueEmails.slice(0, MAX_TO_SEARCH);
-      const skippedCount = uniqueEmails.length - emailsToSearch.length;
-
-      if (skippedCount > 0) {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'info',
-          summary: 'Carga parcial',
-          detail: `Se procesaron solo los primeros ${MAX_TO_SEARCH} correos. ${skippedCount} fueron ignorados para evitar demoras.`
+      uniqueEmails.forEach(email => {
+        const baseAssignments = this.selectedRole ? [0] : [];
+        this.users.push({
+          email,
+          displayName: '',
+          recoveryEmail: '',
+          telephoneNumber: '',
+          enabled: true,
+          bannerId: '',
+          asignado: this.selectedRole !== null,
+          unidadesAsignadas: baseAssignments,
+          unidadesSeleccionadas: [...baseAssignments],
+          roleUnitsMap: this.selectedRole
+            ? { [this.selectedRole.idRole!]: [...baseAssignments] }
+            : {}
         });
-      }
+      });
 
-      emailsToSearch.forEach(email => {
-        this.email = email;
-        this.fetchAssignmentsByEmail();
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'success',
+        summary: 'Usuarios cargados',
+        detail: `${uniqueEmails.length} usuarios agregados a la lista.`
       });
     };
 
@@ -554,6 +567,7 @@ export class UserRoleUnitComponent {
       reader.readAsArrayBuffer(file);
     }
   }
+
 
   removeUser(index: number): void {
     this.users.splice(index, 1);
