@@ -141,7 +141,7 @@ export class ApplicationsMenusComponent {
       menu.enabled = true;
     } else {
 
-      menu.enabled = false;
+      menu.enabled = menu.checked || assignedIds.includes(menu.idPadre);
     }
 
     if (menu.subMenus && menu.subMenus.length > 0) {
