@@ -190,7 +190,8 @@ export class UserRoleUnitComponent {
         };
 
         if (!this.selectedRole) {
-          this.users.push(extendedUser);
+          // this.users.push(extendedUser);
+          this.users = [...this.users, extendedUser];
           this.loadingInfo = false;
           this.messageService.add({
             key: 'layout-toast',
@@ -388,9 +389,9 @@ export class UserRoleUnitComponent {
       const antiguas = user.unidadesAsignadas ?? [];
 
 
-      if (nuevas.length === 0) {
-        nuevas = [0];
-      }
+      // if (nuevas.length === 0) {
+      //   nuevas = [0];
+      // }
 
       nuevas.forEach(unitId => {
         if (!antiguas.includes(unitId)) {
@@ -416,7 +417,15 @@ export class UserRoleUnitComponent {
         }
       });
     });
-
+    if (assignmentsToCreate.length === 0 && assignmentsToRemove.length === 0) {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'info',
+        summary: 'Sin cambios',
+        detail: 'No se detectaron cambios en las asignaciones.'
+      });
+      return;
+    }
     if (assignmentsToCreate.length > 0 || assignmentsToRemove.length > 0) {
       this.loadingInfo = true;
     }
@@ -447,6 +456,15 @@ export class UserRoleUnitComponent {
     if (assignmentsToRemove.length > 0) {
       assignmentsToRemove.forEach(assignment => {
         this.removeOnlyUnit(assignment, false);
+
+      });
+
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'success',
+        summary: 'Éxito',
+        detail: 'Asignaciones eliminadas exitosamente.'
+
       });
       this.loadingInfo = false;
     }
@@ -536,21 +554,53 @@ export class UserRoleUnitComponent {
       }
 
       uniqueEmails.forEach(email => {
+
+        const row = jsonData.find(r =>
+          Object.values(r).some(v => v?.toString().toLowerCase() === email)
+        );
+
+        let displayName = '';
+
+        if (row) {
+          const nombre = row['nombre'] || row['nombres'] || '';
+          const apellido = row['apellido'] || row['apellidos'] || '';
+
+          if (nombre || apellido) {
+            displayName = `${nombre} ${apellido}`.trim();
+          }
+        }
         const baseAssignments = this.selectedRole ? [0] : [];
-        this.users.push({
-          email,
-          displayName: '',
-          recoveryEmail: '',
-          telephoneNumber: '',
-          enabled: true,
-          bannerId: '',
-          asignado: this.selectedRole !== null,
-          unidadesAsignadas: baseAssignments,
-          unidadesSeleccionadas: [...baseAssignments],
-          roleUnitsMap: this.selectedRole
-            ? { [this.selectedRole.idRole!]: [...baseAssignments] }
-            : {}
-        });
+        // this.users.push({
+        //   email,
+        //   displayName,
+        //   recoveryEmail: '',
+        //   telephoneNumber: '',
+        //   enabled: true,
+        //   bannerId: '',
+        //   asignado: this.selectedRole !== null,
+        //   unidadesAsignadas: baseAssignments,
+        //   unidadesSeleccionadas: [...baseAssignments],
+        //   roleUnitsMap: this.selectedRole
+        //     ? { [this.selectedRole.idRole!]: [...baseAssignments] }
+        //     : {}
+        // });
+        this.users = [
+          ...this.users,
+          {
+            email,
+            displayName,
+            recoveryEmail: '',
+            telephoneNumber: '',
+            enabled: true,
+            bannerId: '',
+            asignado: this.selectedRole !== null,
+            unidadesAsignadas: baseAssignments,
+            unidadesSeleccionadas: [...baseAssignments],
+            roleUnitsMap: this.selectedRole
+              ? { [this.selectedRole.idRole!]: [...baseAssignments] }
+              : {}
+          }
+        ];
       });
 
       this.messageService.add({
