@@ -141,7 +141,9 @@ export class ApplicationsMenusComponent {
       menu.enabled = true;
     } else {
 
-      menu.enabled = menu.checked || assignedIds.includes(menu.idPadre);
+       menu.enabled = menu.checked || assignedIds.includes(menu.idPadre);
+      //  menu.enabled = assignedIds.includes(menu.idPadre) || menu.checked;
+    
     }
 
     if (menu.subMenus && menu.subMenus.length > 0) {
@@ -149,7 +151,6 @@ export class ApplicationsMenusComponent {
     }
   });
 }
-
 
 
   private getAllCheckedMenuIds(menus: MenuDTO[]): number[] {

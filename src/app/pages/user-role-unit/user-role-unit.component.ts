@@ -334,14 +334,6 @@ export class UserRoleUnitComponent {
 
     this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit).subscribe({
       next: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'success',
-          summary: 'Unidad eliminada',
-          detail: 'Se eliminó la unidad correctamente.'
-        });
-
-
         if (refresh) {
           this.fetchAssignmentsByEmail();
         }
@@ -372,7 +364,8 @@ export class UserRoleUnitComponent {
     const assignmentsToRemove: UserRoleUnitDTO[] = [];
 
 
-    const selectedUsers = this.users;
+    // Obtener los usuarios seleccionados
+    const selectedUsers = this.selectedUser ? [this.selectedUser] : [];
 
     if (selectedUsers.length === 0) {
       this.messageService.add({
@@ -437,7 +430,7 @@ export class UserRoleUnitComponent {
             key: 'layout-toast',
             severity: 'success',
             summary: 'Éxito',
-            detail: 'Asignaciones creadas exitosamente.'
+            detail: 'Cambios guardados exitosamente.'
           });
           this.loadingInfo = false;
         },
