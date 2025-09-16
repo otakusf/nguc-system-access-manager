@@ -92,10 +92,7 @@
         <td>{{ menu.descripcion }}</td>
 
         <td class="text-center">
-
-          <!-- <p-checkbox [(ngModel)]="menu.checked" [binary]="true" (onChange)="onToggleMenu(menu, app)">
-          </p-checkbox> -->
-          <p-checkbox [(ngModel)]="menu.checked" [binary]="true" [disabled]="!menu.enabled"
+          <p-checkbox [(ngModel)]="menu.checked" [binary]="true" 
             (onChange)="onToggleMenu(menu, app)">
           </p-checkbox>
 
