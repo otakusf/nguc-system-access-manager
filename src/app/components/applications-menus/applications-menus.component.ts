@@ -67,6 +67,7 @@ import { RoleService } from '../../services/role/role.service';
   templateUrl: './applications-menus.component.html',
   styleUrl: './applications-menus.component.scss'
 })
+
 export class ApplicationsMenusComponent {
   applicationMenus: ApplicationMenusDTO[] = [];
   errorMessage: string = '';
@@ -132,25 +133,25 @@ export class ApplicationsMenusComponent {
 
 
   markSelectedMenus(menuList: MenuDTO[], assignedIds: number[]): void {
-  menuList.forEach(menu => {
+    menuList.forEach(menu => {
 
-    menu.checked = assignedIds.includes(menu.idMenu);
+      menu.checked = assignedIds.includes(menu.idMenu);
 
-    if (!menu.idPadre) {
+      if (!menu.idPadre) {
 
-      menu.enabled = true;
-    } else {
+        menu.enabled = true;
+      } else {
 
-       menu.enabled = menu.checked || assignedIds.includes(menu.idPadre);
-      //  menu.enabled = assignedIds.includes(menu.idPadre) || menu.checked;
-    
-    }
+        //  menu.enabled = menu.checked || assignedIds.includes(menu.idPadre);
+        //   menu.enabled = assignedIds.includes(menu.idPadre) || menu.checked;
+        menu.enabled = assignedIds.includes(menu.idPadre);
+      }
 
-    if (menu.subMenus && menu.subMenus.length > 0) {
-      this.markSelectedMenus(menu.subMenus, assignedIds);
-    }
-  });
-}
+      if (menu.subMenus && menu.subMenus.length > 0) {
+        this.markSelectedMenus(menu.subMenus, assignedIds);
+      }
+    });
+  }
 
 
   private getAllCheckedMenuIds(menus: MenuDTO[]): number[] {
@@ -191,9 +192,6 @@ export class ApplicationsMenusComponent {
       }
     }
   }
-
-
-
   goHome(): void {
     this.dataEmitter.emit(false);
   }
