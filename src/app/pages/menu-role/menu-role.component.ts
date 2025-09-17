@@ -86,18 +86,7 @@ export class MenuRoleComponent {
     if (!roleInfo.idRole || roleInfo.idRole === 0) {
       this.createRole(roleInfo);
     } else {
-
-      this.confirmationService.confirm({
-        message: '¿Quieres editar este Rol?',
-        header: 'Confirmación de Edición',
-        icon: 'pi pi-pencil',
-        accept: () => {
-          this.updateRole(roleInfo);
-        },
-        reject: () => {
-          this.messageService.add({ severity: 'info', summary: 'Cancelado', detail: 'Edición cancelada' });
-        }
-      });
+      this.updateRole(roleInfo);
     }
   }
 
@@ -158,7 +147,7 @@ export class MenuRoleComponent {
 
   showRoleEdit(role: RoleDTO): void {
     this.confirmationService.confirm({
-      message: `¿Está seguro que desea editar el rol "${role.nombre}"?`,
+      message: `¿¿Quieres editar este Rol "${role.nombre}"?`,
       header: 'Confirmación de Edición',
       icon: 'pi pi-pencil',
       acceptLabel: 'Sí',
@@ -212,19 +201,6 @@ export class MenuRoleComponent {
     this.showAddMenuRole = false;
   }
 
-  // onViewMenus(): void {
-  //   if (!this.selectedRole()) {
-  //     this.messageService.add({
-  //       key: 'layout-toast',
-  //       severity: 'warn',
-  //       summary: 'Advertencia',
-  //       detail: 'Debe seleccionar un rol.'
-  //     });
-  //     return;
-  //   }
-  //   this.showAddMenuRole = true;
-  //   this.visible = false;
-  // }
 
   onViewMenus(): void {
     const role = this.selectedRole();
