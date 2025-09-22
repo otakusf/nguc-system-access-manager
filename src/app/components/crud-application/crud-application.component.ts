@@ -142,7 +142,7 @@ export class CrudApplicationComponent {
       error: (error) => {
         console.error('Error al crear aplicación:', error);
 
-        let detail = 'No se pudo crear la aplicación.';
+        let detail = 'Ya existe una aplicación con el mismo nombre';
 
         if (error.status === 409 && error.error?.message) {
           detail = error.error.message;
@@ -150,9 +150,9 @@ export class CrudApplicationComponent {
 
         this.messageService.add({
           key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: detail
+          severity: 'warn',
+          summary: 'Advertencia',
+          detail: 'Ya existe una aplicación con el mismo nombre'
         });
 
       }
