@@ -11,7 +11,7 @@ export function requiredAndNotBlankValidator(control: AbstractControl): Validati
 export function noSpecialCharactersOnlyValidator(control: AbstractControl): ValidationErrors | null {
   const value = control.value;
   if (typeof value === 'string' && /^[^a-zA-Z0-9]+$/.test(value.trim())) {
-    return { onlySpecialCharacters: true };
+    return { noSpecialCharactersOnly: true };
   }
   return null;
 }
