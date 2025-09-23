@@ -40,28 +40,25 @@
         </app-menu>
 
         <header class="layout-header">
-            <!-- <p-button [outlined]="true" aria-label="Save">
-                <ng-template #icon>
-                    <span class="light-icon material-icons material-symbols-outlined">
-                        light_mode
-                    </span>
-                </ng-template>
-            </p-button> -->
+          <p-button (click)="visible = true" class="header-menu-btn">
+              <span class="icon material-icons material-symbols-outlined">
+              menu
+              </span>
+          </p-button>
 
-            <p-button (click)="visible = true" class="header-menu-btn">
-                <span class="icon material-icons material-symbols-outlined">
-                menu
-                </span>
-            </p-button>
+          <div class="contents" *ngIf="layoutService.headerTemplate() as headerTpl" >
+            <ng-container *ngTemplateOutlet="headerTpl"></ng-container>
+          </div >
 
-            <p-select
-                [ngModel]="unitInfoService.currentUnit()"
-                (onChange)="changeCurrentUnit($event)"
-                [options]="unitInfoService.unitList()"
-                [disabled]="!unitInfoService.currentUnit() && unitInfoService.unitList().length == 0 || unitInfoService.lockUnit()"
-                optionLabel="nombre"
-                placeholder="Seleccione una unidad"
-                class="w-56 ml-auto" />
+          <p-select
+              *ngIf="layoutService.showUnitSelect()"
+              [ngModel]="unitInfoService.currentUnit()"
+              (onChange)="changeCurrentUnit($event)"
+              [options]="unitInfoService.unitList()"
+              [disabled]="!unitInfoService.currentUnit() && unitInfoService.unitList().length == 0 || unitInfoService.lockUnit()"
+              optionLabel="nombre"
+              placeholder="Seleccione una unidad"
+              class="w-56 ml-auto" />
         </header>
         <main class="layout-main">
             <router-outlet></router-outlet>
