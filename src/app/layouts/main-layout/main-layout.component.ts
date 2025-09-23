@@ -1,9 +1,8 @@
-import { Component, Inject } from '@angular/core';
+import { Component, ContentChild, Inject, TemplateRef } from '@angular/core';
 import { MenuComponent } from "../../components/menu/menu.component";
-import { ActivatedRoute, ActivatedRouteSnapshot, Router, RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { SelectChangeEvent, SelectModule } from 'primeng/select';
-import { GASService } from '../../services/gas/gas.service';
 import { UnitInfoService } from '../../services/unit-info/unit-info.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -19,6 +18,7 @@ import { MenuService } from '../../services/menu/menu.service';
 import { ToastModule } from 'primeng/toast';
 import { DrawerModule } from 'primeng/drawer';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { LayoutService } from '../../services/layout/layout.service';
 
 @Component({
   selector: 'main-layout',
@@ -51,6 +51,8 @@ export class MainLayoutComponent {
     background: '{panel.background}',
   }
 
+
+
   constructor(
     readonly menuService: MenuService,
     readonly guardLoadingService: GaurdLoadingService,
@@ -60,6 +62,7 @@ export class MainLayoutComponent {
     readonly userInfoService: UserInfoService,
     readonly authService: AuthService,
     private breakpointObserver: BreakpointObserver,
+    readonly layoutService: LayoutService,
     @Inject('environment') readonly environment: any,
   ) {
     // This shouldn't change while the user interacts,

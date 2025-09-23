@@ -11,6 +11,8 @@ export class AuthService {
   private token?: string;
   private idenfitication?: string;
   private username?: string;
+  private sub?: string;
+  private email?: string;
 
   constructor(
     @Inject('environment') readonly environment: any,
@@ -70,6 +72,9 @@ export class AuthService {
 
     this.idenfitication = decoded.cedula!;
 
+    //FIXME: remove this once data is ok
+    if (this.idenfitication.length == 9)
+      this.idenfitication = '0' + this.idenfitication;
 
     return this.idenfitication;
   }
@@ -94,7 +99,24 @@ export class AuthService {
   }
 
   getEmail() {
-    return `${this.getUserName()}@ucuenca.edu.ec`
+
+    let token = this.getToken();
+    if (!token)
+      throw new Error("No token available");
+
+    if (this.sub)
+      return this.sub
+
+    const decoded = jwtDecode<UcuencaJwtPayload>(token);
+
+    if (decoded.sub) {
+      this.sub = decoded.sub;
+    }
+
+    if (decoded.usuarioData.email)
+      this.email = decoded.usuarioData.email;
+
+    return this.sub ?? this.email ?? `${this.getUserName()}@ucuenca.edu.ec`
   }
 
   cleanSession() {
