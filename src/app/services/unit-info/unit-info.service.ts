@@ -22,6 +22,7 @@ export class UnitInfoService {
     // TODO: ask if is better to set it as undefined or to set a default
     // this.currentUnit.set(this.unitList()[0]);
     this.currentUnit.set(undefined);
+    console.log("change units")
   }
 
   setLockUnit(lock: boolean) {
