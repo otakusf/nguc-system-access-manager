@@ -160,6 +160,7 @@ export class ApplicationsMenusComponent {
       }
       if (menu.subMenus && menu.subMenus.length > 0) {
         ids.push(...this.getAllCheckedMenuIds(menu.subMenus));
+
       }
     });
 
@@ -168,28 +169,44 @@ export class ApplicationsMenusComponent {
 
   onToggleMenu(menu: MenuDTO, app: ApplicationMenusDTO): void {
     if (!menu.idPadre) {
+
       if (menu.checked) {
-        this.enableRecursive(menu.subMenus);
+
+        menu.subMenus?.forEach(child => {
+          child.enabled = true;
+          child.checked = false;
+
+          if (child.subMenus) {
+            child.subMenus.forEach(nieto => {
+              nieto.enabled = false;
+              nieto.checked = false;
+            });
+          }
+        });
       } else {
+
         this.disableRecursive(menu.subMenus);
       }
     } else {
 
       const parent = this.getMenuById(app, menu.idPadre);
+
+      if (menu.checked) {
+
+        menu.subMenus?.forEach(nieto => {
+          nieto.enabled = true;
+          nieto.checked = false;
+        });
+      } else {
+
+        this.disableRecursive(menu.subMenus);
+      }
+
+
       if (parent && parent.subMenus) {
         parent.checked = parent.subMenus.some(m => m.checked);
       }
     }
-  }
-
-  private enableRecursive(subMenus?: MenuDTO[]): void {
-    if (!subMenus) return;
-    subMenus.forEach(child => {
-      child.enabled = true;
-      if (child.subMenus && child.subMenus.length > 0) {
-        this.enableRecursive(child.subMenus);
-      }
-    });
   }
 
   private disableRecursive(subMenus?: MenuDTO[]): void {
@@ -202,6 +219,7 @@ export class ApplicationsMenusComponent {
       }
     });
   }
+
 
 
   goHome(): void {
