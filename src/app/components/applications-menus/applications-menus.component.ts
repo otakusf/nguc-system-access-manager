@@ -141,9 +141,6 @@ export class ApplicationsMenusComponent {
 
         menu.enabled = true;
       } else {
-
-        //  menu.enabled = menu.checked || assignedIds.includes(menu.idPadre);
-        //   menu.enabled = assignedIds.includes(menu.idPadre) || menu.checked;
         menu.enabled = assignedIds.includes(menu.idPadre);
       }
 
@@ -317,4 +314,35 @@ export class ApplicationsMenusComponent {
     flatten(app.menus);
     return flat;
   }
+
+
+  isMenuDisabled(menu: MenuDTO, app: ApplicationMenusDTO): boolean {
+    if (!menu.idPadre) {
+      return false;
+    }
+    const parent = this.getMenuById(app, menu.idPadre);
+
+    if (!parent) {
+      return true;
+    }
+
+    const wasOriginallyAssigned = (app as any).originalAssignedIds?.includes(menu.idMenu) || false;
+    if (wasOriginallyAssigned) {
+      return false;
+    }
+    return !parent.checked;
+  }
+
+  isMenuDisabledHybrid(menu: MenuDTO, app: ApplicationMenusDTO): boolean {
+  if (!menu.hasOwnProperty('enabled')) {
+    return this.isMenuDisabled(menu, app);
+  }
+  
+  if (menu.enabled) {
+    return false;
+  }
+  
+  const wasOriginallyAssigned = (app as any).originalAssignedIds?.includes(menu.idMenu) || false;
+  return !wasOriginallyAssigned;
+}
 }
