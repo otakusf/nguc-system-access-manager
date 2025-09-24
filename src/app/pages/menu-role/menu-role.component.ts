@@ -177,11 +177,11 @@ export class MenuRoleComponent {
   deleteRole(idRole: number) {
     this.roleService.deleteRole(idRole).subscribe({
       next: () => {
-        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Rol eliminado correctamente' });
+        this.messageService.add({key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol eliminado correctamente' });
         this.loadRoles();
       },
       error: (error) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al eliminar el rol' });
+        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'Error al eliminar el rol' });
       }
     });
   }
