@@ -168,18 +168,10 @@ export class ApplicationsMenusComponent {
 
   onToggleMenu(menu: MenuDTO, app: ApplicationMenusDTO): void {
     if (!menu.idPadre) {
-
       if (menu.checked) {
-
-        menu.subMenus?.forEach(child => {
-          child.enabled = true;
-        });
+        this.enableRecursive(menu.subMenus);
       } else {
-
-        menu.subMenus?.forEach(child => {
-          child.checked = false;
-          child.enabled = false;
-        });
+        this.disableRecursive(menu.subMenus);
       }
     } else {
 
@@ -189,6 +181,29 @@ export class ApplicationsMenusComponent {
       }
     }
   }
+
+  private enableRecursive(subMenus?: MenuDTO[]): void {
+    if (!subMenus) return;
+    subMenus.forEach(child => {
+      child.enabled = true;
+      if (child.subMenus && child.subMenus.length > 0) {
+        this.enableRecursive(child.subMenus);
+      }
+    });
+  }
+
+  private disableRecursive(subMenus?: MenuDTO[]): void {
+    if (!subMenus) return;
+    subMenus.forEach(child => {
+      child.checked = false;
+      child.enabled = false;
+      if (child.subMenus && child.subMenus.length > 0) {
+        this.disableRecursive(child.subMenus);
+      }
+    });
+  }
+
+
   goHome(): void {
     this.dataEmitter.emit(false);
   }
@@ -334,15 +349,15 @@ export class ApplicationsMenusComponent {
   }
 
   isMenuDisabledHybrid(menu: MenuDTO, app: ApplicationMenusDTO): boolean {
-  if (!menu.hasOwnProperty('enabled')) {
-    return this.isMenuDisabled(menu, app);
+    if (!menu.hasOwnProperty('enabled')) {
+      return this.isMenuDisabled(menu, app);
+    }
+
+    if (menu.enabled) {
+      return false;
+    }
+
+    const wasOriginallyAssigned = (app as any).originalAssignedIds?.includes(menu.idMenu) || false;
+    return !wasOriginallyAssigned;
   }
-  
-  if (menu.enabled) {
-    return false;
-  }
-  
-  const wasOriginallyAssigned = (app as any).originalAssignedIds?.includes(menu.idMenu) || false;
-  return !wasOriginallyAssigned;
-}
 }
