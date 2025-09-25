@@ -150,7 +150,7 @@ export class MenuRoleComponent {
 
   showRoleEdit(role: RoleDTO): void {
     this.confirmationService.confirm({
-      message: `¿Deseas editar este Rol "${role.nombre}"?`,
+      message: `¿Desea editar este Rol "${role.nombre}"?`,
       header: 'Confirmación de Edición',
       icon: 'pi pi-pencil',
       acceptLabel: 'Sí',
@@ -234,7 +234,7 @@ export class MenuRoleComponent {
       if (menus && menus.length > 0) {
 
         this.confirmationService.confirm({
-          message: `El rol "${role.nombre}" tiene menús asociados. ¿Deseas eliminarlo?`,
+          message: `El rol "${role.nombre}" tiene menús asociados. ¿Desea eliminarlo?`,
           header: 'Rol en uso',
           icon: 'pi pi-exclamation-triangle',
           acceptLabel: 'Sí',
@@ -253,7 +253,7 @@ export class MenuRoleComponent {
       } else {
 
         this.confirmationService.confirm({
-          message: '¿Estás seguro de que deseas eliminar este rol?',
+          message: '¿Está seguro de eliminar este rol?',
           header: 'Confirmación',
           icon: 'pi pi-exclamation-triangle',
           acceptLabel: 'Sí',

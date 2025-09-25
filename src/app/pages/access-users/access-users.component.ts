@@ -315,7 +315,7 @@ export class AccessUsersComponent {
 
   confirmDeleteRole(assignment: UserRoleUnitDTO): void {
     this.confirmationService.confirm({
-      message: '¿Estás seguro de que deseas eliminar esta asignación?',
+      message: '¿Está seguro de eliminar esta asignación?',
       header: 'Confirmar Eliminación',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Sí',
@@ -336,7 +336,7 @@ export class AccessUsersComponent {
 
   confirmDeleteUnit(assignment: UserRoleUnitDTO): void {
     this.confirmationService.confirm({
-      message: '¿Estás seguro de que deseas eliminar esta asignación?',
+      message: '¿Está seguro de eliminar esta asignación?',
       header: 'Confirmar Eliminación',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Sí',
