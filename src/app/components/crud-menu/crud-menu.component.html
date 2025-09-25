@@ -35,7 +35,7 @@
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
-      <div class="label">Ruta <small *ngIf="menuForm.value.idPadre">(* requerida para submenú)</small></div>
+      <div class="label">Ruta <small *ngIf="menuForm.value.idPadre"></small></div>
       <input pInputText type="text" formControlName="ruta" />
     </div>
 
@@ -106,8 +106,8 @@
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Categoría</div>
 
-      <p-dropdown [options]="categoriasDisponibles" formControlName="idCategoria" optionLabel="nombre"
-        optionValue="idCategoria" placeholder="Seleccionar categoría">
+      <p-dropdown [options]="categoriasDisponibles" formControlName="idCategory" optionLabel="nombre"
+        optionValue="idCategory" placeholder="Seleccionar categoría">
       </p-dropdown>
 
     </div>
@@ -115,8 +115,8 @@
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">SubAplicación</div>
 
-      <p-dropdown [options]="subAplicacionesDisponibles" formControlName="idSubAplicacion" optionLabel="nombre"
-        optionValue="idSubAplicacion" placeholder="Seleccionar subaplicación">
+      <p-dropdown [options]="subAplicacionesDisponibles" formControlName="idSubApplication" optionLabel="nombre"
+        optionValue="idSubApplication" placeholder="Seleccionar subaplicación">
       </p-dropdown>
 
     </div>

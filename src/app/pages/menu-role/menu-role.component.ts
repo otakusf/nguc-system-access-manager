@@ -181,6 +181,7 @@ export class MenuRoleComponent {
         this.loadRoles();
       },
       error: (error) => {
+        console.error('Error al eliminar el Rol:', error);
         this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'Error al eliminar el rol' });
       }
     });
