@@ -149,6 +149,7 @@ export class RoleComponent {
       next: (response) => {
         console.log('Aplicación creada:', response);
         this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol creado correctamente.' });
+        this.fetchRoles();
       },
       error: (error) => {
         console.error('Error al crear el Rol:', error);
@@ -162,6 +163,7 @@ export class RoleComponent {
       next: (response) => {
         console.log('Rol actualizado:', response);
         this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol actualizado correctamente.' });
+        this.fetchRoles();
       },
       error: (error) => {
         console.error('Error al actualizar el Rol:', error);
@@ -204,6 +206,7 @@ export class RoleComponent {
       next: () => {
         console.log('Rol eliminado');
         this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol eliminado correctamente.' });
+        this.fetchRoles();
       },
       error: (error) => {
         console.error('Error al eliminar el Rol:', error);
