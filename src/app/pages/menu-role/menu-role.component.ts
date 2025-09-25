@@ -28,6 +28,7 @@ import { RoleFormComponent } from '../../components/role-form/role-form.componen
 import { ApplicationsMenusComponent } from '../../components/applications-menus/applications-menus.component';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 
 
 @Component({
@@ -72,8 +73,10 @@ export class MenuRoleComponent {
 
   constructor(
     private roleService: RoleService,
+    private menuRoleService: MenuRoleService,
     private messageService: MessageService,
     private confirmationService: ConfirmationService,
+
     private router: Router) { }
 
   ngOnInit() {
@@ -147,7 +150,7 @@ export class MenuRoleComponent {
 
   showRoleEdit(role: RoleDTO): void {
     this.confirmationService.confirm({
-      message: `¿¿Quieres editar este Rol "${role.nombre}"?`,
+      message: `¿Deseas editar este Rol "${role.nombre}"?`,
       header: 'Confirmación de Edición',
       icon: 'pi pi-pencil',
       acceptLabel: 'Sí',
@@ -177,11 +180,10 @@ export class MenuRoleComponent {
   deleteRole(idRole: number) {
     this.roleService.deleteRole(idRole).subscribe({
       next: () => {
-        this.messageService.add({key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol eliminado correctamente' });
+        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol eliminado correctamente' });
         this.loadRoles();
       },
       error: (error) => {
-        console.error('Error al eliminar el Rol:', error);
         this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'Error al eliminar el rol' });
       }
     });
@@ -226,21 +228,53 @@ export class MenuRoleComponent {
     this.messageService.add({ key: 'layout-toast', severity: 'info', summary: 'Información', detail: 'Volviendo a la lista de roles.' });
   }
 
-  confirmDelete(idRole: number): void {
-    this.confirmationService.confirm({
-      message: '¿Estás seguro de que deseas eliminar este rol?',
-      header: 'Confirmación',
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Sí',
-      rejectLabel: 'No',
-      accept: () => {
-        this.deleteRole(idRole);
-      },
-      reject: () => {
-        this.messageService.add({ severity: 'info', summary: 'Información', detail: 'Eliminación cancelada' });
+  confirmDelete(role: RoleDTO): void {
+  this.menuRoleService.findMenusByIdRole(role.idRole).subscribe({
+    next: (menus) => {
+      if (menus && menus.length > 0) {
+
+        this.confirmationService.confirm({
+          message: `El rol "${role.nombre}" tiene menús asociados. ¿Deseas eliminarlo?`,
+          header: 'Rol en uso',
+          icon: 'pi pi-exclamation-triangle',
+          acceptLabel: 'Sí',
+          rejectLabel: 'No',
+          accept: () => {
+            this.deleteRole(role.idRole);
+          },
+          reject: () => {
+            this.messageService.add({
+              severity: 'info',
+              summary: 'Información',
+              detail: 'Eliminación cancelada'
+            });
+          }
+        });
+      } else {
+
+        this.confirmationService.confirm({
+          message: '¿Estás seguro de que deseas eliminar este rol?',
+          header: 'Confirmación',
+          icon: 'pi pi-exclamation-triangle',
+          acceptLabel: 'Sí',
+          rejectLabel: 'No',
+          accept: () => {
+            this.deleteRole(role.idRole);
+          }
+        });
       }
-    });
-  }
+    },
+    error: () => {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo verificar si el rol tiene menús asociados.'
+      });
+    }
+  });
+}
+
+
 
   get tituloFormulario(): string {
     if (this.roleEdit() && this.roleEdit().idRole && this.roleEdit().idRole !== 0) {
