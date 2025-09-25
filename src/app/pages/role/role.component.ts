@@ -217,7 +217,7 @@ export class RoleComponent {
 
   confirmDelete(id: number) {
     this.confirmationService.confirm({
-      message: '¿Está seguro que desea eliminar este rol?',
+      message: '¿Está seguro de eliminar este rol?',
       header: 'Confirmación',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Sí',

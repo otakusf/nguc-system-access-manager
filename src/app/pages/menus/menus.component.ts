@@ -258,11 +258,11 @@ export class MenusComponent {
     let mensaje = '';
 
     if (esPadre) {
-      mensaje = '¿Está seguro que desea eliminar este menú? Se eliminará también con todos sus submenús.';
+      mensaje = '¿Está seguro de eliminar este menú? Se eliminará también con todos sus submenús.';
     } else if (tieneSubMenus) {
-      mensaje = '¿Está seguro que desea eliminar este submenú? Se eliminará también con todos sus submenús.';
+      mensaje = '¿Está seguro de eliminar este submenú? Se eliminará también con todos sus submenús.';
     } else {
-      mensaje = '¿Está seguro que desea eliminar este submenú?';
+      mensaje = '¿Está seguro de eliminar este submenú?';
     }
     this.confirmationService.confirm({
       message: mensaje,

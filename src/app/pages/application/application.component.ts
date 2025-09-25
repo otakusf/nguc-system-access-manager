@@ -187,7 +187,7 @@ export class ApplicationComponent {
 
   confirmDelete(id: number) {
     this.confirmationService.confirm({
-      message: '¿Está seguro que desea eliminar esta aplicación?',
+      message: '¿Está seguro de eliminar esta aplicación?',
       header: 'Confirmación',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Sí',
