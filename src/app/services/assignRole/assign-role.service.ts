@@ -21,4 +21,9 @@ export class AssignRoleService {
   deleteAssignRole(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/deleteById/${id}`);
   }
+
+  getListRolesByApplication(idApplication: number): Observable<AssignRoleDTO[]> {
+    return this.http.get<AssignRoleDTO[]>(`${this.baseUrl}/listRoleByApplication/${idApplication}`);
+  }
+
 }

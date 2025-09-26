@@ -71,7 +71,6 @@ export class UserRoleComponent {
     private userRoleUnitService: UserRoleUnitService,
     private messageService: MessageService,
     private roleService: RoleService,
-    private authService: AuthService // Assuming AuthService is imported and used for authentication checks
   ) { }
 
 
