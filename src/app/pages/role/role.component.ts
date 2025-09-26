@@ -143,6 +143,11 @@ export class RoleComponent {
     });
   }
 
+  onNewRole(): void {
+    this.roleEdit.set(this.initRole());
+    this.visible = true;
+  }
+
   createRole(role: RoleDTO): void {
     console.log('Role a crear:', role);
     this.roleService.createRole(role).subscribe({
