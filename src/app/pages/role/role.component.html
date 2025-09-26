@@ -13,10 +13,10 @@
     </div>
 </p-panel>
 
-<p-table [value]="role()" [rows]="5" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
+<p-table [value]="assignRole()" [rows]="5" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
     [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-    [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10,25,50]" styleClass="mt-3">
+    [globalFilterFields]="['nombreRol','descripcionRol']" [rowsPerPageOptions]="[5,10,25,50]" styleClass="mt-3">
 
 
     <ng-template #caption>
@@ -56,12 +56,12 @@
                     ID <p-sortIcon class="ml-auto" field="idRole" />
                 </span>
             </th>
-            <th pSortableColumn="nombre">
+            <th pSortableColumn="nombreRol">
                 <span class="w-full inline-flex">
-                    Rol <p-sortIcon class="ml-auto" field="nombre" />
+                    Rol <p-sortIcon class="ml-auto" field="nombreRol" />
                 </span>
             </th>
-            <th pSortableColumn="descripcion">
+            <th pSortableColumn="descripcionRol">
                 <span class="w-full inline-flex">
                     Descripción
                 </span>
@@ -75,20 +75,20 @@
         </tr>
     </ng-template>
 
-    <ng-template #body let-rol>
-        <tr [pSelectableRow]="rol">
-            <td>{{ rol.idRole }}</td>
-            <td>{{ rol.nombre }}</td>
-            <td>{{ rol.descripcion }}</td>
+    <ng-template #body let-assignRole>
+        <tr [pSelectableRow]="assignRole">
+            <td>{{ assignRole.idRole }}</td>
+            <td>{{ assignRole.nombreRol }}</td>
+            <td>{{ assignRole.descripcionRol }}</td>
 
             <td>
-                <p-button [rounded]="true" [text]="true" (onClick)="showRoleEdit(rol)">
+                <p-button [rounded]="true" [text]="true" (onClick)="showRoleEdit(assignRole)">
                     <ng-template #icon>
                         <span class="material-icons material-symbols-outlined">edit</span>
                     </ng-template>
                 </p-button>
 
-                <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(rol.idRole)">
+                <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(assignRole)">
                     <ng-template #icon>
                         <span class="material-icons material-symbols-outlined">delete</span>
                     </ng-template>

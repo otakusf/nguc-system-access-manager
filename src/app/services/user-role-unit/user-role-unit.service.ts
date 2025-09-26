@@ -58,10 +58,10 @@ export class UserRoleUnitService {
       .pipe(catchError(error => this.handleError(error, 'Error eliminando user role unit')));
   }
 
-  findRolesByApp(idApplication: number): Observable<RoleDTO[]> {
-    return this.http.get<RoleDTO[]>(`${this.baseUrl}/findRolesByIdApplication/${idApplication}`, { headers: this.headers })
-      .pipe(catchError(error => this.handleError(error, 'Error obteniendo roles por aplicación')));
-  }
+  // findRolesByApp(idApplication: number): Observable<RoleDTO[]> {
+  //   return this.http.get<RoleDTO[]>(`${this.baseUrl}/findRolesByIdApplication/${idApplication}`, { headers: this.headers })
+  //     .pipe(catchError(error => this.handleError(error, 'Error obteniendo roles por aplicación')));
+  // }
 
   removeRoleAssignment(email: string, idApplication: number, idUnit: number, idRole?: number): Observable<string> {
     let params = new HttpParams()
