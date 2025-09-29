@@ -105,9 +105,9 @@
     <div class="flex-grow">
       <div *ngIf="selectedRole">
         <div>
-          <strong>Rol asignado:</strong>
+          <strong>Rol asignado:  </strong>
           <ng-container *ngIf="selectedUser as user">
-            <span class="text-green-600 font-bold"
+            <span class="text-green-600 font-bold ml-1"
               *ngIf="(user.roleUnitsMap?.[selectedRole?.idRole!] ?? []).length > 0">SÍ</span>
             <span class="text-red-500" *ngIf="(user.roleUnitsMap?.[selectedRole?.idRole!] ?? []).length === 0">NO</span>
           </ng-container>

@@ -338,14 +338,6 @@ export class UserRoleUnitComponent {
           this.fetchAssignmentsByEmail();
         }
       },
-      error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo eliminar la unidad.'
-        });
-      }
     });
   }
 
@@ -363,8 +355,6 @@ export class UserRoleUnitComponent {
     const assignmentsToCreate: UserRoleUnitDTO[] = [];
     const assignmentsToRemove: UserRoleUnitDTO[] = [];
 
-
-    // Obtener los usuarios seleccionados
     const selectedUsers = this.selectedUser ? [this.selectedUser] : [];
 
     if (selectedUsers.length === 0) {
@@ -426,6 +416,23 @@ export class UserRoleUnitComponent {
     if (assignmentsToCreate.length > 0) {
       this.userRoleUnitService.bulkCreateNoValidation(assignmentsToCreate).subscribe({
         next: () => {
+          selectedUsers.forEach(user => {
+            const nuevasIds = assignmentsToCreate
+              .filter(a => a.email === user.email)
+              .map(a => a.idUnit);
+
+            user.unidadesAsignadas = [...new Set([...user.unidadesAsignadas, ...nuevasIds])];
+            user.unidadesSeleccionadas = [...new Set([...(user.unidadesSeleccionadas ?? []), ...nuevasIds])];
+
+            if (!user.roleUnitsMap) user.roleUnitsMap = {};
+            if (!user.roleUnitsMap[this.selectedRole!.idRole!]) {
+              user.roleUnitsMap[this.selectedRole!.idRole!] = [];
+            }
+            user.roleUnitsMap[this.selectedRole!.idRole!] = [
+              ...new Set([...user.roleUnitsMap[this.selectedRole!.idRole!], ...nuevasIds])
+            ];
+          });
+
           this.messageService.add({
             key: 'layout-toast',
             severity: 'success',
@@ -449,7 +456,20 @@ export class UserRoleUnitComponent {
     if (assignmentsToRemove.length > 0) {
       assignmentsToRemove.forEach(assignment => {
         this.removeOnlyUnit(assignment, false);
+      });
 
+      selectedUsers.forEach(user => {
+        const eliminadas = assignmentsToRemove
+          .filter(a => a.email === user.email)
+          .map(a => a.idUnit);
+
+        user.unidadesAsignadas = user.unidadesAsignadas.filter(u => !eliminadas.includes(u));
+        user.unidadesSeleccionadas = (user.unidadesSeleccionadas ?? []).filter(u => !eliminadas.includes(u));
+
+        if (user.roleUnitsMap?.[this.selectedRole!.idRole!]) {
+          user.roleUnitsMap[this.selectedRole!.idRole!] =
+            user.roleUnitsMap[this.selectedRole!.idRole!].filter(u => !eliminadas.includes(u));
+        }
       });
 
       this.messageService.add({
@@ -457,7 +477,6 @@ export class UserRoleUnitComponent {
         severity: 'success',
         summary: 'Éxito',
         detail: 'Asignaciones eliminadas exitosamente.'
-
       });
       this.loadingInfo = false;
     }
