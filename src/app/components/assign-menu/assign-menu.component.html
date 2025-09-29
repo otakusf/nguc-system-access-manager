@@ -96,17 +96,19 @@
         <span *ngIf="menu.idPadre" class="ml-6"></span> {{ menu.nombre }}
       </td> -->
       <td>
-        <span [ngStyle]="{'margin-left.px': menu.nivel * 20}"></span>
-        {{ menu.nombre }}
+        <span [ngStyle]="{'margin-left.px': menu.nivel * 20, 'font-weight': !menu.idPadre ? 'bold' : 'normal'}">
+          {{ menu.nombre }}
+        </span>
+
       </td>
       <td>{{ menu.descripcion }}</td>
 
-      <td>
+      <td class="text-center">
         <p-checkbox [(ngModel)]="menu.checked" [binary]="true" (onChange)="onToggleMenu(menu)"
           [disabled]="isMenuDisabled(menu)">
         </p-checkbox>
-
       </td>
+
     </tr>
   </ng-template>
 </p-table>

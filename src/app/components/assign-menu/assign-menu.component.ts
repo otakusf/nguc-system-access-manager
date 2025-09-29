@@ -284,31 +284,63 @@ export class AssignMenuComponent {
     });
   }
 
-  onToggleMenu(menu: MenuDTO): void {
-    if (!menu.idPadre) {
+ onToggleMenu(menu: MenuDTO): void {
+  const allMenus = this.availableMenus();
 
-      const allMenus = this.availableMenus();
-      allMenus.forEach(child => {
-        if (child.idPadre === menu.idMenu) {
-          child.checked = menu.checked;
-        }
-      });
+  if (!menu.idPadre) {
+
+    if (menu.checked) {
+      this.enableChildren(menu, allMenus);
     } else {
-      const allMenus = this.availableMenus();
-      const parent = allMenus.find(m => m.idMenu === menu.idPadre);
-      const siblings = allMenus.filter(m => m.idPadre === menu.idPadre);
-      if (parent) {
-        parent.checked = siblings.some(s => s.checked);
-      }
+      this.disableChildren(menu, allMenus);
     }
-  }
-  
-  isMenuDisabled(menu: MenuDTO): boolean {
-    if (!menu.idPadre) return false;
+  } else {
 
-    const parent = this.availableMenus().find(m => m.idMenu === menu.idPadre);
-    return !(parent?.checked);
+    if (menu.checked) {
+      this.enableChildren(menu, allMenus);
+    } else {
+      this.disableChildren(menu, allMenus);
+    }
+
+    this.updateParentCheck(menu.idPadre, allMenus);
   }
+}
+
+private enableChildren(menu: MenuDTO, allMenus: MenuDTO[]): void {
+  const children = allMenus.filter(m => m.idPadre === menu.idMenu);
+  children.forEach(child => {
+    child.enabled = true;   
+    child.checked = false;  
+  });
+}
+
+private disableChildren(menu: MenuDTO, allMenus: MenuDTO[]): void {
+  const children = allMenus.filter(m => m.idPadre === menu.idMenu);
+  children.forEach(child => {
+    child.checked = false;
+    child.enabled = false;
+    this.disableChildren(child, allMenus); 
+  });
+}
+
+private updateParentCheck(idPadre: number, allMenus: MenuDTO[]): void {
+  const parent = allMenus.find(m => m.idMenu === idPadre);
+  if (!parent) return;
+
+  const siblings = allMenus.filter(m => m.idPadre === idPadre);
+  parent.checked = siblings.some(s => s.checked);
+
+  if (parent.idPadre) {
+    this.updateParentCheck(parent.idPadre, allMenus); 
+  }
+}
+
+isMenuDisabled(menu: MenuDTO): boolean {
+  if (!menu.idPadre) return false;
+
+  const parent = this.availableMenus().find(m => m.idMenu === menu.idPadre);
+  return !(parent?.checked);
+}
 
 
 
