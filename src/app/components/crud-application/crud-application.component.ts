@@ -49,7 +49,6 @@ export class CrudApplicationComponent {
 
   ngOnInit(): void {
 
-    console.log(this.application)
     if (this.application) {
       this.applicationForm = this.fb.group({
         idApplication: [this.application.idApplication],
@@ -106,7 +105,6 @@ export class CrudApplicationComponent {
 
   goHome(): void {
     this.dataEmitter.emit({ close: true, refresh: false });
-    console.log('Navigating to home');
   }
 
 
@@ -134,7 +132,6 @@ export class CrudApplicationComponent {
   createApplication(application: ApplicationDTO): void {
     this.applicationService.createApplication(application).subscribe({
       next: (response) => {
-        console.log('Aplicación creada:', response);
         this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Aplicación creada correctamente.' });
         this.applicationForm.reset();
         this.dataEmitter.emit({ close: true, refresh: true });
@@ -162,7 +159,6 @@ export class CrudApplicationComponent {
   updateApplication(application: ApplicationDTO): void {
     this.applicationService.updateApplication(application.idApplication, application).subscribe({
       next: (response) => {
-        console.log('Aplicación actualizada:', response);
         this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Aplicación actualizada correctamente.' });
         this.applicationForm.reset();
         this.dataEmitter.emit({ close: true, refresh: true });
@@ -176,7 +172,6 @@ export class CrudApplicationComponent {
 
   onCancelClick(): void {
     this.dataEmitter.emit({ close: true, refresh: false });
-    console.log('Cancel button clicked');
   }
 
 
