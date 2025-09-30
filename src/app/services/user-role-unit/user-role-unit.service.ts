@@ -117,13 +117,11 @@ export class UserRoleUnitService {
   }
 
   getUnitsByAppEmailAndRole(idApp: number, email: string, idRole: number): Observable<UnitDTO[]> {
-    return this.http.get<UnitDTO[]>(`${this.baseUrl}/findUnitsByAppEmailAndRole`, {
-      params: { idApplication: idApp, email, idRole },
-      headers: this.headers
-    }).pipe(
-      catchError(error => this.handleError(error, 'Error obteniendo unidades por aplicación, email y rol'))
-    );
-  }
+  return this.http.get<UnitDTO[]>(`${this.baseUrl}/findUnitsByAppEmailAndRole`, {
+    params: { idApplication: idApp, email, idRole },
+    headers: this.headers
+  });
+}
 
   private handleError(error: any, message: string) {
     console.error(message, error);
