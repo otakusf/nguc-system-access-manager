@@ -78,8 +78,15 @@ export class UnitComponent {
         noSpecialCharactersOnlyValidator,
         Validators.maxLength(255)
       ]),
-      idUnidadPadre: new FormControl(null, [onlyNumbersValidator]),
-      idTypeUnit: new FormControl(null, [onlyNumbersValidator]),
+      idUnidadPadre: new FormControl(null, [
+        Validators.required,
+        onlyNumbersValidator
+      ]),
+
+      idTypeUnit: new FormControl(null, [
+        Validators.required,
+        onlyNumbersValidator
+      ]),
     });
   }
 
@@ -134,43 +141,47 @@ export class UnitComponent {
   }
 
   createUnit() {
-    if (this.unitForm.invalid) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Formulario incompleto',
-        detail: 'Por favor, llena los campos requeridos.'
-      });
-      return;
-    }
+  if (this.unitForm.invalid) {
+    this.unitForm.markAllAsTouched();
 
-    const unit: UnitDTO = this.unitForm.value;
-    this.loadingInfo = true;
-
-    this.unitService.createUnit(unit).subscribe({
-      next: (res) => {
-
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'success',
-          summary: 'Unidad creada',
-          detail: 'La unidad fue creada correctamente.'
-        });
-        this.unitForm.reset({ fechaCreacion: new Date() });
-        this.loadingInfo = false;
-      },
-
-      error: (err) => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Error al crear la unidad.'
-        });
-        console.error(err);
-      }
+    this.messageService.add({
+      key: 'layout-toast',
+      severity: 'warn',
+      summary: 'Formulario incompleto',
+      detail: 'Por favor, llena los campos requeridos y obligatorios.'
     });
-
+    return;
   }
+
+  const unit: UnitDTO = this.unitForm.value;
+  this.loadingInfo = true;
+
+  this.unitService.createUnit(unit).subscribe({
+    next: (res) => {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'success',
+        summary: 'Unidad creada',
+        detail: 'La unidad fue creada correctamente.'
+      });
+
+
+      this.unitForm.reset({ fechaCreacion: new Date() });
+      this.loadingInfo = false;
+    },
+    error: (err) => {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Error al crear la unidad.'
+      });
+      console.error(err);
+      this.loadingInfo = false;
+    }
+  });
+}
+
 
   goHome(): void {
     this.dataEmitter.emit(false);
