@@ -41,7 +41,7 @@
 
           <p-multiSelect [options]="allUnits" optionLabel="nombre" optionValue="idUnit" appendTo="body"
             [(ngModel)]="assignment.unidadesSeleccionadas" placeholder="Seleccionar la(s) unidad(es)"
-            [showToggleAll]="true" [displaySelectedLabel]="false" [maxSelectedLabels]="0">
+            [showToggleAll]="true" [displaySelectedLabel]="true" display="chip" [maxSelectedLabels]="3">
           </p-multiSelect>
 
 
@@ -50,12 +50,13 @@
 
         <td>
           <div class="flex justify-center items-center h-full w-full">
-            <p-button [rounded]="true" [text]="true" (onClick)="agregateSystem(assignment)">
+            <p-button [rounded]="true" [text]="true" (onClick)="agregateSystem(assignment)"
+              pTooltip="Asignar sistema y unidad(es) a usuario." tooltipPosition="top">
               <ng-template #icon>
-                <span class="material-icons material-symbols-outlined"
-                  pTooltip="Asignar sistema y unidad(es) a usuario.">task_alt</span>
+                <span class="material-icons material-symbols-outlined">task_alt</span>
               </ng-template>
             </p-button>
+
           </div>
         </td>
       </tr>
