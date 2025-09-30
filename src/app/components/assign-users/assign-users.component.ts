@@ -83,7 +83,6 @@ export class AssignUsersComponent {
     this.applicationService.getAllApplications().subscribe({
       next: (response) => {
         this.applications.set(response);
-        console.log('Aplicaciones:', response);
       },
       error: (error) => {
         console.error('Error al obtsener aplicaciones:', error);

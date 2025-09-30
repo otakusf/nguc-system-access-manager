@@ -66,7 +66,6 @@ export class RoleFormComponent {
       this.submitted = false;
       this.onConfirm.emit(formValue);
     } else {
-      console.log("Formulario inválido");
       this.roleForm.markAllAsTouched();
     }
   }

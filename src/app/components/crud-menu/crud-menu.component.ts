@@ -55,7 +55,6 @@ export class CrudMenuComponent {
   ) { }
 
   ngOnInit(): void {
-    console.log(this.menu);
     if (this.menu) {
       this.menuForm = this.fb.group({
         idMenu: [this.menu.idMenu],
@@ -172,7 +171,6 @@ export class CrudMenuComponent {
 
   goHome() {
     this.dataEmitter.emit({ close: true, refresh: false });
-    console.log('Navigating to home');
   }
 
   onNewMenu(): void {
@@ -197,7 +195,6 @@ export class CrudMenuComponent {
       delete menuData.idMenu;
     }
 
-    console.log('Valor del campo descripción:', this.menuForm.get('descripcion')?.value);
     if (this.menu && this.menu.idMenu) {
       this.menusService.updateMenu(this.menu.idMenu, menuData).subscribe({
         next: () => {
@@ -213,7 +210,6 @@ export class CrudMenuComponent {
         }
       });
     } else {
-      console.log("Creando menú con datos:", menuData);
       this.menusService.createMenu(menuData).subscribe({
         next: () => {
           this.messageService.add({
@@ -234,18 +230,14 @@ export class CrudMenuComponent {
 
   createMenu() {
     if (this.menuForm.invalid) {
-      console.warn('Formulario incompleto');
       return;
     }
 
     const menuData = this.menuForm.value;
-    console.log('Creating menu with data:', menuData);
-
   }
 
   onCancelClick() {
     this.dataEmitter.emit({ close: true, refresh: false });
-    console.log('Navigating to home');
   }
 
   get tituloFormulario(): string {
