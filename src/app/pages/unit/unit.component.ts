@@ -148,7 +148,7 @@ export class UnitComponent {
       key: 'layout-toast',
       severity: 'warn',
       summary: 'Formulario incompleto',
-      detail: 'Por favor, llena los campos requeridos y obligatorios.'
+      detail: 'Por favor, complete los campos requeridos y obligatorios.'
     });
     return;
   }
