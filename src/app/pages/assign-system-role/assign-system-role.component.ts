@@ -172,7 +172,7 @@ export class AssignSystemRoleComponent {
     }));
 
 
-    this.userRoleUnitService.bulkCreate(payload).subscribe({
+    this.userRoleUnitService.bulkCreateNoValidation(payload).subscribe({
       next: (res) => {
         const total = payload.length;
         this.messageService.add({

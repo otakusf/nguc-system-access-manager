@@ -91,13 +91,11 @@
   <ng-template #body let-assignment>
     <tr *ngIf="assignment.nombreRol" [pSelectableRow]="assignment">
 
-
-      <!-- SISTEMA  -->
       <td>
         <div class="flex items-center gap-2">
           {{ assignment.nombreAplicacion }}
           <p-button class="ml-auto" [rounded]="true" [text]="true" (onClick)="onAgregateRole(assignment)"
-            pTooltip="Agregar Rol">
+            pTooltip="Agregar Rol" tooltipPosition="top">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">library_add</span>
             </ng-template>
@@ -107,7 +105,6 @@
 
       </td>
 
-      <!-- ROLES  -->
       <td>
         <div class="flex items-center gap-2">
           {{ assignment.nombreRol }}
@@ -119,7 +116,7 @@
           </p-button>
 
           <p-button [rounded]="true" [text]="true" (onClick)="confirmDeleteRole(assignment)"
-            pTooltip="Eliminar Asignación">
+            pTooltip="Eliminar Asignación" tooltipPosition="top">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">delete</span>
             </ng-template>
@@ -127,12 +124,11 @@
         </div>
       </td>
 
-      <!-- UNIDAD  -->
       <td>
         <div class="flex items-center justify-between w-full">
           <span>{{ assignment.nombreUnidad }}</span>
           <p-button [rounded]="true" [text]="true" (onClick)="confirmDeleteUnit(assignment)"
-            pTooltip="Eliminar Asignación">
+            pTooltip="Eliminar Unidad" tooltipPosition="top">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">delete</span>
             </ng-template>
@@ -186,7 +182,7 @@
     <p-table [value]="menusAssigned()">
       <ng-template pTemplate="header">
         <tr>
-          <th>ID Menu</th>
+          <th>ID Menú</th>
           <th>Nombre</th>
           <th>Ruta</th>
         </tr>
