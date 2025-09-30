@@ -253,11 +253,19 @@ export class MenusComponent {
 
   confirmDelete(menu: MenuDTO) {
     const esPadre = !menu.idPadre || menu.idPadre === 0;
+    const tieneSubMenus = menu.subMenus && menu.subMenus.length > 0;
 
+    let mensaje = '';
+
+    if (esPadre) {
+      mensaje = '¿Está seguro de eliminar este menú? Se eliminará también con todos sus submenús.';
+    } else if (tieneSubMenus) {
+      mensaje = '¿Está seguro de eliminar este submenú? Se eliminará también con todos sus submenús.';
+    } else {
+      mensaje = '¿Está seguro de eliminar este submenú?';
+    }
     this.confirmationService.confirm({
-      message: esPadre
-        ? '¿Está seguro que desea eliminar este menú? Se eliminará también con todos sus submenús.'
-        : '¿Está seguro que desea eliminar este submenú?',
+      message: mensaje,
       header: 'Confirmación',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Sí',

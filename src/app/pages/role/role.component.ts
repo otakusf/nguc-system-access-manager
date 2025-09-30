@@ -37,6 +37,7 @@ import { UserRoleComponent } from '../../components/user-role/user-role.componen
 import { ApplicationService } from '../../services/application/application.service';
 import { PanelModule } from 'primeng/panel';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { AssignRoleService } from '../../services/assignRole/assign-role.service';
 
 
 @Component({
@@ -79,7 +80,8 @@ export class RoleComponent {
   selectedRole: RoleDTO | null = null;
   roleEdit = signal<RoleDTO>(this.initRole());
   idApplication!: number;
-  role = signal<RoleDTO[]>([]);
+  //role = signal<RoleDTO[]>([]);
+  assignRole = signal<any[]>([]);
   visible = false;
   selectedApplication: ApplicationDTO | null = null;
   menusDisponibles = signal<MenuDTO[]>([]);
@@ -92,13 +94,13 @@ export class RoleComponent {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    private userRoleUnitService: UserRoleUnitService,
     private menuService: MenusService,
     private roleService: RoleService,
     private menuRoleService: MenuRoleService,
     private applicationService: ApplicationService,
     private messageService: MessageService,
-    private confirmationService: ConfirmationService
+    private confirmationService: ConfirmationService,
+    private assignRoleService: AssignRoleService
   ) { }
 
   ngOnInit(): void {
@@ -121,7 +123,7 @@ export class RoleComponent {
     this.visible = false;
 
     if (!roleInfo.idRole || roleInfo.idRole === 0) {
-      this.createRole(roleInfo);
+      this.createAssignRole(roleInfo);
     } else {
       this.updateRole(roleInfo);
     }
@@ -143,25 +145,54 @@ export class RoleComponent {
     });
   }
 
-  createRole(role: RoleDTO): void {
-    console.log('Role a crear:', role);
-    this.roleService.createRole(role).subscribe({
+  onNewRole(): void {
+    this.roleEdit.set(this.initRole());
+    this.visible = true;
+  }
+
+  createAssignRole(role: RoleDTO): void {
+    const dto: any = {
+      tipo: 'ASSIGN',
+      idApplication: this.idApplication,
+      nombreRol: role.nombre,
+      descripcionRol: role.descripcion
+    };
+
+    if (role.idRole && role.idRole !== 0) {
+      dto.idRole = role.idRole;
+    }
+
+    this.assignRoleService.createAssignRole(dto).subscribe({
       next: (response) => {
-        console.log('Aplicación creada:', response);
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol creado correctamente.' });
+        console.log('Asignación creada:', response);
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'success',
+          summary: 'Éxito',
+          detail: 'Rol asignado correctamente.'
+        });
+        this.fetchRoles();
       },
       error: (error) => {
-        console.error('Error al crear el Rol:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo crear el Rol.' });
+        console.error('Error al asignar el Rol:', error);
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo asignar el Rol.'
+        });
+        console.log('Datos enviados para la asignación:', dto);
       }
     });
   }
+
 
   updateRole(role: RoleDTO): void {
     this.roleService.updateRole(role.idRole, role).subscribe({
       next: (response) => {
         console.log('Rol actualizado:', response);
         this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol actualizado correctamente.' });
+        this.fetchRoles();
       },
       error: (error) => {
         console.error('Error al actualizar el Rol:', error);
@@ -199,28 +230,55 @@ export class RoleComponent {
   }
 
 
-  deleteRole(id: number): void {
-    this.roleService.deleteRole(id).subscribe({
+  // deleteRole(id: number): void {
+  //   this.roleService.deleteRole(id).subscribe({
+  //     next: () => {
+  //       console.log('Rol eliminado');
+  //       this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol eliminado correctamente.' });
+  //       this.fetchRoles();
+  //     },
+  //     error: (error) => {
+  //       console.error('Error al eliminar el Rol:', error);
+  //       this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el Rol.' });
+  //     }
+  //   });
+  // }
+
+
+  deleteAssignRole(idAssignRole: number): void {
+    this.assignRoleService.deleteAssignRole(idAssignRole).subscribe({
       next: () => {
-        console.log('Rol eliminado');
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol eliminado correctamente.' });
+        console.log('Asignación eliminada');
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'success',
+          summary: 'Éxito',
+          detail: 'Rol desasignado correctamente.'
+        });
+        this.fetchRoles();
       },
       error: (error) => {
-        console.error('Error al eliminar el Rol:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el Rol.' });
+        console.error('Error al eliminar la asignación:', error);
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo eliminar la asignación.'
+        });
       }
     });
   }
 
-  confirmDelete(id: number) {
+
+  confirmDelete(rol: any): void {
     this.confirmationService.confirm({
-      message: '¿Está seguro que desea eliminar este rol?',
+      message: '¿Está seguro de eliminar este rol?',
       header: 'Confirmación',
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Sí',
       rejectLabel: 'No',
       accept: () => {
-        this.deleteRole(id);
+        this.deleteAssignRole(rol.idAssignRole);
       },
       reject: () => {
         this.messageService.add({
@@ -233,43 +291,42 @@ export class RoleComponent {
   }
 
   fetchRoles(): void {
-    this.userRoleUnitService.findRolesByApp(this.idApplication).subscribe({
-      next: (response) => {
-        console.log('Roles recibidos desde el backend:', response);
-        if (!response || response.length === 0) {
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'warn',
-            summary: 'Advertencia',
-            detail: 'Aún no existen roles asignados para esta aplicación.'
-          });
-          this.role.set([]);
-        } else {
-          this.role.set(response);
-        }
-      },
-      error: (error) => {
-        if (error.status === 404) {
-
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'warn',
-            summary: 'Advertencia',
-            detail: 'Aún no existen roles asignados para esta aplicación.'
-          });
-          this.role.set([]);
-        } else {
-
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'error',
-            summary: 'Error',
-            detail: 'No se pudieron obtener los roles del servidor.'
-          });
-        }
+  this.assignRoleService.getListRolesByApplication(this.idApplication).subscribe({
+    next: (response) => {
+      console.log('Roles recibidos desde el backend:', response);
+      if (!response || response.length === 0) {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'warn',
+          summary: 'Advertencia',
+          detail: 'Aún no existen roles asignados para esta aplicación.'
+        });
+        this.assignRole.set([]);
+      } else {
+        this.assignRole.set(response);
       }
-    });
-  }
+    },
+    error: (error) => {
+      if (error.status === 404) {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'warn',
+          summary: 'Advertencia',
+          detail: 'Aún no existen roles asignados para esta aplicación.'
+        });
+        this.assignRole.set([]);
+      } else {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudieron obtener los roles del servidor.'
+        });
+      }
+    }
+  });
+}
+
 
   goBackToApplications(): void {
     this.router.navigate(['/application']);

@@ -6,6 +6,6 @@ export const environment = {
     ENV_API_URL_NEW_PERSON: 'https://pruebask8s.ucuenca.edu.ec/uc/person/api',
     ENV_API_ALFRESCO: 'https://cdsdesarrollo.ucuenca.edu.ec/ms/alfresco-rest/api',
     ENV_SSO_BASE_URL: 'https://pruebask8s.ucuenca.edu.ec/ms/sso/api',
-    ENV_MS_USER_BASE_URL: 'https://desa-k8s.ucuenca.edu.ec/ms/users/api',
-    ENV_LOGOUT_URL: 'https://desa-k8s.ucuenca.edu.ec/ms/sso/api/logout'
+    ENV_MS_USER_BASE_URL: 'https://pruebask8s.ucuenca.edu.ec/ms/users/api',
+    ENV_LOGOUT_URL: 'https://pruebask8s.ucuenca.edu.ec/ms/sso/api/logout'
 };

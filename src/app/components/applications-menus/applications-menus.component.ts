@@ -141,9 +141,6 @@ export class ApplicationsMenusComponent {
 
         menu.enabled = true;
       } else {
-
-        //  menu.enabled = menu.checked || assignedIds.includes(menu.idPadre);
-        //   menu.enabled = assignedIds.includes(menu.idPadre) || menu.checked;
         menu.enabled = assignedIds.includes(menu.idPadre);
       }
 
@@ -163,6 +160,7 @@ export class ApplicationsMenusComponent {
       }
       if (menu.subMenus && menu.subMenus.length > 0) {
         ids.push(...this.getAllCheckedMenuIds(menu.subMenus));
+
       }
     });
 
@@ -176,22 +174,54 @@ export class ApplicationsMenusComponent {
 
         menu.subMenus?.forEach(child => {
           child.enabled = true;
+          child.checked = false;
+
+          if (child.subMenus) {
+            child.subMenus.forEach(nieto => {
+              nieto.enabled = false;
+              nieto.checked = false;
+            });
+          }
         });
       } else {
 
-        menu.subMenus?.forEach(child => {
-          child.checked = false;
-          child.enabled = false;
-        });
+        this.disableRecursive(menu.subMenus);
       }
     } else {
 
       const parent = this.getMenuById(app, menu.idPadre);
+
+      if (menu.checked) {
+
+        menu.subMenus?.forEach(nieto => {
+          nieto.enabled = true;
+          nieto.checked = false;
+        });
+      } else {
+
+        this.disableRecursive(menu.subMenus);
+      }
+
+
       if (parent && parent.subMenus) {
         parent.checked = parent.subMenus.some(m => m.checked);
       }
     }
   }
+
+  private disableRecursive(subMenus?: MenuDTO[]): void {
+    if (!subMenus) return;
+    subMenus.forEach(child => {
+      child.checked = false;
+      child.enabled = false;
+      if (child.subMenus && child.subMenus.length > 0) {
+        this.disableRecursive(child.subMenus);
+      }
+    });
+  }
+
+
+
   goHome(): void {
     this.dataEmitter.emit(false);
   }
@@ -316,5 +346,36 @@ export class ApplicationsMenusComponent {
 
     flatten(app.menus);
     return flat;
+  }
+
+
+  isMenuDisabled(menu: MenuDTO, app: ApplicationMenusDTO): boolean {
+    if (!menu.idPadre) {
+      return false;
+    }
+    const parent = this.getMenuById(app, menu.idPadre);
+
+    if (!parent) {
+      return true;
+    }
+
+    const wasOriginallyAssigned = (app as any).originalAssignedIds?.includes(menu.idMenu) || false;
+    if (wasOriginallyAssigned) {
+      return false;
+    }
+    return !parent.checked;
+  }
+
+  isMenuDisabledHybrid(menu: MenuDTO, app: ApplicationMenusDTO): boolean {
+    if (!menu.hasOwnProperty('enabled')) {
+      return this.isMenuDisabled(menu, app);
+    }
+
+    if (menu.enabled) {
+      return false;
+    }
+
+    const wasOriginallyAssigned = (app as any).originalAssignedIds?.includes(menu.idMenu) || false;
+    return !wasOriginallyAssigned;
   }
 }

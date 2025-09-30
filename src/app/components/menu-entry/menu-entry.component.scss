@@ -63,6 +63,8 @@
 
     position: relative;
     font-weight: 400;
+    text-align: justify;
+    text-wrap: break-word;
 
     // Initial state of the border
     &::after {

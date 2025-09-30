@@ -144,65 +144,52 @@ export class AssignMenuComponent {
     return flat;
   }
 
+ fetchMenusForApplication(idApplication: number): void {
 
-  // fetchMenusForApplication(idApplication: number): void {
-  //   this.menuRoleService.findMenusByRoleAndApplication(this.idRole, idApplication).subscribe({
-  //     next: (assigned) => {
-  //       this.assignedMenus = assigned.map(m => m.idMenu);
+  this.menusService.getMenusAndSubMenusByApplication(idApplication).subscribe({
+    next: (menus) => {
+      const flatMenus = this.flattenMenus(menus);
 
-  //       this.menusService.getMenusAndSubMenusByApplication(idApplication).subscribe({
-  //         next: (menus) => {
-  //           menus.forEach(menu => {
-  //             menu.checked = this.assignedMenus.includes(menu.idMenu);
-  //           });
-
-  //           this.availableMenus.set(menus);
-  //         },
-  //         error: () => {
-  //           this.messageService.add({
-  //             key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los menús.'
-  //           });
-  //         }
-  //       });
-  //     },
-  //     error: () => {
-  //       this.messageService.add({
-  //         key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron obtener los menús asignados.'
-  //       });
-  //     }
-  //   });
-  // }
-
-  fetchMenusForApplication(idApplication: number): void {
-    this.menuRoleService.findMenusByRoleAndApplication(this.idRole, idApplication).subscribe({
-      next: (assigned) => {
-        this.assignedMenus = assigned.map(m => m.idMenu);
-
-        this.menusService.getMenusAndSubMenusByApplication(idApplication).subscribe({
-          next: (menus) => {
-            // 🔑 aplano la estructura
-            const flatMenus = this.flattenMenus(menus);
+      this.menuRoleService.findMenusByRoleAndApplication(this.idRole, idApplication).subscribe({
+        next: (assigned) => {
+          if (assigned && assigned.length > 0) {
+            this.assignedMenus = assigned.map(m => m.idMenu);
 
             flatMenus.forEach(menu => {
               menu.checked = this.assignedMenus.includes(menu.idMenu);
             });
+          } else {
 
-            this.availableMenus.set(flatMenus);
-          },
-          error: () => {
-            this.messageService.add({
-              key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los menús.'
-            });
+            flatMenus.forEach(menu => (menu.checked = false));
           }
-        });
-      },
-      error: () => {
-        this.messageService.add({
-          key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron obtener los menús asignados.'
-        });
-      }
-    });
-  }
+
+
+          this.availableMenus.set(flatMenus);
+        },
+        error: () => {
+
+          flatMenus.forEach(menu => (menu.checked = false));
+          this.availableMenus.set(flatMenus);
+
+          this.messageService.add({
+            key: 'layout-toast',
+            severity: 'warn',
+            summary: 'Advertencia',
+            detail: 'No existen menús asignados para este rol.'
+          });
+        }
+      });
+    },
+    error: () => {
+      this.messageService.add({
+        key: 'layout-toast',
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudieron cargar los menús de la aplicación.'
+      });
+    }
+  });
+}
 
 
   loadApplicationInfo(id: number): void {
@@ -297,30 +284,63 @@ export class AssignMenuComponent {
     });
   }
 
-  onToggleMenu(menu: MenuDTO): void {
-    if (!menu.idPadre) {
+ onToggleMenu(menu: MenuDTO): void {
+  const allMenus = this.availableMenus();
 
-      const allMenus = this.availableMenus();
-      allMenus.forEach(child => {
-        if (child.idPadre === menu.idMenu) {
-          child.checked = menu.checked;
-        }
-      });
+  if (!menu.idPadre) {
+
+    if (menu.checked) {
+      this.enableChildren(menu, allMenus);
     } else {
-      const allMenus = this.availableMenus();
-      const parent = allMenus.find(m => m.idMenu === menu.idPadre);
-      const siblings = allMenus.filter(m => m.idPadre === menu.idPadre);
-      if (parent) {
-        parent.checked = siblings.some(s => s.checked);
-      }
+      this.disableChildren(menu, allMenus);
     }
-  }
-  isMenuDisabled(menu: MenuDTO): boolean {
-    if (!menu.idPadre) return false;
+  } else {
 
-    const parent = this.availableMenus().find(m => m.idMenu === menu.idPadre);
-    return !(parent?.checked);
+    if (menu.checked) {
+      this.enableChildren(menu, allMenus);
+    } else {
+      this.disableChildren(menu, allMenus);
+    }
+
+    this.updateParentCheck(menu.idPadre, allMenus);
   }
+}
+
+private enableChildren(menu: MenuDTO, allMenus: MenuDTO[]): void {
+  const children = allMenus.filter(m => m.idPadre === menu.idMenu);
+  children.forEach(child => {
+    child.enabled = true;   
+    child.checked = false;  
+  });
+}
+
+private disableChildren(menu: MenuDTO, allMenus: MenuDTO[]): void {
+  const children = allMenus.filter(m => m.idPadre === menu.idMenu);
+  children.forEach(child => {
+    child.checked = false;
+    child.enabled = false;
+    this.disableChildren(child, allMenus); 
+  });
+}
+
+private updateParentCheck(idPadre: number, allMenus: MenuDTO[]): void {
+  const parent = allMenus.find(m => m.idMenu === idPadre);
+  if (!parent) return;
+
+  const siblings = allMenus.filter(m => m.idPadre === idPadre);
+  parent.checked = siblings.some(s => s.checked);
+
+  if (parent.idPadre) {
+    this.updateParentCheck(parent.idPadre, allMenus); 
+  }
+}
+
+isMenuDisabled(menu: MenuDTO): boolean {
+  if (!menu.idPadre) return false;
+
+  const parent = this.availableMenus().find(m => m.idMenu === menu.idPadre);
+  return !(parent?.checked);
+}
 
 
 
