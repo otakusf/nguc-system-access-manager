@@ -85,10 +85,10 @@
 
       <td>
         <div class="flex justify-center items-center h-full w-full">
-          <p-button [rounded]="true" [text]="true" (onClick)="saveAssignment(idApplication, role.idRole)">
+          <p-button [rounded]="true" [text]="true" (onClick)="saveAssignment(idApplication, role.idRole)" >
             <ng-template #icon>
               <span pTooltip="Asignar Rol con Unidad(s)"
-                class="material-icons material-symbols-outlined">task_alt</span>
+                class="material-icons material-symbols-outlined"  tooltipPosition="top"> task_alt</span>
             </ng-template>
           </p-button>
         </div>

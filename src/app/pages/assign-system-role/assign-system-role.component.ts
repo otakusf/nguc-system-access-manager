@@ -96,6 +96,7 @@ export class AssignSystemRoleComponent {
 
         res.forEach(app => {
           app.asignaciones.forEach((assignment: UserRoleUnitDTO) => {
+            if (assignment.idApplication && assignment.idRole) { 
             this.userRoleUnitService.getUnitsByAppEmailAndRole(
               assignment.idApplication!,
               this.userEmail,
@@ -104,6 +105,7 @@ export class AssignSystemRoleComponent {
 
               assignment.unidadesSeleccionadas = units.map(u => u.idUnit);
             });
+            }
           });
         });
 

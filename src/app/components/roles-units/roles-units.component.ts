@@ -107,7 +107,7 @@ export class RolesUnitsComponent {
               key: 'layout-toast',
               severity: 'success',
               summary: 'Carga exitosa',
-              detail: `${roles.length} roles no asignados encontrados`
+              detail: `Se encontraron ${roles.length} roles que no han sido asignados.`
             });
           } else {
             this.messageService.add({
