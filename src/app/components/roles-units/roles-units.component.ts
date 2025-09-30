@@ -117,7 +117,6 @@ export class RolesUnitsComponent {
               detail: 'No existen roles pendientes de asignación.'
             });
           }
-          console.log('Roles no asignados:', roles);
         },
         error: (error) => {
           console.error('Error al cargar roles no asignados', error);
@@ -175,7 +174,6 @@ export class RolesUnitsComponent {
       tipoAplicacion: 'WEB'
     }));
 
-    console.log('Payload enviado desde saveAssignment:', payload);
 
     this.userRoleUnitService.bulkCreate(payload).subscribe({
       next: (res) => {
