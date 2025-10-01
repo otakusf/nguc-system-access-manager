@@ -29,6 +29,7 @@ import { ApplicationDTO } from '../../declarations/interfaces/DTOs/application.d
 import { ApplicationService } from '../../services/application/application.service';
 import { PanelModule } from 'primeng/panel';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { NotificationService } from '../../services/notification/notification.service';
 
 @Component({
   selector: 'app-menus',
@@ -77,8 +78,8 @@ export class MenusComponent {
     private route: ActivatedRoute,
     private menuService: MenusService,
     private applicationService: ApplicationService,
-    private messageService: MessageService,
-    private confirmationService: ConfirmationService
+    private confirmationService: ConfirmationService,
+    private notificationService: NotificationService
   ) { }
 
   selectApplication(menu: MenuDTO): void {
@@ -106,12 +107,7 @@ export class MenusComponent {
         if (!Array.isArray(response) || response.length === 0) {
           console.warn("No se encontraron menús visibles.");
           this.menus.set([]);
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'warn',
-            summary: 'Advertencia',
-            detail: 'No existen menús disponibles en esta aplicación.'
-          });
+          this.notificationService.warn('Advertencia', 'No existen menús disponibles en esta aplicación.');
           return;
         }
 
@@ -119,12 +115,7 @@ export class MenusComponent {
       },
       error: (error) => {
         console.error('Error al obtener menús:', error);
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudieron obtener los menús.'
-        });
+        this.notificationService.error('Error', 'No se pudieron obtener los menús.');
       }
     });
   }
@@ -138,12 +129,7 @@ export class MenusComponent {
 
   onNewSubMenu(): void {
     if (!this.selectedMenu) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Atención',
-        detail: 'Debe seleccionar un menú para crear un submenú.'
-      });
+      this.notificationService.warn('Atención', 'Debe seleccionar un menú para crear un submenú.');
       return;
     }
     this.isSubMenu = true;
@@ -178,21 +164,11 @@ export class MenusComponent {
     this.menuService.deleteMenu(idMenu).subscribe({
       next: () => {
         this.fetchMenusByApplication(this.idApplication);
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'success',
-          summary: 'Éxito',
-          detail: 'Menú eliminado correctamente.'
-        });
+        this.notificationService.success('Éxito', 'Menú eliminado correctamente.');
       },
       error: (error) => {
         console.error('Error al eliminar menú:', error);
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo eliminar el menú.'
-        });
+        this.notificationService.error('Error', 'No se pudo eliminar el menú.');
       }
     });
   }
@@ -203,12 +179,7 @@ export class MenusComponent {
         this.applicationInfo = app;
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo obtener la información del aplicativo.'
-        });
+        this.notificationService.error('Error', 'No se pudo cargar la información de la aplicación.');
       }
     });
   }
@@ -274,11 +245,7 @@ export class MenusComponent {
         this.deleteMenu(menu.idMenu);
       },
       reject: () => {
-        this.messageService.add({
-          severity: 'info',
-          summary: 'Cancelado',
-          detail: 'La eliminación fue cancelada'
-        });
+        this.notificationService.info('Cancelado', 'La eliminación fue cancelada');
       }
     });
   }

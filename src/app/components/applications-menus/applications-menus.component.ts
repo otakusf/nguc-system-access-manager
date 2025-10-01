@@ -25,7 +25,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { PanelModule } from 'primeng/panel';
 import { ApplicationMenusDTO } from '../../declarations/interfaces/DTOs/applicationMenus.dto';
 import { TreeModule } from 'primeng/tree';
-import { MessageService, TreeNode } from 'primeng/api';
+import { TreeNode } from 'primeng/api';
 import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
 import { CreateMenuRoleDTO } from '../../declarations/interfaces/DTOs/createmenuRole.dto';
@@ -33,6 +33,7 @@ import { LoadingFrogComponent } from "../loading-frog/loading-frog/loading-frog.
 import { forkJoin, of } from 'rxjs';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { RoleService } from '../../services/role/role.service';
+import { NotificationService } from '../../services/notification/notification.service';
 
 @Component({
   selector: 'app-applications-menus',
@@ -82,8 +83,9 @@ export class ApplicationsMenusComponent {
   constructor(
     private menusService: MenusService,
     private menuRoleService: MenuRoleService,
-    private messageService: MessageService,
-    private roleService: RoleService
+    private roleService: RoleService,
+    private notificationService: NotificationService
+    
   ) { }
 
   ngOnInit(): void {
@@ -270,12 +272,7 @@ export class ApplicationsMenusComponent {
     });
 
     if (menusToAssign.length === 0 && menusToRemove.length === 0) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'info',
-        summary: 'Info',
-        detail: 'No hay cambios para aplicar.'
-      });
+      this.notificationService.show('info', 'Sin cambios', 'No se detectaron cambios para guardar.');
       return;
     }
 
@@ -290,21 +287,11 @@ export class ApplicationsMenusComponent {
 
     forkJoin(requests).subscribe({
       next: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'success',
-          summary: 'Éxito',
-          detail: 'Cambios aplicados correctamente.'
-        });
+        this.notificationService.show('success', 'Éxito', 'Cambios aplicados correctamente.');
         this.dataEmitter.emit(false);
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Ocurrió un error al aplicar los cambios.'
-        });
+        this.notificationService.show('error', 'Error', 'Ocurrió un error al guardar los cambios.');
       }
     });
   }
@@ -320,12 +307,7 @@ export class ApplicationsMenusComponent {
         this.roleInfo = role;
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo obtener la información del rol.'
-        });
+        this.notificationService.show('error', 'Error', 'No se pudo obtener la información del rol.');
       }
     });
   }

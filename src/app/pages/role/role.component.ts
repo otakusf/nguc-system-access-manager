@@ -1,7 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { UserRoleUnitService } from '../../services/user-role-unit/user-role-unit.service';
-import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmationService} from 'primeng/api';
 import { RoleService } from '../../services/role/role.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -38,6 +37,7 @@ import { ApplicationService } from '../../services/application/application.servi
 import { PanelModule } from 'primeng/panel';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { AssignRoleService } from '../../services/assignRole/assign-role.service';
+import { NotificationService } from '../../services/notification/notification.service';
 
 
 @Component({
@@ -98,9 +98,9 @@ export class RoleComponent {
     private roleService: RoleService,
     private menuRoleService: MenuRoleService,
     private applicationService: ApplicationService,
-    private messageService: MessageService,
     private confirmationService: ConfirmationService,
-    private assignRoleService: AssignRoleService
+    private assignRoleService: AssignRoleService,
+    private notificationService: NotificationService
   ) { }
 
   ngOnInit(): void {
@@ -131,12 +131,7 @@ export class RoleComponent {
 
   onViewMenu(): void {
     if (!this.selectedRole) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Atención',
-        detail: 'Seleccione el Rol para navegar a los menús'
-      });
+      this.notificationService.warn('Atención', 'Seleccione el Rol para navegar a los menús');
       return;
     }
     console.log('Navegando a Menús con ID:', this.selectedRole.idRole);
@@ -165,22 +160,12 @@ export class RoleComponent {
     this.assignRoleService.createAssignRole(dto).subscribe({
       next: (response) => {
         console.log('Asignación creada:', response);
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'success',
-          summary: 'Éxito',
-          detail: 'Rol asignado correctamente.'
-        });
+        this.notificationService.success('Éxito', 'Rol asignado correctamente.');
         this.fetchRoles();
       },
       error: (error) => {
         console.error('Error al asignar el Rol:', error);
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo asignar el Rol.'
-        });
+        this.notificationService.error('Error', 'No se pudo asignar el Rol.');
         console.log('Datos enviados para la asignación:', dto);
       }
     });
@@ -191,12 +176,12 @@ export class RoleComponent {
     this.roleService.updateRole(role.idRole, role).subscribe({
       next: (response) => {
         console.log('Rol actualizado:', response);
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol actualizado correctamente.' });
+        this.notificationService.success('Éxito', 'Rol actualizado correctamente.');
         this.fetchRoles();
       },
       error: (error) => {
         console.error('Error al actualizar el Rol:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el Rol.' });
+        this.notificationService.error('Error', 'No se pudo actualizar el Rol.');
       }
     });
   }
@@ -220,12 +205,7 @@ export class RoleComponent {
         this.visible = true;
       },
       reject: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'info',
-          summary: 'Cancelado',
-          detail: 'La edición fue cancelada'
-        });
+        this.notificationService.info('Cancelado', 'La edición fue cancelada');
       }
     });
   }
@@ -234,22 +214,12 @@ export class RoleComponent {
     this.assignRoleService.deleteAssignRole(idAssignRole).subscribe({
       next: () => {
         console.log('Asignación eliminada');
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'success',
-          summary: 'Éxito',
-          detail: 'Rol eliminado correctamente.'
-        });
+        this.notificationService.success('Éxito', 'Asignación eliminada correctamente.');
         this.fetchRoles();
       },
       error: (error) => {
         console.error('Error al eliminar la asignación:', error);
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo eliminar la asignación.'
-        });
+        this.notificationService.error('Error', 'No se pudo eliminar la asignación.');
       }
     });
   }
@@ -266,11 +236,7 @@ export class RoleComponent {
         this.deleteAssignRole(rol.idAssignRole);
       },
       reject: () => {
-        this.messageService.add({
-          severity: 'info',
-          summary: 'Cancelado',
-          detail: 'La eliminación fue cancelada'
-        });
+        this.notificationService.info('Cancelado', 'La eliminación fue cancelada');
       }
     });
   }
@@ -280,12 +246,7 @@ export class RoleComponent {
       next: (response) => {
         console.log('Roles recibidos desde el backend:', response);
         if (!response || response.length === 0) {
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'warn',
-            summary: 'Advertencia',
-            detail: 'No existen roles asignados para esta aplicación.'
-          });
+          this.notificationService.warn('Advertencia', 'No existen roles asignados para esta aplicación.');
           this.assignRole.set([]);
         } else {
           this.assignRole.set(response);
@@ -293,20 +254,11 @@ export class RoleComponent {
       },
       error: (error) => {
         if (error.status === 404) {
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'warn',
-            summary: 'Advertencia',
-            detail: 'No existen roles asignados para esta aplicación..'
-          });
+          this.notificationService.warn('Advertencia', 'No existen roles asignados para esta aplicación.');
+
           this.assignRole.set([]);
         } else {
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'error',
-            summary: 'Error',
-            detail: 'No se pudieron obtener los roles del servidor.'
-          });
+          this.notificationService.error('Error', 'No se pudieron cargar los roles asignados.');
         }
       }
     });
@@ -323,7 +275,7 @@ export class RoleComponent {
         this.menusDisponibles.set(data);
       },
       error: () => {
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los menús' });
+        this.notificationService.error('Error', 'No se pudieron cargar los menús.');
       }
     });
   }
@@ -344,23 +296,18 @@ export class RoleComponent {
 
     this.menuRoleService.createMenuRole(dto).subscribe({
       next: () => {
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Menú asignado al rol correctamente.' });
+        this.notificationService.success('Éxito', 'Menú asignado al rol correctamente.');
         this.showMenuDialog = false;
       },
       error: () => {
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo asignar el menú.' });
+        this.notificationService.error('Error', 'No se pudo asignar el menú.');
       }
     });
   }
 
   onViewUsers(): void {
     if (!this.selectedRole) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Atención',
-        detail: 'Debe seleccionar un Rol para visualizar los usuarios asignados.'
-      });
+      this.notificationService.warn('Atención', 'Debe seleccionar un Rol para visualizar los usuarios asignados.');
       return;
     }
     this.showUserView = true;
@@ -373,12 +320,7 @@ export class RoleComponent {
         this.applicationInfo = app;
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo obtener la información del aplicativo.'
-        });
+        this.notificationService.error('Error', 'No se pudo obtener la información del aplicativo.');
       }
     });
   }
