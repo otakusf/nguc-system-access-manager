@@ -35,6 +35,7 @@ import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
 import { RolesUnitsComponent } from '../../components/roles-units/roles-units.component';
 import { TagModule } from 'primeng/tag';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { NotificationService } from '../../services/notification/notification.service';
 
 
 @Component({
@@ -100,7 +101,8 @@ export class AccessUsersComponent {
     private messageService: MessageService,
     private menuRoleService: MenuRoleService,
     private menusService: MenusService,
-    private confirmationService: ConfirmationService
+    private confirmationService: ConfirmationService,
+    private notificationService: NotificationService
   ) { }
 
   fetchAssignmentsByEmail() {
@@ -108,12 +110,7 @@ export class AccessUsersComponent {
 
     if (!trimmedEmail) {
       this.messageService.clear();
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Correo requerido',
-        detail: 'Por favor, ingresa un correo electrónico o nombre de Usuario valido.'
-      });
+      this.notificationService.warn('Correo requerido', 'Por favor, ingresa un correo electrónico o nombre de Usuario valido.');
       this.userFound = false;
       return;
     }
@@ -123,12 +120,7 @@ export class AccessUsersComponent {
         if (!res || res.length === 0) {
           this.assignments.set([]);
           this.userFound = false;
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'info',
-            summary: 'Sin resultados',
-            detail: `No se encontraron asignaciones para: ${trimmedEmail}`
-          });
+          this.notificationService.info('Sin resultados', `No se encontraron asignaciones para: ${trimmedEmail}`);
         } else {
           this.assignments.set(res);
           this.userFound = true;
@@ -138,12 +130,7 @@ export class AccessUsersComponent {
       error: (err) => {
         console.error('Error al obtener asignaciones', err);
         this.userFound = false;
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo obtener las asignaciones del usuario'
-        });
+        this.notificationService.error('Error', 'No se pudo obtener las asignaciones del usuario');
       }
     });
   }
@@ -175,73 +162,40 @@ export class AccessUsersComponent {
     const { email, idApplication, idUnit, idRole } = assignment;
 
     if (!email || !idApplication || idRole == null || idUnit == null) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'error',
-        summary: 'Datos incompletos',
-        detail: 'Faltan datos para eliminar el rol.'
-      });
+      this.notificationService.error('Datos incompletos', 'Faltan datos para eliminar el rol.');
       return;
     }
 
     this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit, idRole).subscribe({
       next: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'success',
-          summary: 'Rol eliminado',
-          detail: 'Se eliminó el rol correctamente.'
-        });
+        this.notificationService.success('Rol eliminado', 'Se eliminó el rol correctamente.');     
         this.fetchAssignmentsByEmail();
       },
       error: (error) => {
         console.error('Error al eliminar rol:', error);
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo eliminar el rol.'
-        });
+        this.notificationService.error('Error', 'No se pudo eliminar el rol.');
       }
     });
   }
-
-
 
   removeOnlyUnit(assignment: UserRoleUnitDTO): void {
     const { email, idApplication, idUnit } = assignment;
 
     if (!email || !idApplication || idUnit === undefined) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'error',
-        summary: 'Datos incompletos',
-        detail: 'Faltan datos para eliminar la unidad.'
-      });
+      this.notificationService.error('Datos incompletos', 'Faltan datos para eliminar la unidad.');
       return;
     }
 
     this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit).subscribe({
       next: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'success',
-          summary: 'Unidad eliminada',
-          detail: 'Se eliminó la unidad correctamente.'
-        });
+        this.notificationService.success('Unidad eliminada', 'Se eliminó la unidad correctamente.');
         this.fetchAssignmentsByEmail();
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo eliminar la unidad.'
-        });
+        this.notificationService.error('Error', 'No se pudo eliminar la unidad.');
       }
     });
   }
-
 
 
   onNewUnit() {
@@ -288,22 +242,12 @@ export class AccessUsersComponent {
             this.menusAssigned.set(filteredMenus);
           },
           error: () => {
-            this.messageService.add({
-              key: 'layout-toast',
-              severity: 'error',
-              summary: 'Error',
-              detail: 'No se pudieron cargar todos los menús.'
-            });
+            this.notificationService.error('Error', 'No se pudieron obtener los menús asignados.');
           }
         });
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudieron obtener los menús asignados.'
-        });
+        this.notificationService.error('Error', 'No se pudieron obtener los menús asignados.');
         this.assignedMenusVisible = false;
       }
     });
