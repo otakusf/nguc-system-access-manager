@@ -20,7 +20,6 @@ import { CardModule } from 'primeng/card';
 import { DialogModule } from 'primeng/dialog';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { MessageService } from 'primeng/api';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
@@ -28,6 +27,7 @@ import { RoleDTO } from '../../declarations/dto/RoleDTO';
 import { CrudApplicationComponent } from '../../components/crud-application/crud-application.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
+import { NotificationService } from '../../services/notification/notification.service';
 
 @Component({
   selector: 'app-application',
@@ -74,8 +74,8 @@ export class ApplicationComponent {
 
   constructor(
     private applicationService: ApplicationService,
-    private messageService: MessageService,
     private confirmationService: ConfirmationService,
+    private notificationService: NotificationService,
     private router: Router,
   ) { }
 
@@ -109,7 +109,7 @@ export class ApplicationComponent {
       },
       error: (error) => {
         console.error('Error al obtener aplicaciones:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron obtener las aplicaciones.' });
+        this.notificationService.error('Error', 'No se pudieron obtener las aplicaciones.');
       }
     });
   }
@@ -123,12 +123,7 @@ export class ApplicationComponent {
 
   onViewMenu(): void {
     if (!this.selectedApplication) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Atención',
-        detail: 'Seleccione una aplicación primero.'
-      });
+      this.notificationService.warn('Atención', 'Seleccione una aplicación primero.');
       return;
     }
     console.log('Navegando a Menús con ID:', this.selectedApplication.idApplication);
@@ -137,12 +132,7 @@ export class ApplicationComponent {
 
   onViewRoles(): void {
     if (!this.selectedApplication) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Atención',
-        detail: 'Seleccione una aplicación primero.'
-      });
+      this.notificationService.warn('Atención', 'Seleccione un Rol primero.');
       return;
     }
     console.log('Navegando a Roles con ID:', this.selectedApplication.idApplication);
@@ -164,11 +154,11 @@ export class ApplicationComponent {
       next: () => {
         console.log('Aplicación eliminada');
         this.fetchApplications();
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Aplicación eliminada correctamente.' });
+        this.notificationService.success('Éxito', 'Aplicación eliminada correctamente.');
       },
       error: (error) => {
         console.error('Error al eliminar aplicación:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo eliminar la aplicación.' });
+        this.notificationService.error('Error', 'No se pudo eliminar la aplicación.');
       }
     });
   }
@@ -196,14 +186,8 @@ export class ApplicationComponent {
         this.deleteApplication(id);
       },
       reject: () => {
-        this.messageService.add({
-          severity: 'info',
-          summary: 'Cancelado',
-          detail: 'La eliminación fue cancelada'
-        });
+        this.notificationService.info('Cancelado', 'La eliminación fue cancelada');
       }
     });
   }
-
-
 }

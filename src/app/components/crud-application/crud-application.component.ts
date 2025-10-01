@@ -7,10 +7,10 @@ import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ApplicationService } from '../../services/application/application.service';
-import { MessageService } from 'primeng/api';
 import { ApplicationDTO } from '../../declarations/interfaces/DTOs/application.dto';
 import { ValidationsUtil } from '../../shared/validators/ValidationsUtil';
 import { noSpecialCharactersOnlyValidator, requiredAndNotBlankValidator } from '../../shared/validators/validators';
+import { NotificationService } from '../../services/notification/notification.service';
 
 @Component({
   selector: 'crud-application',
@@ -37,7 +37,7 @@ export class CrudApplicationComponent {
   constructor(
     private fb: FormBuilder,
     private applicationService: ApplicationService,
-    private messageService: MessageService,
+    private notificationService: NotificationService
   ) {
   }
 
@@ -111,12 +111,7 @@ export class CrudApplicationComponent {
   onNewApplication(): void {
     if (this.applicationForm.invalid) {
       this.applicationForm.markAllAsTouched();
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Campos incompletos',
-        detail: 'Por favor, complete los campos obligatorios antes de guardar.'
-      });
+      this.notificationService.warn('Campos incompletos', 'Por favor, complete los campos obligatorios antes de guardar.');
       return;
     }
 
@@ -132,7 +127,7 @@ export class CrudApplicationComponent {
   createApplication(application: ApplicationDTO): void {
     this.applicationService.createApplication(application).subscribe({
       next: (response) => {
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Aplicación creada correctamente.' });
+        this.notificationService.success('Éxito', 'Aplicación creada correctamente.');
         this.applicationForm.reset();
         this.dataEmitter.emit({ close: true, refresh: true });
       },
@@ -145,12 +140,7 @@ export class CrudApplicationComponent {
           detail = error.error.message;
         }
 
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'warn',
-          summary: 'Advertencia',
-          detail: 'Ya existe una aplicación con el mismo nombre'
-        });
+        this.notificationService.warn('Advertencia', 'Ya existe una aplicación con el mismo nombre');
 
       }
     });
@@ -159,13 +149,13 @@ export class CrudApplicationComponent {
   updateApplication(application: ApplicationDTO): void {
     this.applicationService.updateApplication(application.idApplication, application).subscribe({
       next: (response) => {
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Aplicación actualizada correctamente.' });
+        this.notificationService.success('Éxito', 'Aplicación actualizada correctamente.');
         this.applicationForm.reset();
         this.dataEmitter.emit({ close: true, refresh: true });
       },
       error: (error) => {
         console.error('Error al actualizar aplicación:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo actualizar la aplicación.' });
+        this.notificationService.error('Error', 'No se pudo actualizar la aplicación.');
       }
     });
   }

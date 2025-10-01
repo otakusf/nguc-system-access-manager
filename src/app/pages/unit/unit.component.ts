@@ -4,13 +4,13 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DatePickerModule } from 'primeng/datepicker';
-import { MessageService } from 'primeng/api';
 import { UnitService } from '../../services/unit/unit.service';
 import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
 import { noSpecialCharactersOnlyValidator, onlyNumbersValidator, requiredAndNotBlankValidator } from '../../shared/validators/validators';
 import { ValidationsUtil } from '../../shared/validators/ValidationsUtil';
 import { DropdownModule } from 'primeng/dropdown';
 import { TypeUnitService } from '../../services/typeUnit/type-unit.service';
+import { NotificationService } from '../../services/notification/notification.service';
 
 
 @Component({
@@ -38,8 +38,8 @@ export class UnitComponent {
 
   constructor(
     private unitService: UnitService,
-    private messageService: MessageService,
-    private typeUnitService: TypeUnitService
+    private typeUnitService: TypeUnitService,
+    private notificationService: NotificationService
   ) { }
 
   ngOnInit(): void {
@@ -96,12 +96,7 @@ export class UnitComponent {
         this.unidadesDisponibles = this.flattenUnits(units);
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudieron cargar las unidades.'
-        });
+        this.notificationService.error('Error', 'No se pudieron cargar las unidades.');
       }
     });
   }
@@ -112,12 +107,7 @@ export class UnitComponent {
         this.typeUnitsDisponibles = types;
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudieron cargar los tipos de unidad.'
-        });
+        this.notificationService.error('Error', 'No se pudieron cargar los tipos de unidad.');
       }
     });
   }
@@ -141,46 +131,31 @@ export class UnitComponent {
   }
 
   createUnit() {
-  if (this.unitForm.invalid) {
-    this.unitForm.markAllAsTouched();
+    if (this.unitForm.invalid) {
+      this.unitForm.markAllAsTouched();
 
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'warn',
-      summary: 'Formulario incompleto',
-      detail: 'Por favor, complete los campos requeridos y obligatorios.'
-    });
-    return;
-  }
-
-  const unit: UnitDTO = this.unitForm.value;
-  this.loadingInfo = true;
-
-  this.unitService.createUnit(unit).subscribe({
-    next: (res) => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'success',
-        summary: 'Unidad creada',
-        detail: 'La unidad fue creada correctamente.'
-      });
-
-
-      this.unitForm.reset({ fechaCreacion: new Date() });
-      this.loadingInfo = false;
-    },
-    error: (err) => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Error al crear la unidad.'
-      });
-      console.error(err);
-      this.loadingInfo = false;
+      this.notificationService.warn('Formulario incompleto', 'Por favor, complete los campos requeridos y obligatorios.');
+      return;
     }
-  });
-}
+
+    const unit: UnitDTO = this.unitForm.value;
+    this.loadingInfo = true;
+
+    this.unitService.createUnit(unit).subscribe({
+      next: (res) => {
+        this.notificationService.success('Éxito', 'Unidad creada correctamente.');
+
+
+        this.unitForm.reset({ fechaCreacion: new Date() });
+        this.loadingInfo = false;
+      },
+      error: (err) => {
+        this.notificationService.error('Error', 'Error al crear la unidad.');
+        console.error(err);
+        this.loadingInfo = false;
+      }
+    });
+  }
 
 
   goHome(): void {
