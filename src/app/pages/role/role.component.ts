@@ -201,9 +201,9 @@ export class RoleComponent {
     });
   }
 
-  showRoleEdit(role: RoleDTO): void {
+  showRoleEdit(assignRole: any): void {
     this.confirmationService.confirm({
-      message: `¿Está seguro que desea editar el rol "${role.nombre}"?`,
+      message: `¿Está seguro que desea editar el rol "${assignRole.nombreRol}"?`,
       header: 'Confirmación de Edición',
       icon: 'pi pi-pencil',
       acceptLabel: 'Sí',
@@ -212,8 +212,9 @@ export class RoleComponent {
       rejectButtonStyleClass: 'p-button-danger p-button-text',
       accept: () => {
         const updatedRole: RoleDTO = {
-          ...this.initRole(),
-          ...role
+          idRole: assignRole.idRole,
+          nombre: assignRole.nombreRol,
+          descripcion: assignRole.descripcionRol
         };
         this.roleEdit.set(updatedRole);
         this.visible = true;
@@ -275,41 +276,41 @@ export class RoleComponent {
   }
 
   fetchRoles(): void {
-  this.assignRoleService.getListRolesByApplication(this.idApplication).subscribe({
-    next: (response) => {
-      console.log('Roles recibidos desde el backend:', response);
-      if (!response || response.length === 0) {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'warn',
-          summary: 'Advertencia',
-          detail: 'Aún no existen roles asignados para esta aplicación.'
-        });
-        this.assignRole.set([]);
-      } else {
-        this.assignRole.set(response);
+    this.assignRoleService.getListRolesByApplication(this.idApplication).subscribe({
+      next: (response) => {
+        console.log('Roles recibidos desde el backend:', response);
+        if (!response || response.length === 0) {
+          this.messageService.add({
+            key: 'layout-toast',
+            severity: 'warn',
+            summary: 'Advertencia',
+            detail: 'No existen roles asignados para esta aplicación.'
+          });
+          this.assignRole.set([]);
+        } else {
+          this.assignRole.set(response);
+        }
+      },
+      error: (error) => {
+        if (error.status === 404) {
+          this.messageService.add({
+            key: 'layout-toast',
+            severity: 'warn',
+            summary: 'Advertencia',
+            detail: 'No existen roles asignados para esta aplicación..'
+          });
+          this.assignRole.set([]);
+        } else {
+          this.messageService.add({
+            key: 'layout-toast',
+            severity: 'error',
+            summary: 'Error',
+            detail: 'No se pudieron obtener los roles del servidor.'
+          });
+        }
       }
-    },
-    error: (error) => {
-      if (error.status === 404) {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'warn',
-          summary: 'Advertencia',
-          detail: 'Aún no existen roles asignados para esta aplicación.'
-        });
-        this.assignRole.set([]);
-      } else {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudieron obtener los roles del servidor.'
-        });
-      }
-    }
-  });
-}
+    });
+  }
 
 
   goBackToApplications(): void {
