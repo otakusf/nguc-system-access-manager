@@ -229,22 +229,6 @@ export class RoleComponent {
     });
   }
 
-
-  // deleteRole(id: number): void {
-  //   this.roleService.deleteRole(id).subscribe({
-  //     next: () => {
-  //       console.log('Rol eliminado');
-  //       this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol eliminado correctamente.' });
-  //       this.fetchRoles();
-  //     },
-  //     error: (error) => {
-  //       console.error('Error al eliminar el Rol:', error);
-  //       this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el Rol.' });
-  //     }
-  //   });
-  // }
-
-
   deleteAssignRole(idAssignRole: number): void {
     this.assignRoleService.deleteAssignRole(idAssignRole).subscribe({
       next: () => {
@@ -253,7 +237,7 @@ export class RoleComponent {
           key: 'layout-toast',
           severity: 'success',
           summary: 'Éxito',
-          detail: 'Rol desasignado correctamente.'
+          detail: 'Rol eliminado correctamente.'
         });
         this.fetchRoles();
       },
