@@ -1,9 +1,9 @@
-<div class="text-2xl font-bold mb-2"> Creación de Menú y Sub Menús </div>
+<div class="text-2xl font-bold mb-2">{{ tituloFormulario }}</div>
 
 <form [formGroup]="menuForm">
 
 
-   <div class="col-12 mb-2" style="display: flex; justify-content: flex-end;" styleClass="ml-3">
+  <div class="col-12 mb-2" style="display: flex; justify-content: flex-end;" styleClass="ml-3">
     <p-button label="Guardar" icon="pi pi-save" class="ml-2" (onClick)="onNewMenu()"></p-button>
     <p-button label="Cancelar" severity="danger" class="ml-2" (onClick)="onCancelClick()"></p-button>
     <p-button label="Regresar" icon="pi pi-arrow-left" class="ml-2" (onClick)="goHome()"></p-button>
@@ -14,46 +14,60 @@
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Nombre *</div>
       <input pInputText type="text" formControlName="nombre" />
-      <small class="text-red-500" *ngIf="menuForm.get('nombre')?.touched && menuForm.get('nombre')?.invalid">
-        El campo nombre es obligatorio.
+      @if(menuForm.get('nombre')?.touched && menuForm.get('nombre')?.invalid) {
+      <small class="text-red-500">
+        {{ getErrorMessage('nombre') }}
       </small>
+      }
     </div>
+
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Descripción *</div>
+
       <input pInputText type="text" formControlName="descripcion" />
-      <small class="text-red-500" *ngIf="menuForm.get('descripcion')?.touched && menuForm.get('descripcion')?.invalid">
-        El campo descripción es obligatorio.
+      @if(menuForm.get('descripcion')?.touched && menuForm.get('descripcion')?.invalid) {
+
+      <small class="text-red-500">
+        {{ getErrorMessage('descripcion') }}
       </small>
+      }
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
-      <div class="label">Ruta <small *ngIf="menuForm.value.idPadre">(* requerida para submenú)</small></div>
+      <div class="label">Ruta <small *ngIf="menuForm.value.idPadre"></small></div>
       <input pInputText type="text" formControlName="ruta" />
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Icono</div>
-      <p-dropdown [options]="iconosPrime" formControlName="icono" optionLabel="label" optionValue="value"
+
+      <p-dropdown [options]="iconosCombinados" formControlName="icono" optionLabel="label" optionValue="value"
         placeholder="Seleccionar icono">
+
         <ng-template let-item pTemplate="item">
+
           <div class="flex align-items-center">
+
             <i class="pi" [ngClass]="item.value" style="margin-right: 0.5rem"></i>
+            <i *ngIf="item.type === 'material'" class="material-icons" style="margin-right: 0.5rem">{{ item.value }}</i>
             <span>{{ item.label }}</span>
+
           </div>
+
         </ng-template>
       </p-dropdown>
+
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Orden</div>
-      <input pInputText type="number" formControlName="orden" />
+      <input pInputText type="number" formControlName="orden" min="1" />
     </div>
 
     <div class="col-span-1 grid grid-cols-1 pt-4">
       <div class="label">Tiene URL</div>
       <p-toggleswitch id="url" formControlName="url" binary="true"></p-toggleswitch>
-
     </div>
 
     <div class="col-span-1 grid grid-cols-1 pt-4">
@@ -70,24 +84,42 @@
 
     <div class="col-span-1 grid grid-cols-1">
       <div class="label">Nivel</div>
-      <input pInputText type="number" formControlName="nivel" />
+      <input pInputText type="number" formControlName="nivel" min="1" />
+    </div>
+
+    <div class="col-span-1 grid grid-cols-1" *ngIf="esSubMenu">
+      <div class="label">Menú Padre</div>
+
+      <p-dropdown [options]="menusDisponibles" formControlName="idPadre" optionLabel="nombre" optionValue="idMenu"
+        placeholder="Seleccionar menú padre">
+
+        <ng-template let-item pTemplate="item">
+          <span [ngClass]="{ 'font-bold': item.nivel === 0 }">
+            {{ item.nombre }}
+          </span>
+        </ng-template>
+
+      </p-dropdown>
+
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
-      <div class="label">ID Menú Padre</div>
-      <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idPadre" />
+      <div class="label">Categoría</div>
+
+      <p-dropdown [options]="categoriasDisponibles" formControlName="idCategory" optionLabel="nombre"
+        optionValue="idCategory" placeholder="Seleccionar categoría">
+      </p-dropdown>
+
     </div>
 
     <div class="col-span-1 grid grid-cols-1">
-      <div class="label">ID Categoría</div>
-      <input pInputText placeholder="Si aplica o dejar vacio" type="number" formControlName="idCategory" />
-    </div>
+      <div class="label">SubAplicación</div>
 
-    <div class="col-span-1 grid grid-cols-1">
-      <div class="label">ID Sub Aplicación</div>
-      <input placeholder="Si aplica o dejar vacio" pInputText type="number" formControlName="idSubApplication" />
+      <p-dropdown [options]="subAplicacionesDisponibles" formControlName="idSubApplication" optionLabel="nombre"
+        optionValue="idSubApplication" placeholder="Seleccionar subaplicación">
+      </p-dropdown>
+
     </div>
 
   </div>
 </form>
-

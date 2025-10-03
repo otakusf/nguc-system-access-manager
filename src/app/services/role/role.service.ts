@@ -10,7 +10,7 @@ import { RoleDTO } from '../../declarations/dto/RoleDTO';
 export class RoleService {
   private baseUrl: string = `${environment.ENV_NEW_GAS_URL}/modernRole`;
   private headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
 
   getAllRoles(): Observable<RoleDTO[]> {
@@ -40,25 +40,25 @@ export class RoleService {
       .pipe(catchError(error => this.handleError(error, 'Error eliminando rol')));
   }
 
-
-  testConnection(): Observable<string> {
-    return this.http.get(`${this.baseUrl}/test`, { responseType: 'text' })
-      .pipe(catchError(error => this.handleError(error, 'Error en endpoint de prueba')));
+  getUnassignedRolesByAppAndEmail(idApplication: number, userEmail: string): Observable<RoleDTO[]> {
+    return this.http.get<RoleDTO[]>(`${this.baseUrl}/unassignedRoles`, {
+      headers: this.headers,
+      params: {
+        idApplication: idApplication.toString(),
+        email: userEmail
+      }
+    }).pipe(
+      catchError(error => this.handleError(error, 'Error obteniendo roles no asignados'))
+    );
   }
 
-  getUnassignedRolesByAppAndEmail(idApplication: number, userEmail: string): Observable<RoleDTO[]> {
-  return this.http.get<RoleDTO[]>(`${this.baseUrl}/unassignedRoles`, {
-    headers: this.headers,
-    params: {
-      idApplication: idApplication.toString(),
-      email: userEmail
-    }
-  }).pipe(
-    catchError(error => this.handleError(error, 'Error obteniendo roles no asignados'))
-  );
-}
-
-
+  getRolesWithUnitsByApplication(idApplication: number): Observable<RoleDTO[]> {
+    return this.http.get<RoleDTO[]>(`${this.baseUrl}/rolesWithUnitsByApplication/${idApplication}`, {
+      headers: this.headers
+    }).pipe(
+      catchError(error => this.handleError(error, 'Error obteniendo roles con unidades'))
+    );
+  }
 
   private handleError(error: any, message: string) {
     console.error(message, error);

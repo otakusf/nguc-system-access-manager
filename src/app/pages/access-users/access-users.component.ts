@@ -25,7 +25,7 @@ import { UserRoleUnitDTO } from '../../declarations/interfaces/DTOs/userRoleUnit
 import { UserRoleUnitService } from '../../services/user-role-unit/user-role-unit.service';
 import { UnitComponent } from '../unit/unit.component';
 import { MessagesModule } from 'primeng/messages';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { AssignSystemRoleComponent } from '../assign-system-role/assign-system-role.component';
 import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 import { MenusService } from '../../services/menus.service';
@@ -34,6 +34,8 @@ import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
 import { RolesUnitsComponent } from '../../components/roles-units/roles-units.component';
 import { TagModule } from 'primeng/tag';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { NotificationService } from '../../services/notification/notification.service';
 
 
 @Component({
@@ -65,8 +67,10 @@ import { TagModule } from 'primeng/tag';
     MessagesModule,
     AssignSystemRoleComponent,
     RolesUnitsComponent,
-    TagModule
+    TagModule,
+    ConfirmDialogModule
   ],
+  providers: [ConfirmationService],
   templateUrl: './access-users.component.html',
   styleUrl: './access-users.component.scss'
 })
@@ -97,6 +101,8 @@ export class AccessUsersComponent {
     private messageService: MessageService,
     private menuRoleService: MenuRoleService,
     private menusService: MenusService,
+    private confirmationService: ConfirmationService,
+    private notificationService: NotificationService
   ) { }
 
   fetchAssignmentsByEmail() {
@@ -104,12 +110,7 @@ export class AccessUsersComponent {
 
     if (!trimmedEmail) {
       this.messageService.clear();
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Correo requerido',
-        detail: 'Por favor, ingresa un correo electrónico o nombre de Usuario valido.'
-      });
+      this.notificationService.warn('Correo requerido', 'Por favor, ingresa un correo electrónico o nombre de Usuario valido.');
       this.userFound = false;
       return;
     }
@@ -119,12 +120,7 @@ export class AccessUsersComponent {
         if (!res || res.length === 0) {
           this.assignments.set([]);
           this.userFound = false;
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'info',
-            summary: 'Sin resultados',
-            detail: `No se encontraron asignaciones para: ${trimmedEmail}`
-          });
+          this.notificationService.info('Sin resultados', `No se encontraron asignaciones para: ${trimmedEmail}`);
         } else {
           this.assignments.set(res);
           this.userFound = true;
@@ -134,18 +130,15 @@ export class AccessUsersComponent {
       error: (err) => {
         console.error('Error al obtener asignaciones', err);
         this.userFound = false;
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo obtener las asignaciones del usuario'
-        });
+        this.notificationService.error('Error', 'No se pudo obtener las asignaciones del usuario');
       }
     });
   }
 
   goHome(): void {
-    this.dataEmitter.emit(false);
+    this.showUser = false;
+    this.userFound = false;
+    this.email = '';
   }
 
   onNewSystem() {
@@ -166,76 +159,43 @@ export class AccessUsersComponent {
   }
 
   removeOnlyRole(assignment: UserRoleUnitDTO): void {
-  const { email, idApplication, idUnit, idRole } = assignment;
+    const { email, idApplication, idUnit, idRole } = assignment;
 
-  if (!email || !idApplication || idRole == null || idUnit == null) {
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'error',
-      summary: 'Datos incompletos',
-      detail: 'Faltan datos para eliminar el rol.'
+    if (!email || !idApplication || idRole == null || idUnit == null) {
+      this.notificationService.error('Datos incompletos', 'Faltan datos para eliminar el rol.');
+      return;
+    }
+
+    this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit, idRole).subscribe({
+      next: () => {
+        this.notificationService.success('Rol eliminado', 'Se eliminó el rol correctamente.');     
+        this.fetchAssignmentsByEmail();
+      },
+      error: (error) => {
+        console.error('Error al eliminar rol:', error);
+        this.notificationService.error('Error', 'No se pudo eliminar el rol.');
+      }
     });
-    return;
   }
 
-  this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit, idRole).subscribe({
-    next: () => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'success',
-        summary: 'Rol eliminado',
-        detail: 'Se eliminó el rol correctamente.'
-      });
-      this.fetchAssignmentsByEmail();
-    },
-    error: (error) => {
-      console.error('Error al eliminar rol:', error);
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo eliminar el rol.'
-      });
+  removeOnlyUnit(assignment: UserRoleUnitDTO): void {
+    const { email, idApplication, idUnit } = assignment;
+
+    if (!email || !idApplication || idUnit === undefined) {
+      this.notificationService.error('Datos incompletos', 'Faltan datos para eliminar la unidad.');
+      return;
     }
-  });
-}
 
-
-
-removeOnlyUnit(assignment: UserRoleUnitDTO): void {
-  const { email, idApplication, idUnit } = assignment;
-
-  if (!email || !idApplication || idUnit === undefined) {
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'error',
-      summary: 'Datos incompletos',
-      detail: 'Faltan datos para eliminar la unidad.'
+    this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit).subscribe({
+      next: () => {
+        this.notificationService.success('Unidad eliminada', 'Se eliminó la unidad correctamente.');
+        this.fetchAssignmentsByEmail();
+      },
+      error: () => {
+        this.notificationService.error('Error', 'No se pudo eliminar la unidad.');
+      }
     });
-    return;
   }
-
-  this.userRoleUnitService.removeRoleAssignment(email, idApplication, idUnit).subscribe({
-    next: () => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'success',
-        summary: 'Unidad eliminada',
-        detail: 'Se eliminó la unidad correctamente.'
-      });
-      this.fetchAssignmentsByEmail();
-    },
-    error: () => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo eliminar la unidad.'
-      });
-    }
-  });
-}
-
 
 
   onNewUnit() {
@@ -253,6 +213,18 @@ removeOnlyUnit(assignment: UserRoleUnitDTO): void {
     this.userFound = true;
   }
 
+  private flattenMenus(menus: any[]): any[] {
+    let result: any[] = [];
+    menus.forEach(menu => {
+      result.push(menu);
+      if (menu.subMenus && menu.subMenus.length > 0) {
+        result = result.concat(this.flattenMenus(menu.subMenus));
+      }
+    });
+    return result;
+  }
+
+
   onViewMenus(assignment: UserRoleUnitDTO) {
     this.selectedAssignment = assignment;
     this.assignedMenusVisible = true;
@@ -265,38 +237,66 @@ removeOnlyUnit(assignment: UserRoleUnitDTO): void {
 
         this.menusService.getMenusAndSubMenusByApplication(idApplication).subscribe({
           next: (allMenus) => {
-            const filteredMenus = allMenus.filter(menu => assignedMenuIds.includes(menu.idMenu));
+            const flatMenus = this.flattenMenus(allMenus);
+            const filteredMenus = flatMenus.filter(m => assignedMenuIds.includes(m.idMenu));
             this.menusAssigned.set(filteredMenus);
           },
           error: () => {
-            this.messageService.add({
-              key: 'layout-toast',
-              severity: 'error',
-              summary: 'Error',
-              detail: 'No se pudieron cargar todos los menús.'
-            });
+            this.notificationService.error('Error', 'No se pudieron obtener los menús asignados.');
           }
         });
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudieron obtener los menús asignados.'
-        });
+        this.notificationService.error('Error', 'No se pudieron obtener los menús asignados.');
         this.assignedMenusVisible = false;
       }
     });
   }
 
-
-
   get userEmailSelected(): string {
     return this.assignments().length > 0 ? this.assignments()[0].email : '';
   }
 
+  confirmDeleteRole(assignment: UserRoleUnitDTO): void {
+    this.confirmationService.confirm({
+      message: '¿Está seguro de eliminar esta asignación?',
+      header: 'Confirmar Eliminación',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí',
+      rejectLabel: 'No',
+      accept: () => {
+        this.removeOnlyRole(assignment);
+      },
+      reject: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'info',
+          summary: 'Eliminación cancelada',
+          detail: 'No se eliminó el rol.'
+        });
+      }
+    });
+  }
 
-
-
+  confirmDeleteUnit(assignment: UserRoleUnitDTO): void {
+    this.confirmationService.confirm({
+      message: '¿Está seguro de eliminar esta asignación?',
+      header: 'Confirmar Eliminación',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí',
+      rejectLabel: 'No',
+      accept: () => {
+        this.removeOnlyUnit(assignment);
+      },
+      reject: () => {
+        this.messageService.add({
+          key: 'layout-toast',
+          severity: 'info',
+          summary: 'Eliminación cancelada',
+          detail: 'No se eliminó la unidad.'
+        });
+      }
+    });
+  }
 }
+

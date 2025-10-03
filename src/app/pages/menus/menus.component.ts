@@ -18,7 +18,7 @@ import { CardModule } from 'primeng/card';
 import { DialogModule } from 'primeng/dialog';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -28,7 +28,8 @@ import { CrudMenuComponent } from '../../components/crud-menu/crud-menu.componen
 import { ApplicationDTO } from '../../declarations/interfaces/DTOs/application.dto';
 import { ApplicationService } from '../../services/application/application.service';
 import { PanelModule } from 'primeng/panel';
-
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { NotificationService } from '../../services/notification/notification.service';
 
 @Component({
   selector: 'app-menus',
@@ -55,8 +56,10 @@ import { PanelModule } from 'primeng/panel';
     IconFieldModule,
     InputIconModule,
     CrudMenuComponent,
-    PanelModule
+    PanelModule,
+    ConfirmDialogModule
   ],
+  providers: [ConfirmationService],
   templateUrl: './menus.component.html',
   styleUrl: './menus.component.scss'
 })
@@ -69,26 +72,27 @@ export class MenusComponent {
   showAddMenu = false;
   applicationInfo?: ApplicationDTO;
 
-  
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
     private menuService: MenusService,
     private applicationService: ApplicationService,
-    private messageService: MessageService,
+    private confirmationService: ConfirmationService,
+    private notificationService: NotificationService
   ) { }
 
   selectApplication(menu: MenuDTO): void {
     this.selectedMenu = menu;
   }
 
-  
+
   ngOnInit(): void {
     this.route.params.subscribe(params => {
       this.idApplication = +params['idApplication'];
       this.fetchMenusByApplication(this.idApplication);
       this.loadApplicationInfo(this.idApplication);
-  
+
     });
   }
 
@@ -98,17 +102,12 @@ export class MenusComponent {
 
     this.menuService.getMenusAndSubMenusByApplication(menu).subscribe({
       next: (response: MenuDTO[]) => {
-        console.log('Menús recibidos:', response);
+        console.log('Menús recibidos: ', response);
 
         if (!Array.isArray(response) || response.length === 0) {
           console.warn("No se encontraron menús visibles.");
           this.menus.set([]);
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'warn',
-            summary: 'Advertencia',
-            detail: 'No existen menús disponibles en esta aplicación.'
-          });
+          this.notificationService.warn('Advertencia', 'No existen menús disponibles en esta aplicación.');
           return;
         }
 
@@ -116,58 +115,42 @@ export class MenusComponent {
       },
       error: (error) => {
         console.error('Error al obtener menús:', error);
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudieron obtener los menús.'
-        });
+        this.notificationService.error('Error', 'No se pudieron obtener los menús.');
       }
     });
   }
 
-
   onNewMenu(): void {
-  this.selectedMenu = null;
-  this.isSubMenu = false;
-  this.showAddMenu = true;
-}
-
-
-onNewSubMenu(): void {
-  if (!this.selectedMenu) {
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'warn',
-      summary: 'Atención',
-      detail: 'Debe seleccionar un menú para crear un submenú.'
-    });
-    return;
+    this.selectedMenu = null;
+    this.isSubMenu = false;
+    this.showAddMenu = true;
   }
 
 
-  this.isSubMenu = true;
-  this.showAddMenu = true;
-
-  this.selectedMenu = {
-    idMenu: 0,
-    nombre: '' ,
-    descripcion: '',
-    ruta: '',
-    icono: '',
-    orden: 1,
-    url: false,
-    urlExterna: false,
-    menusVisibles: true,
-    nivel: 1,
-    idPadre: this.selectedMenu.idMenu ?? null,
-    idApplication: this.idApplication, 
-    idCategory: null,
-    idSubApplication: null
-  };
-}
-
-
+  onNewSubMenu(): void {
+    if (!this.selectedMenu) {
+      this.notificationService.warn('Atención', 'Debe seleccionar un menú para crear un submenú.');
+      return;
+    }
+    this.isSubMenu = true;
+    this.showAddMenu = true;
+    this.selectedMenu = {
+      idMenu: 0,
+      nombre: '',
+      descripcion: '',
+      ruta: '',
+      icono: '',
+      orden: 1,
+      url: false,
+      urlExterna: false,
+      menusVisibles: true,
+      nivel: 1,
+      idPadre: this.selectedMenu.idMenu ?? null,
+      idApplication: this.idApplication,
+      idCategory: null,
+      idSubApplication: null
+    };
+  }
 
   showMenuEdit(menu: MenuDTO): void {
     this.visible = true;
@@ -177,54 +160,94 @@ onNewSubMenu(): void {
     this.showAddMenu = true;
   }
 
-
-
   deleteMenu(idMenu: number): void {
     this.menuService.deleteMenu(idMenu).subscribe({
       next: () => {
         this.fetchMenusByApplication(this.idApplication);
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'success',
-          summary: 'Éxito',
-          detail: 'Menú eliminado correctamente.'
-        });
+        this.notificationService.success('Éxito', 'Menú eliminado correctamente.');
       },
       error: (error) => {
         console.error('Error al eliminar menú:', error);
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo eliminar el menú.'
-        });
+        this.notificationService.error('Error', 'No se pudo eliminar el menú.');
       }
     });
   }
 
   loadApplicationInfo(id: number): void {
-  this.applicationService.getApplicationById(id).subscribe({
-    next: (app) => {
-      this.applicationInfo = app;
-    },
-    error: () => {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo obtener la información del aplicativo.'
-      });
-    }
-  });
-}
+    this.applicationService.getApplicationById(id).subscribe({
+      next: (app) => {
+        this.applicationInfo = app;
+      },
+      error: () => {
+        this.notificationService.error('Error', 'No se pudo cargar la información de la aplicación.');
+      }
+    });
+  }
 
   goBackToApplications(): void {
     this.router.navigate(['/application']);
   }
 
-  receiveDataUnit(event: any) {
+  receiveDataUnit(evt: { close: boolean; refresh?: boolean }) {
+
     this.showAddMenu = false;
+    this.visible = false;
+    this.selectedMenu = null;
+
+    if (evt?.refresh) {
+      setTimeout(() => this.fetchMenusByApplication(this.idApplication), 0);
+    }
+  }
+
+  getOrderedMenus(): MenuDTO[] {
+    const flatMenus = this.menus();
+    const orderedMenus: MenuDTO[] = [];
+
+    const addMenuWithChildren = (menu: MenuDTO, level: number = 0) => {
+
+      (menu as any).__nivelVisual = level;
+      orderedMenus.push(menu);
+
+      if (menu.subMenus && menu.subMenus.length > 0) {
+        const sortedChildren = [...menu.subMenus].sort((a, b) => a.orden - b.orden);
+        sortedChildren.forEach(child => addMenuWithChildren(child, level + 1));
+      }
+    };
+
+    const rootMenus = flatMenus
+      .filter(menu => menu.idPadre === null)
+      .sort((a, b) => a.orden - b.orden);
+
+    rootMenus.forEach(root => addMenuWithChildren(root));
+    return orderedMenus;
+  }
+
+  confirmDelete(menu: MenuDTO) {
+    const esPadre = !menu.idPadre || menu.idPadre === 0;
+    const tieneSubMenus = menu.subMenus && menu.subMenus.length > 0;
+
+    let mensaje = '';
+
+    if (esPadre) {
+      mensaje = '¿Está seguro de eliminar este menú? Se eliminará también con todos sus submenús.';
+    } else if (tieneSubMenus) {
+      mensaje = '¿Está seguro de eliminar este submenú? Se eliminará también con todos sus submenús.';
+    } else {
+      mensaje = '¿Está seguro de eliminar este submenú?';
+    }
+    this.confirmationService.confirm({
+      message: mensaje,
+      header: 'Confirmación',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí',
+      rejectLabel: 'No',
+      accept: () => {
+        this.deleteMenu(menu.idMenu);
+      },
+      reject: () => {
+        this.notificationService.info('Cancelado', 'La eliminación fue cancelada');
+      }
+    });
   }
 
 }
-

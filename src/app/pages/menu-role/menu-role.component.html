@@ -1,13 +1,11 @@
 @if(!showAddMenuRole){
 
-
 <div class="text-2xl font-bold mb-2"> Gestión de Menús y Roles </div>
-
 
 <p-table [value]="roles()" [rows]="10" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
   [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
+  [globalFilterFields]="['idRole','nombre']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idRole'"
   [sortOrder]="1">
 
   <ng-template #caption>
@@ -20,41 +18,41 @@
             <i class="pi pi-search"></i>
           </p-inputicon>
 
-          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+          <input pInputText type="text" maxlength="50" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
             placeholder="Buscar" />
         </p-iconfield>
       </div>
 
       <div class="flex items-center gap-1">
-        <p-button (onClick)="onNewRole()" label="Agregrar Rol" icon="pi pi-plus"></p-button>
+        <p-button (onClick)="onNewRole()" label="Agregar Rol" icon="pi pi-plus"></p-button>
         <p-button (onClick)="onViewMenus()" label="Menús" icon="pi pi-bars"></p-button>
         <p-button (onClick)="goBackToApplications()" label="Regresar" icon="pi pi-arrow-left"></p-button>
       </div>
     </div>
   </ng-template>
 
-
   <ng-template #header>
     <tr>
       <th pSortableColumn="idRole">
         <span class="w-full inline-flex">
-          ID <p-sortIcon class="ml-auto" field="idRole" />
+          ID Rol <p-sortIcon class="ml-auto" field="idRole" />
         </span>
       </th>
 
       <th pSortableColumn="nombre">
         <span class="w-full inline-flex">
-          Nombre <p-sortIcon class="ml-auto" field="nombre" />
+          Rol <p-sortIcon class="ml-auto" field="nombre" />
         </span>
       </th>
 
       <th pSortableColumn="descripcion">
         <span class="w-full inline-flex">
-          Descripcion <p-sortIcon class="ml-auto" field="descripcion" />
+          Descripción
         </span>
       </th>
 
       <th>
+
         <span class="w-full inline-flex">
           Acciones
         </span>
@@ -77,7 +75,7 @@
           </ng-template>
         </p-button>
 
-        <p-button [rounded]="true" [text]="true" (onClick)="deleteRole(role.idRole)">
+        <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(role)">
           <ng-template #icon>
             <span class="material-icons material-symbols-outlined">delete</span>
           </ng-template>
@@ -88,9 +86,9 @@
   </ng-template>
 </p-table>
 
-<p-dialog header="Crear/Editar Roles" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
+<p-dialog [header]="tituloFormulario" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
 
-  <role-form [role]="roleEdit()" (onConfirm)="onDialogConfirm($event)"></role-form>
+  <role-form [role]="roleEdit()" (onConfirm)="onDialogConfirm($event)" (onCancel)="visible = false"></role-form>
 
 </p-dialog>
 
@@ -100,10 +98,9 @@
 }
 
 
-@if(showAddMenuRole){
-<app-applications-menus 
-*ngIf="selectedRole()?.idRole"
-[idRole]="selectedRole()?.idRole"
-(dataEmitter)="receiveDataUnit($event)">
+@if(showAddMenuRole && selectedRole()?.idRole){
+<app-applications-menus [idRole]="selectedRole()?.idRole" (dataEmitter)="receiveDataUnit($event)">
 </app-applications-menus>
 }
+
+<p-confirmDialog></p-confirmDialog>

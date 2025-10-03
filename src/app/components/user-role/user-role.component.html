@@ -1,19 +1,19 @@
-<div class="text-2xl font-bold mb-2"> Usuarios asignados al Rol </div>
+<div class="text-2xl font-bold mb-2"> Correos asignados al Rol </div>
 
 
 <p-panel *ngIf="roleInfo" [header]="'Rol: ' + roleInfo.nombre">
-  <div class="p-2">
-    <div class="mb-2">
-      <strong>Código de Rol:</strong> {{ roleInfo.idRole }}
+    <div class="p-2">
+        <div class="mb-2">
+            <strong>Código de Rol:</strong> {{ roleInfo.idRole }}
+        </div>
+        <div>
+            <strong>Descripcion:</strong> {{ roleInfo.descripcion }}
+        </div>
     </div>
-    <div>
-      <strong>Descripcion:</strong> {{ roleInfo.descripcion }}
-    </div>
-  </div>
 </p-panel>
 
-<p-table [value]="user()" [rows]="5" [paginator]="true" 
-    [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt
+<p-table [value]="user()" [rows]="5" [paginator]="true" [showCurrentPageReport]="true"
+    [tableStyle]="{ 'min-width': '50rem' }" #dt
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
     [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10,25,50]" styleClass="mt-3">
 
@@ -22,7 +22,7 @@
 
         <div class="flex justify-between">
             <div class="flex">
-           
+
 
                 <p-iconfield iconPosition="left" class="ml-auto">
                     <p-inputicon>
@@ -46,37 +46,20 @@
 
     <ng-template #header>
         <tr>
-            <!-- <th pSortableColumn="idRole">
+
+            <th pSortableColumn="email">
                 <span class="w-full inline-flex">
-                    ID <p-sortIcon class="ml-auto" field="idRole" />
-                </span>
-            </th> -->
-            <th pSortableColumn="displayName">
-                <span class="w-full inline-flex">
-                    Usuario <p-sortIcon class="ml-auto" field="displayName" />
-                </span>
-            </th>
-        
-             <th pSortableColumn="email">
-                <span class="w-full inline-flex">
-                    Email <p-sortIcon class="ml-auto" field="email" />
+                    Email(s) <p-sortIcon class="ml-auto" field="email" />
                 </span>
             </th>
 
-            <th pSortableColumn="bannerId">
-                <span class="w-full inline-flex">
-                    BannerId <p-sortIcon class="ml-auto" field="bannerId" />
-                </span>
-            </th>
 
         </tr>
     </ng-template>
 
     <ng-template #body let-user>
         <tr [pSelectableRow]="user">
-            <td>{{ user.displayName  }}</td>
             <td>{{ user.email }}</td>
-            <td>{{ user.bannerId }}</td>
         </tr>
 
     </ng-template>

@@ -18,7 +18,6 @@ import { CardModule } from 'primeng/card';
 import { DialogModule } from 'primeng/dialog';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { MessageService } from 'primeng/api';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -32,7 +31,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { RoleService } from '../../services/role/role.service';
 import { PanelModule } from 'primeng/panel';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
-
+import { NotificationService } from '../../services/notification/notification.service';
 
 @Component({
   selector: 'assign-menu',
@@ -75,14 +74,12 @@ export class AssignMenuComponent {
   assignedMenus: number[] = [];
 
 
-
-
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private menuRoleService: MenuRoleService,
     private menusService: MenusService,
-    private messageService: MessageService,
+    private notificationService: NotificationService,
     private applicationService: ApplicationService,
     private roleService: RoleService
   ) { }
@@ -118,11 +115,11 @@ export class AssignMenuComponent {
 
     this.menuRoleService.createMenuRole(dto).subscribe({
       next: () => {
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Menú asignado al rol correctamente.' });
+        this.notificationService.show('success', 'Éxito', 'Menú asignado al rol correctamente.');
         this.router.navigate(['/role', this.idApplication]);
       },
       error: () => {
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo asignar el menú.' });
+        this.notificationService.show('error', 'Error', 'No se pudo asignar el menú.');
       }
     });
   }
@@ -131,31 +128,55 @@ export class AssignMenuComponent {
     this.router.navigate(['/role', this.idApplication]);
   }
 
+  private flattenMenus(menus: MenuDTO[], parentId: number | null = null, nivel: number = 0): MenuDTO[] {
+    let flat: MenuDTO[] = [];
+
+    menus.forEach(menu => {
+      menu.idPadre = parentId;
+      menu.nivel = nivel;
+      flat.push(menu);
+
+      if (menu.subMenus && menu.subMenus.length > 0) {
+        flat = flat.concat(this.flattenMenus(menu.subMenus, menu.idMenu, nivel + 1));
+      }
+    });
+
+    return flat;
+  }
 
   fetchMenusForApplication(idApplication: number): void {
-    this.menuRoleService.findMenusByRoleAndApplication(this.idRole, idApplication).subscribe({
-      next: (assigned) => {
-        this.assignedMenus = assigned.map(m => m.idMenu);
 
-        this.menusService.getMenusAndSubMenusByApplication(idApplication).subscribe({
-          next: (menus) => {
-            menus.forEach(menu => {
-              menu.checked = this.assignedMenus.includes(menu.idMenu);
-            });
+    this.menusService.getMenusAndSubMenusByApplication(idApplication).subscribe({
+      next: (menus) => {
+        const flatMenus = this.flattenMenus(menus);
 
-            this.availableMenus.set(menus);
+        this.menuRoleService.findMenusByRoleAndApplication(this.idRole, idApplication).subscribe({
+          next: (assigned) => {
+            if (assigned && assigned.length > 0) {
+              this.assignedMenus = assigned.map(m => m.idMenu);
+
+              flatMenus.forEach(menu => {
+                menu.checked = this.assignedMenus.includes(menu.idMenu);
+              });
+            } else {
+
+              flatMenus.forEach(menu => (menu.checked = false));
+            }
+
+
+            this.availableMenus.set(flatMenus);
           },
           error: () => {
-            this.messageService.add({
-              key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los menús.'
-            });
+
+            flatMenus.forEach(menu => (menu.checked = false));
+            this.availableMenus.set(flatMenus);
+
+            this.notificationService.show('warn', 'Advertencia', 'No existen menús asignados para este rol.');
           }
         });
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast', severity: 'error',  summary: 'Error',detail: 'No se pudieron obtener los menús asignados.'
-        });
+        this.notificationService.show('error', 'Error', 'No se pudieron cargar los menús disponibles.');
       }
     });
   }
@@ -167,12 +188,7 @@ export class AssignMenuComponent {
         this.applicationInfo = app;
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo obtener la información del aplicativo.'
-        });
+        this.notificationService.show('error', 'Error', 'No se pudo obtener la información de la aplicación.');
       }
     });
   }
@@ -183,19 +199,14 @@ export class AssignMenuComponent {
         this.roleInfo = role;
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo obtener la información del rol.'
-        });
+        this.notificationService.show('error', 'Error', 'No se pudo obtener la información del rol.');
       }
     });
   }
 
   goBackToApplications(): void {
     this.router.navigate(['/application']);
-    this.messageService.add({ key: 'layout-toast', severity: 'info', summary: 'Información', detail: 'Volviendo a la lista de aplicaciones.' });
+    this.notificationService.show('info', 'Información', 'Volviendo a la lista de aplicaciones.');
   }
 
   onAgregateMenu(): void {
@@ -215,11 +226,12 @@ export class AssignMenuComponent {
 
       this.menuRoleService.createMenuRoleList(dtos).subscribe({
         next: () => {
-          this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Success', detail: 'Menús asignados correctamente.' });
+          this.notificationService.show('success', 'Success', 'Menús asignados correctamente.');
           this.fetchMenusForApplication(this.idApplication);
+          this.router.navigate(['/role', this.idApplication]);
         },
         error: () => {
-          this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'Fallo al asignar menús.' });
+          this.notificationService.show('error', 'Error', 'Fallo al asignar menús.');
         }
       });
     }
@@ -227,29 +239,85 @@ export class AssignMenuComponent {
     if (menusToRemove.length > 0) {
       this.menuRoleService.deleteByMenusAndRole(this.idRole, menusToRemove).subscribe({
         next: () => {
-          this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Success', detail: 'Menu eliminado correctamente' });
+          this.notificationService.show('success', 'Success', 'Menu eliminado correctamente');
           this.fetchMenusForApplication(this.idApplication);
+          this.router.navigate(['/role', this.idApplication]);
         },
         error: () => {
-          this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el Menu' });
+          this.notificationService.show('error', 'Error', 'No se pudo eliminar el Menu');
         }
       });
     }
 
     if (menusToAssign.length === 0 && menusToRemove.length === 0) {
-      this.messageService.add({ key: 'layout-toast', severity: 'info', summary: 'Info', detail: 'No changes to apply.' });
+      this.notificationService.show('info', 'Info', 'No changes to apply.');
     }
   }
 
   goMenuRole() {
-  this.router.navigate(['/role', this.idApplication]);
-  this.messageService.add({
-    key: 'layout-toast',
-    severity: 'info',
-    summary: 'Información',
-    detail: 'Volviendo a la lista de roles.'
-  });
-}
+    this.router.navigate(['/role', this.idApplication]);
+    this.notificationService.show('info', 'Info', 'Returning to role list.');
+  }
+
+  onToggleMenu(menu: MenuDTO): void {
+    const allMenus = this.availableMenus();
+
+    if (!menu.idPadre) {
+
+      if (menu.checked) {
+        this.enableChildren(menu, allMenus);
+      } else {
+        this.disableChildren(menu, allMenus);
+      }
+    } else {
+
+      if (menu.checked) {
+        this.enableChildren(menu, allMenus);
+      } else {
+        this.disableChildren(menu, allMenus);
+      }
+
+      this.updateParentCheck(menu.idPadre, allMenus);
+    }
+  }
+
+  private enableChildren(menu: MenuDTO, allMenus: MenuDTO[]): void {
+    const children = allMenus.filter(m => m.idPadre === menu.idMenu);
+    children.forEach(child => {
+      child.enabled = true;
+      child.checked = false;
+    });
+  }
+
+  private disableChildren(menu: MenuDTO, allMenus: MenuDTO[]): void {
+    const children = allMenus.filter(m => m.idPadre === menu.idMenu);
+    children.forEach(child => {
+      child.checked = false;
+      child.enabled = false;
+      this.disableChildren(child, allMenus);
+    });
+  }
+
+  private updateParentCheck(idPadre: number, allMenus: MenuDTO[]): void {
+    const parent = allMenus.find(m => m.idMenu === idPadre);
+    if (!parent) return;
+
+    const siblings = allMenus.filter(m => m.idPadre === idPadre);
+    parent.checked = siblings.some(s => s.checked);
+
+    if (parent.idPadre) {
+      this.updateParentCheck(parent.idPadre, allMenus);
+    }
+  }
+
+  isMenuDisabled(menu: MenuDTO): boolean {
+    if (!menu.idPadre) return false;
+
+    const parent = this.availableMenus().find(m => m.idMenu === menu.idPadre);
+    return !(parent?.checked);
+  }
+
+
 
 
 }

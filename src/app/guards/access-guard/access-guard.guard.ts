@@ -66,12 +66,8 @@ export const accessGuard: CanActivateChildFn = (childRoute, state) => {
 
         // This is stuff we use to be able to build the menu stack properly
         let localMenuPath: number[] = [];
-        let setMenuCallback = (menuPath: number[]) => {
+        let setMenuCallback = (menuPath: number[], menu: MenuDTO) => {
           localMenuPath = menuPath
-        }
-
-        // routes from the GAS also represent where the user is allowed to navigate
-        let routesList = res.menu.map((menu, index) => {
 
           // check if where the user wants to go for the first time needs a unit
           if (childUrl.includes(menu.ruta) && menu.unit && menu.unit.length > 0) {
@@ -81,6 +77,10 @@ export const accessGuard: CanActivateChildFn = (childRoute, state) => {
             if (menu.unit.length == 1)
               unitInfoService.setCurrentUnit(menu.unit[0]);
           }
+        }
+
+        // routes from the GAS also represent where the user is allowed to navigate
+        let routesList = res.menu.map((menu, index) => {
 
           // this recursive function returns a flat array with allowed routes
           // We start with a empty path since its the beggining of the menu pathing
@@ -190,7 +190,7 @@ export const accessGuard: CanActivateChildFn = (childRoute, state) => {
   return of(menuService.allowedRoutes()!.has(childUrl));
 };
 
-function handleMenuRoutes(base: string, menu: MenuDTO, menuIndex: number, menuPath: number[], findUrl?: string, findCallback?: (menuPath: number[]) => void): string[] {
+function handleMenuRoutes(base: string, menu: MenuDTO, menuIndex: number, menuPath: number[], findUrl?: string, findCallback?: (menuPath: number[], menu: MenuDTO) => void): string[] {
 
   let newMenuPath = [...menuPath, menuIndex]
 
@@ -208,7 +208,7 @@ function handleMenuRoutes(base: string, menu: MenuDTO, menuIndex: number, menuPa
   let newBase = `${base}/${menuRoute}`;
 
   if (findUrl && findCallback && findUrl == newBase) {
-    findCallback(newMenuPath);
+    findCallback(newMenuPath, menu);
   }
 
   if (!menu.subMenus || (menu.subMenus.length == 0)) {

@@ -14,7 +14,7 @@ export class UnitService {
 
   constructor(private http: HttpClient) { }
 
-getAllUnits(): Observable<UnitDTO[]> {
+  getAllUnits(): Observable<UnitDTO[]> {
     return this.http.get<UnitDTO[]>(`${this.baseUrl}/listUnit`, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error obteniendo las unidades')));
   }
@@ -45,21 +45,6 @@ getAllUnits(): Observable<UnitDTO[]> {
       .pipe(catchError(error => this.handleError(error, `Error buscando unidades con nombre "${nombre}"`)));
   }
 
-  testConnection(): Observable<string> {
-    return this.http.get(`${this.baseUrl}/test`, { headers: this.headers, responseType: 'text' })
-      .pipe(catchError(error => this.handleError(error, 'Error de conexión con el servidor')));
-  }
-
-  findBannerIdCodes(ids: number[]): Observable<Unit[]> {
-    return this.http.post<Unit[]>(`${this.baseUrl}/findBannerIdCodes`, ids, { headers: this.headers })
-      .pipe(catchError(error => this.handleError(error, 'Error buscando unidades con Banner ID')));
-  }
-
-  findBannerIdCode(idSgaUnit: number): Observable<Unit> {
-    const params = new HttpParams().set('idSgaUnit', idSgaUnit);
-    return this.http.get<Unit>(`${this.baseUrl}/findBannerIdCode`, { headers: this.headers, params })
-      .pipe(catchError(error => this.handleError(error, 'Error buscando unidad por Banner ID')));
-  }
 
   private handleError(error: any, message: string) {
     console.error(message, error);
