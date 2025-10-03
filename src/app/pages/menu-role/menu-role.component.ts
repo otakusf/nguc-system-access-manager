@@ -258,7 +258,7 @@ export class MenuRoleComponent {
     if (this.roleEdit() && this.roleEdit().idRole && this.roleEdit().idRole !== 0) {
       return 'Edición de Rol';
     } else {
-      return 'Creación de Rol';
+      return 'Agregrar Rol';
     }
   }
 }
