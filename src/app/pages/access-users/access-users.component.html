@@ -110,7 +110,7 @@
         <div class="flex items-center gap-2">
           {{ assignment.nombreRol }}
           <p-button class="ml-auto" [rounded]="true" [text]="true" (onClick)="onViewMenus(assignment)"
-            pTooltip="Ver menús">
+            pTooltip="Ver menús"  tooltipPosition="top">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">visibility</span>
             </ng-template>
@@ -121,8 +121,8 @@
       <td>
         <div class="flex items-center justify-between w-full">
           <span>{{ assignment.nombreUnidad }}</span>
-          <p-button [rounded]="true" [text]="true" (onClick)="confirmDeleteUnit(assignment)"
-            pTooltip="Eliminar Asignación" tooltipPosition="top">
+          <p-button [rounded]="true" [text]="true" (onClick)="confirmDeleteRole(assignment)"
+            pTooltip="Eliminar Asignación" tooltipPosition="left">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">delete</span>
             </ng-template>
@@ -185,10 +185,9 @@
         <tr>
           <td>{{ menu.idMenu }}</td>
           <td>
-            <span style="font-weight: normal;">
+            <span [ngStyle]="{ 'font-weight': menu.subMenus?.length > 0 ? 'bold' : 'normal' }">
               {{ menu.nombre }}
             </span>
-
           </td>
           <td>{{ menu.ruta }}</td>
         </tr>
