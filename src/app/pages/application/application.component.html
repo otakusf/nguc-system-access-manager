@@ -2,11 +2,11 @@
 
 <div class="text-2xl font-bold mb-2"> Gestión de Aplicaciones </div>
 
-<p-table [value]="applications()" [rows]="5" [paginator]="true" [selectionMode]="'single'"
+<p-table [value]="applications()" [rows]="10" [paginator]="true" [selectionMode]="'single'"
   [(selection)]="selectedApplication" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
-  [sortOrder]="1">
+  [globalFilterFields]="['idApplication','nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]"
+  [sortField]="'idApplication'" [sortOrder]="1">
 
   <ng-template #caption>
     <div class="flex justify-between">
@@ -18,7 +18,7 @@
             <i class="pi pi-search"></i>
           </p-inputicon>
 
-          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+          <input pInputText type="text" maxlength="50" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
             placeholder="Buscar" />
         </p-iconfield>
       </div>
@@ -44,7 +44,7 @@
 
       <th pSortableColumn="nombre">
         <span class="w-full inline-flex">
-          Nombre <p-sortIcon class="ml-auto" field="nombre" />
+          Aplicación <p-sortIcon class="ml-auto" field="nombre" />
         </span>
       </th>
 
@@ -56,7 +56,7 @@
 
       <th pSortableColumn="visiblePublico">
         <span class="w-full inline-flex">
-          Visible al Público <p-sortIcon class="ml-auto" field="visiblePublico" />
+          Visible al Público
         </span>
       </th>
 
@@ -84,7 +84,7 @@
           </ng-template>
         </p-button>
 
-        <p-button [rounded]="true" [text]="true" (onClick)="deleteApplication(app.idApplication)">
+        <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(app.idApplication)">
           <ng-template #icon>
             <span class="material-icons material-symbols-outlined">delete</span>
           </ng-template>
@@ -106,3 +106,5 @@
 <crud-application (dataEmitter)="receiveDataUnit($event)" [application]="selectedApplication">
 </crud-application>
 }
+
+<p-confirmDialog></p-confirmDialog>

@@ -1,68 +1,89 @@
-<div class="flex items-center space-x-2 mb-2">
-  <p-button icon="pi pi-home" [rounded]="true" [text]="true" (onClick)="goHome()"></p-button>
-  <div class="text-2xl font-bold">Gestión de Usuarios</div>
+<div class="flex items-center justify-between mb-2">
+  <div class="flex items-center space-x-2">
+    <p-button icon="pi pi-home" [rounded]="true" [text]="true" (onClick)="goHome()"></p-button>
+    <div class="text-2xl font-bold">Gestión de Usuarios</div>
+  </div>
+  <p-button label="regresar" icon="pi pi-arrow-left" class="ml-2" (onClick)="goHome()" />
 </div>
 
 <p-panel *ngIf="applicationInfo" [header]="'Aplicación: ' + applicationInfo.nombre">
   <div class="p-2">
     <div class="mb-2">
-      <strong>Código de Aplicación:</strong> {{ applicationInfo.idApplication }}
+      <strong>ID Aplicación:</strong> {{ applicationInfo.idApplication }}
     </div>
     <div>
-      <strong>Código:</strong> {{ applicationInfo.codigoApp }}
+      <strong>Código de Aplicación:</strong> {{ applicationInfo.codigoApp }}
     </div>
   </div>
 </p-panel>
 
 <p-fieldset legend="Buscar Usuario">
+
   <div class="flex flex-wrap gap-4 mt-2">
+
     <div class="w-80 ">
-      <input type="text" pInputText [(ngModel)]="email" maxlength="50" placeholder="Ingrese correo institucional"
-        class="w-full" (keydown.enter)="fetchAssignmentsByEmail()" />
+      <input type="text" pInputText [(ngModel)]="email" maxlength="50"
+        placeholder="Ingrese usuario o correo Institucional" class="w-full" (input)="onEmailInput($event)"
+        (keydown.enter)="fetchAssignmentsByEmail()" />
     </div>
+
     <div>
       <p-button icon="pi pi-search" [rounded]="true" [text]="true" severity="primary"
-        (onClick)="fetchAssignmentsByEmail()" pTooltip="Buscar usuario" />
+        (onClick)="fetchAssignmentsByEmail()" maxlength="50" pTooltip="Buscar usuario" />
     </div>
+
+    <!-- <div class="flex items-center">
+      <label for="excelUpload" class="p-button p-button-outlined p-button-sm cursor-pointer">
+        <i class="pi pi-upload mr-2"></i> Importar archivo
+      </label>
+      <input id="excelUpload" type="file" (change)="handleFileUpload($event)" accept=".xlsx,.csv" hidden />
+    </div> -->
+
   </div>
 </p-fieldset>
 
-
 <p-panel header="Información del Usuario" styleClass="mt-3">
-  <p-table [value]="users" [tableStyle]="{ 'min-width': '50rem' }" [selectionMode]="'single'"
-    [(selection)]="selectedUser" [showCurrentPageReport]="true">
+
+  <p-table [value]="users" [rows]="10" [paginator]="true" [totalRecords]="users.length" [showCurrentPageReport]="true"
+    [rowsPerPageOptions]="[10,20,50]" [responsiveLayout]="'scroll'"
+    [globalFilterFields]="['displayName','email','recoveryEmail','telephoneNumber','bannerId']"
+    [(selection)]="selectedUsers" [selectionMode]="'multiple'">
+
     <ng-template pTemplate="header">
+
       <tr>
         <th>Nombre</th>
         <th>Email</th>
-        <th>Email Recuperación</th>
-        <th>Teléfono</th>
-        <th>Habilitado</th>
         <th>Banner ID</th>
-        <th>
-        <span class="w-full">
-          Seleccionar Usuario para agregrar
-        </span>
-        </th>
+        <th>Rol asignado</th> 
+        <th>Acciones</th>
       </tr>
+
     </ng-template>
-    <ng-template pTemplate="body" let-u>
-      <tr [pSelectableRow]="u">
+
+    <ng-template pTemplate="body" let-u let-rowIndex="rowIndex">
+      <tr [pSelectableRow]="u" (click)="onUserSelect(u)">
         <td>{{ u.displayName }}</td>
         <td>
           <p-tag icon="pi pi-envelope" severity="info" [value]="u.email"></p-tag>
         </td>
-        <td>
-          <p-tag icon="pi pi-envelope" severity="info" [value]="u.recoveryEmail"></p-tag>
-        </td>
-        <td>{{ u.telephoneNumber || '-' }}</td>
-        <td>{{ u.enabled ? 'Sí' : 'No' }}</td>
         <td>{{ u.bannerId || '-' }}</td>
+
+        <td>
+        <ng-container *ngIf="selectedRole">
+          <span class="text-green-600 font-bold"
+                *ngIf="userHasRoleFor(u, selectedRole)">Sí</span>
+          <span class="text-red-500"
+                *ngIf="!userHasRoleFor(u, selectedRole)">No</span>
+        </ng-container>
+      </td>
+
         <td class="text-center">
-          <p-checkbox [(ngModel)]="u.selected" [binary]="true"></p-checkbox>    
+          <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="removeUser(rowIndex)" />
         </td>
       </tr>
     </ng-template>
+
   </p-table>
 </p-panel>
 
@@ -71,10 +92,12 @@
 
     <div class="border p-2 mr-4" style="width: 250px;">
       <ul class="list-none p-0 m-0">
+
         <li *ngFor="let role of rolesDisponibles" (click)="onSelectRole(role)" [ngClass]="{
-            'bg-blue-600 text-white': selectedRole?.idRole === role.idRole,
-            'cursor-pointer p-2 hover:bg-blue-100': true
-          }">
+      'bg-green-600 text-white': selectedRole?.idRole === role.idRole && userHasRole(role),
+      'bg-blue-600 text-white': selectedRole?.idRole === role.idRole && !userHasRole(role),
+      'cursor-pointer p-2 hover:bg-blue-100': true
+    }">
           {{ role.nombre }}
         </li>
       </ul>
@@ -82,50 +105,55 @@
 
 
     <div class="flex-grow">
-      <div *ngIf="selectedRole">
-        <div>
-          <strong>Rol asignado:</strong>
-          <ng-container *ngIf="selectedUser as user">
-            <span class="text-green-600 font-bold" *ngIf="(user.unidadesAsignadas || []).length > 0">SÍ</span>
-            <span class="text-red-500" *ngIf="(user.unidadesAsignadas || []).length === 0">NO</span>
 
-          </ng-container>
-          <span *ngIf="!selectedUser" class="text-gray-400 italic">Seleccione un usuario</span>
-        </div>
-      </div>
+      <p-panel header="Lista de Unidades" styleClass="mt-3">
+        <h4 class="font-semibold mt-4 mb-2 text-blue-700">
+          Unidades
+          <span *ngIf="selectedUser">para: {{ selectedUser.displayName }}</span>
+        </h4>
 
-      <ng-template #noUnitsFound>
-        <p class="p-2 italic text-gray-500">No se encontraron unidades asociadas al rol seleccionado.</p>
-      </ng-template>
+        <p-table [value]="allUnits" [paginator]="true" [rows]="5" [responsiveLayout]="'scroll'"
+          [globalFilterFields]="['idUnit','nombre', 'bannerId']" [sortField]="'idUnit'" [sortOrder]="1"
+          [rowsPerPageOptions]="[5, 10, 20]" [tableStyle]="{ 'min-width': '50rem' }" #dtUnidad>
+          <ng-template pTemplate="caption">
+            <div class="flex justify-between">
 
-      <p-panel header="Unidades asociadas al rol seleccionado" styleClass="mt-3">
-        <ng-container *ngIf="unitsByRole.length > 0; else noUnitsFound">
-          <p-table [value]="unitsByRole" [tableStyle]="{ 'min-width': '40rem' }">
-            <ng-template pTemplate="header">
-              <tr>
-                <th>ID Unidad</th>
-                <th>Nombre</th>
-                <th>Banner ID</th>
-              </tr>
-            </ng-template>
-            <ng-template pTemplate="body" let-unit>
-              <tr>
-                <td>{{ unit.idUnit }}</td>
-                <td>{{ unit.nombre }}</td>
-                <td>{{ unit.bannerId || '-' }}</td>
-              </tr>
-              
-            </ng-template>
-          </p-table>
-        </ng-container>
+              <div class="flex">
+                <p-iconfield iconPosition="left" class="ml-auto">
 
-        <ng-template #noUnitsFound>
-          <p class="p-2 italic text-gray-500">No se encontraron unidades asociadas al rol seleccionado.</p>
-        </ng-template>
+                  <p-inputicon>
+                    <i class="pi pi-search"></i>
+                  </p-inputicon>
+
+                  <input pInputText type="text" maxlength="50"
+                    (input)="dtUnidad.filterGlobal($any($event.target) .value, 'contains')" placeholder="Buscar" />
+                </p-iconfield>
+              </div>
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header">
+            <tr>
+              <th>ID Unidad</th>
+              <th>Nombre</th>
+              <th>Banner ID</th>
+              <th>Asignar</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-unit>
+            <tr>
+              <td>{{ unit.idUnit }}</td>
+              <td>{{ unit.nombre }}</td>
+              <td>{{ unit.bannerId || '-' }}</td>
+              <td class="text-center">
+                <p-checkbox *ngIf="selectedUser" [(ngModel)]="selectedUser.unidadesSeleccionadas" [value]="unit.idUnit">
+                </p-checkbox>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
       </p-panel>
-
     </div>
-
   </div>
 </p-panel>
 
@@ -133,9 +161,9 @@
 <p-button label="Guardar Cambios" icon="pi pi-save" class="mt-3 ml-2" [disabled]="!selectedRole || !users.length"
   styleClass="mt-3" (onClick)="saveChanges()" />
 
-<p-button label="Cancelar" icon="pi pi-times" class="mt-3 ml-2" (onClick)="goHome()" />
-<p-toast position="top-right" [style]="{ width: '400px' }">
-</p-toast>
+<p-button label="Cancelar" icon="pi pi-times" class="mt-3 ml-2" (onClick)="goHome()" severity="danger" />
+
+<p-toast position="top-right" [style]="{ width: '400px' }"> </p-toast>
 
 <p-dialog [(visible)]="showConfirmationDialog" [header]="'Confirmación'" [modal]="true" [style]="{ width: '400px' }"
   (onHide)="showConfirmationDialog = false">
@@ -154,4 +182,12 @@
   <p-footer>
     <p-button label="Aceptar" icon="pi pi-check" (onClick)="showSuccessDialog = false" />
   </p-footer>
+</p-dialog>
+
+<p-dialog [(visible)]="loadingInfo" [modal]="true" [closable]="false" [dismissableMask]="false"
+  [style]="{ width: '220px', height: '300px' }" [baseZIndex]="1100"
+  [contentStyle]="{ overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }">
+  <div class="flex flex-col items-center justify-center text-center h-full">
+    <loading-frog></loading-frog>
+  </div>
 </p-dialog>

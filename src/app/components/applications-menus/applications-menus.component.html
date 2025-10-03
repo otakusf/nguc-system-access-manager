@@ -1,9 +1,21 @@
-<div class="text-2xl font-bold mb-2"> Asignar Menus y Sub Menus al Rol(es) </div>
+<div class="text-2xl font-bold mb-2"> Asignar Menús y Submenús al Rol </div>
 
-<p-table [value]="applicationMenus" [rows]="10" [paginator]="true"  [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+<p-panel [header]="'Rol: ' + (roleInfo?.nombre || '-')">
+  <div class="p-2">
+    <div class="mb-2">
+      <strong>Código de Rol:</strong> {{ roleInfo?.idRole }}
+    </div>
+    <div>
+      <strong>Descripción:</strong> {{ roleInfo?.descripcion }}
+    </div>
+  </div>
+</p-panel>
+
+<p-table [value]="applicationMenus" [rows]="10" [paginator]="true" [showCurrentPageReport]="true"
+  [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
-  [sortOrder]="1">
+  [globalFilterFields]="['idApplication', 'nombreAplicacion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortOrder]="1"
+  styleClass="mt-3">
 
   <ng-template #caption>
     <div class="flex justify-between">
@@ -15,13 +27,14 @@
             <i class="pi pi-search"></i>
           </p-inputicon>
 
-          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target) .value, 'contains')"
+          <input pInputText type="text" maxlength="50" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
             placeholder="Buscar" />
         </p-iconfield>
       </div>
 
       <div class="flex items-center gap-1">
         <p-button (onClick)="saveMenuRole()" label="Guardar" icon="pi pi-save"></p-button>
+        <p-button (onClick)="goHome()" label="Cancelar" icon="pi pi-times" severity="danger"></p-button>
         <p-button (onClick)="goHome()" label="Regresar" icon="pi pi-arrow-left"></p-button>
       </div>
     </div>
@@ -34,13 +47,19 @@
     <tr>
       <th pSortableColumn="idApplication">
         <span class="w-full inline-flex">
-          Aplicacion <p-sortIcon class="ml-auto" field="idApplication" />
+          Aplicación <p-sortIcon class="ml-auto" field="idApplication" />
         </span>
       </th>
 
       <th pSortableColumn="nombre">
         <span class="w-full inline-flex">
-          Menus <p-sortIcon class="ml-auto" field="nombre" />
+          Menús <p-sortIcon class="ml-auto" field="nombre" />
+        </span>
+      </th>
+
+      <th pSortableColumn="Descripcion">
+        <span class="w-full inline-flex">
+          Descripción<p-sortIcon class="ml-auto" field="Descripcion" />
         </span>
       </th>
 
@@ -53,26 +72,34 @@
     </tr>
   </ng-template>
 
-  <ng-template pTemplate="body" let-app let-rowIndex="rowIndex">
-  <ng-container *ngFor="let menu of app.menus; let i = index">
-    <tr>
+  <ng-template pTemplate="body" let-app>
+    <ng-container *ngFor="let menu of getFlatMenus(app); let i = index">
+      <tr>
 
-      <td *ngIf="i === 0" [rowSpan]="app.menus.length">
-        {{ app.nombreAplicacion }}
-      </td>
+        <td *ngIf="i === 0" [rowSpan]="getFlatMenus(app).length">
+          {{ app.nombreAplicacion }}
+        </td>
 
-      <td [ngClass]="{ 'font-bold': !menu.idPadre }">
-        <span *ngIf="menu.idPadre" class="ml-4"></span>
-        {{ menu.nombre }}
-      </td>
+        <td>
+          <span [style.paddingLeft.px]="(menu.__nivelVisual ?? 0) * 20"
+            [ngClass]="{ 'font-bold': (menu.__nivelVisual ?? 0) === 0 }">
+            {{ menu.nombre }}
+          </span>
 
-      <td class="text-center">
-        <p-checkbox [(ngModel)]="menu.checked" [binary]="true" 
-        [disabled]="menu.idPadre && !getMenuById(app, menu.idPadre)?.checked"></p-checkbox>
-      </td>
-    </tr>
-  </ng-container>
-</ng-template>
+
+        </td>
+
+        <td>{{ menu.descripcion }}</td>
+
+        <td class="text-center">
+          <p-checkbox [(ngModel)]="menu.checked" [binary]="true" [disabled]="isMenuDisabledHybrid(menu, app)"
+            (onChange)="onToggleMenu(menu, app)">
+          </p-checkbox>
+        </td>
+
+      </tr>
+    </ng-container>
+  </ng-template>
 
 
 </p-table>
@@ -82,3 +109,10 @@
   <td colspan="3">No hay aplicaciones disponibles con menús.</td>
 </ng-template>
 
+<p-dialog [(visible)]="loadingInfo" [modal]="true" [closable]="false" [dismissableMask]="false"
+  [style]="{ width: '220px', height: '300px' }" [baseZIndex]="1100"
+  [contentStyle]="{ overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }">
+  <div class="flex flex-col items-center justify-center text-center h-full">
+    <loading-frog></loading-frog>
+  </div>
+</p-dialog>

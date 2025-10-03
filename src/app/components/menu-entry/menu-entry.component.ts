@@ -178,7 +178,7 @@ export class MenuEntryComponent {
 
   navigateFromTieredMenu(menuItem: MenuItem) {
     let menu = this.tieredMenuRegistry[menuItem.routerLink!]
-    this.onNavigate.emit(menu);
+    this.onMenuClick(menu);
   }
 
   redirect(menu: MenuDTO) {

@@ -18,16 +18,18 @@ import { CardModule } from 'primeng/card';
 import { DialogModule } from 'primeng/dialog';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
 import { FieldsetModule } from 'primeng/fieldset';
 import { RoleService } from '../../services/role/role.service';
-import { MenuRoleService } from '../../services/menu-role/menu-role.service';
 import { RoleFormComponent } from '../../components/role-form/role-form.component';
 import { ApplicationsMenusComponent } from '../../components/applications-menus/applications-menus.component';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MenuRoleService } from '../../services/menu-role/menu-role.service';
+import { NotificationService } from '../../services/notification/notification.service';
 
 
 @Component({
@@ -56,8 +58,10 @@ import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
     InputIconModule,
     FieldsetModule,
     RoleFormComponent,
-    ApplicationsMenusComponent
+    ApplicationsMenusComponent,
+    ConfirmDialogModule
   ],
+  providers: [ConfirmationService],
   templateUrl: './menu-role.component.html',
   styleUrl: './menu-role.component.scss'
 })
@@ -70,10 +74,11 @@ export class MenuRoleComponent {
 
   constructor(
     private roleService: RoleService,
-    private messageService: MessageService,
+    private menuRoleService: MenuRoleService,
+    private confirmationService: ConfirmationService,
+    private notificationService: NotificationService,
+
     private router: Router) { }
-
-
 
   ngOnInit() {
     this.loadRoles();
@@ -94,11 +99,12 @@ export class MenuRoleComponent {
     this.roleService.createRole(role).subscribe({
       next: (response) => {
         console.log('Aplicación creada:', response);
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol creado correctamente.' });
+        this.notificationService.success('Éxito', 'Rol creado correctamente.');
+        this.loadRoles();
       },
       error: (error) => {
         console.error('Error al crear el Rol:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo crear el Rol.' });
+        this.notificationService.error('Error', 'No se pudo crear el Rol.');
       }
     });
   }
@@ -107,11 +113,12 @@ export class MenuRoleComponent {
     this.roleService.updateRole(role.idRole, role).subscribe({
       next: (response) => {
         console.log('Rol actualizado:', response);
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol actualizado correctamente.' });
+        this.notificationService.success('Éxito', 'Rol actualizado correctamente.');
+        this.loadRoles();
       },
       error: (error) => {
         console.error('Error al actualizar el Rol:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el Rol.' });
+        this.notificationService.error('Error', 'No se pudo actualizar el Rol.');
       }
     });
   }
@@ -120,10 +127,10 @@ export class MenuRoleComponent {
   loadRoles() {
     this.roleService.getAllRoles().subscribe({
       next: (roles) => {
-        this.roles.set(roles);
+        this.roles.set([...roles]);
       },
-      error: (error) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al cargar los roles' });
+      error: () => {
+        this.notificationService.error('Error', 'Error al cargar los roles');
       }
     });
   }
@@ -143,66 +150,115 @@ export class MenuRoleComponent {
   }
 
   showRoleEdit(role: RoleDTO): void {
-    const updatedRole: RoleDTO = {
-      ...this.initRole(),
-      ...role
-    };
-    this.roleEdit.set(updatedRole);
-    this.visible = true;
+    this.confirmationService.confirm({
+      message: `¿Desea editar este Rol "${role.nombre}"?`,
+      header: 'Confirmación de Edición',
+      icon: 'pi pi-pencil',
+      acceptLabel: 'Sí',
+      rejectLabel: 'No',
+      acceptButtonStyleClass: 'p-button-success p-button-text',
+      rejectButtonStyleClass: 'p-button-danger p-button-text',
+      accept: () => {
+        const updatedRole: RoleDTO = {
+          ...this.initRole(),
+          ...role
+        };
+        this.roleEdit.set(updatedRole);
+        this.visible = true;
+      },
+      reject: () => {
+        this.notificationService.info('info', 'Edición cancelada');
+      }
+    });
   }
+
 
   deleteRole(idRole: number) {
     this.roleService.deleteRole(idRole).subscribe({
       next: () => {
-        this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Rol eliminado correctamente' });
+        this.notificationService.success('Éxito', 'Rol eliminado correctamente');
         this.loadRoles();
       },
       error: (error) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al eliminar el rol' });
+        this.notificationService.error('Error', 'Error al eliminar el rol');
       }
     });
   }
 
 
   goBackToApplications(): void {
-  this.router.navigate(['/application']);
-  this.messageService.add({
-    key: 'layout-toast',
-    severity: 'info',
-    summary: 'Información',
-    detail: 'Volviendo a la lista de aplicaciones.'
-  });
-}
-
-receiveDataUnit(data: any): void {
-  this.showAddMenuRole = false;
+    this.router.navigate(['/application']);
+    this.notificationService.info('Información', 'Volviendo a la lista de aplicaciones.');
   }
-  
 
-    
-
+  receiveDataUnit(data: any): void {
+    this.showAddMenuRole = false;
+  }
 
 
   onViewMenus(): void {
-    if (!this.selectedRole()) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Advertencia',
-        detail: 'Debe seleccionar un rol.'
-      });
+    const role = this.selectedRole();
+    if (!role || !role.idRole) {
+      this.notificationService.warn('Advertencia', 'Debe seleccionar un rol válido.');
       return;
     }
+
     this.showAddMenuRole = true;
     this.visible = false;
   }
 
 
+
   onViewRoles() {
     this.router.navigate(['/role']);
-    this.messageService.add({ key: 'layout-toast', severity: 'info', summary: 'Información', detail: 'Volviendo a la lista de roles.' });
+    this.notificationService.info('Información', 'Volviendo a la lista de roles.');
   }
 
+  confirmDelete(role: RoleDTO): void {
+  this.menuRoleService.findMenusByIdRole(role.idRole).subscribe({
+    next: (menus) => {
+      if (menus && menus.length > 0) {
+
+        this.confirmationService.confirm({
+          message: `El rol "${role.nombre}" tiene menús asociados. ¿Desea eliminarlo?`,
+          header: 'Rol en uso',
+          icon: 'pi pi-exclamation-triangle',
+          acceptLabel: 'Sí',
+          rejectLabel: 'No',
+          accept: () => {
+            this.deleteRole(role.idRole);
+          },
+          reject: () => {
+            this.notificationService.info('info', 'Eliminación cancelada');
+          }
+        });
+      } else {
+
+        this.confirmationService.confirm({
+          message: '¿Está seguro de eliminar este rol?',
+          header: 'Confirmación',
+          icon: 'pi pi-exclamation-triangle',
+          acceptLabel: 'Sí',
+          rejectLabel: 'No',
+          accept: () => {
+            this.deleteRole(role.idRole);
+          }
+        });
+      }
+    },
+    error: () => {
+      this.notificationService.error('Error', 'No se pudo verificar si el rol tiene menús asociados.');
+    }
+  });
+}
 
 
+
+  get tituloFormulario(): string {
+    if (this.roleEdit() && this.roleEdit().idRole && this.roleEdit().idRole !== 0) {
+      return 'Edición de Rol';
+    } else {
+      return 'Agregrar Rol';
+    }
+  }
 }

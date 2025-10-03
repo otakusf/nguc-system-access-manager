@@ -77,8 +77,7 @@
 
       <p-tieredmenu #menuPO [model]="tieredMenu" [popup]="true" >
           <ng-template #item let-item let-hasSubmenu="hasSubmenu">
-              <ng-container *ngIf="item.routerLink; else withoutRoute">
-                  <a [routerLink]="item.routerLink" [href]="item.href" class="p-tieredmenu-item-link">
+              <ng-container *ngIf="item.routerLink; else withoutRoute"> <a (click)="navigateFromTieredMenu(item)" class="p-tieredmenu-item-link">
                     <span [class]="buildTieredIconClass(item) " >
                         @if (isMaterialTieredIcon(item)) {
                             {{item.icon}}
@@ -89,7 +88,7 @@
               </ng-container>
               <ng-template #withoutRoute>
                   <ng-container *ngIf="item.url; else withoutUrl">
-                      <a [href]="item.url" [target]="item.target" class="p-tieredmenu-item-link">
+                      <a (click)="navigateFromTieredMenu(item)" class="p-tieredmenu-item-link">
                     <span [class]="buildTieredIconClass(item) " >
                         @if (isMaterialTieredIcon(item)) {
                             {{item.icon}}

@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { ExtraOptions, RouterModule, Routes } from '@angular/router';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { accessGuard } from './guards/access-guard/access-guard.guard';
 import { SsoCallbackComponent } from './pages/sso-callback/sso-callback/sso-callback.component';

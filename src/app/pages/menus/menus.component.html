@@ -1,25 +1,24 @@
 @if (!showAddMenu) {
 
-  <div class="mb-4">
+<div class="mb-4">
   <div class="text-2xl font-bold mb-2">Menús de la Aplicación</div>
 </div>
 
- <p-panel [header]="'Aplicación: ' + (applicationInfo?.nombre || '-')">
-    <div class="p-2">
-      <div class="mb-2">
-        <strong>Código de Aplicación:</strong> {{ applicationInfo?.idApplication }}
-      </div>
-      <div>
-        <strong>Código:</strong> {{ applicationInfo?.codigoApp }}
-      </div>
+<p-panel [header]="'Aplicación: ' + (applicationInfo?.nombre || '-')">
+  <div class="p-2">
+    <div class="mb-2">
+      <strong>ID Aplicación:</strong> {{ applicationInfo?.idApplication }}
     </div>
-  </p-panel>
+    <div>
+      <strong>Código Aplicación:</strong> {{ applicationInfo?.codigoApp }}
+    </div>
+  </div>
+</p-panel>
 
-<p-table [value]="menus()" [rows]="10" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedMenu"
-  [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
+<p-table [value]="getOrderedMenus()" [rows]="10" [paginator]="true" [selectionMode]="'single'"
+  [(selection)]="selectedMenu" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-  [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idMenu'"
-  [sortOrder]="1" styleClass="mt-3">
+  [globalFilterFields]="['idMenu', 'nombre']" [rowsPerPageOptions]="[5,10, 25, 50]" styleClass="mt-3">
 
   <ng-template #caption>
     <div class="flex justify-between">
@@ -35,7 +34,7 @@
             <i class="pi pi-search"></i>
           </p-inputicon>
 
-          <input pInputText type="text" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
+          <input pInputText type="text" maxlength="50" (input)="dt2.filterGlobal($any($event.target).value, 'contains')"
             placeholder="Buscar" />
         </p-iconfield>
 
@@ -43,7 +42,8 @@
 
       <div class="flex items-center gap-1">
         <p-button (onClick)="onNewMenu()" label="Agregar Menú Principal" icon="pi pi-plus"></p-button>
-        <p-button (onClick)="onNewSubMenu()" label="Agregar Submenú" icon="pi pi-bars"></p-button>
+        <p-button (onClick)="onNewSubMenu()" label="Agregar Submenú" icon="pi pi-bars"
+          [disabled]="!selectedMenu"></p-button>
         <p-button (onClick)="goBackToApplications()" label="Regresar" icon="pi pi-arrow-left"></p-button>
       </div>
 
@@ -53,21 +53,33 @@
   <ng-template #header>
     <tr>
 
-       <th pSortableColumn="idMenu">
+      <th pSortableColumn="idMenu">
         <span class="w-full inline-flex">
-          ID Menu <p-sortIcon class="ml-auto" field="idMenu" />
+          ID Menú <p-sortIcon class="ml-auto" field="idMenu" />
         </span>
       </th>
 
       <th pSortableColumn="nombre">
         <span class="w-full inline-flex">
-          Nombre <p-sortIcon class="ml-auto" field="nombre" />
+          Menús <p-sortIcon class="ml-auto" field="nombre" />
         </span>
       </th>
 
       <th pSortableColumn="descripcion">
         <span class="w-full inline-flex">
-          Descripción <p-sortIcon class="ml-auto" field="descripcion" />
+          Descripción
+        </span>
+      </th>
+
+      <th pSortableColumn="url">
+        <span class="w-full inline-flex">
+          URL
+        </span>
+      </th>
+
+      <th pSortableColumn="menusVisibles">
+        <span class="w-full inline-flex">
+          Menús Visibles
         </span>
       </th>
 
@@ -82,20 +94,26 @@
     <tr [pSelectableRow]="menu">
       <td>{{ menu.idMenu }}</td>
 
-      <td [ngClass]="{ 'bold': menu.idPadre}">
-        <span *ngIf="menu.idPadre" class="ml-6"></span> {{ menu.nombre }}
+      <td>
+        <span [style.paddingLeft.px]="(menu.__nivelVisual ?? 0) * 20"
+          [ngClass]="{ 'font-bold': (menu.__nivelVisual ?? 0) === 0 }">
+          {{ menu.nombre }}
+        </span>
+
       </td>
 
-      <td>{{ menu.descripcion }}</td>
-
+      <td> {{ menu.descripcion }}</td>
+      <td> {{ menu.url ? 'Sí' : 'No' }}</td>
+      <td> {{ menu.menusVisibles ? 'Sí' : 'No' }}</td>
       <td>
+
         <p-button [rounded]="true" [text]="true" (onClick)="showMenuEdit(menu)">
           <ng-template #icon>
             <span class="material-icons material-symbols-outlined">edit</span>
           </ng-template>
         </p-button>
 
-        <p-button [rounded]="true" [text]="true" (onClick)="deleteMenu(menu.idMenu)">
+        <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(menu)">
           <ng-template #icon>
             <span class="material-icons material-symbols-outlined">delete</span>
           </ng-template>
@@ -113,13 +131,9 @@
 
 @if (showAddMenu) {
 
-
-<crud-menu 
-  *ngIf="showAddMenu"
-  [menu]="selectedMenu"
-  [idApplication]="idApplication"
-  [idPadre]="isSubMenu ? selectedMenu?.idMenu ?? null : null"
-  (dataEmitter)="receiveDataUnit($event)">
+<crud-menu *ngIf="showAddMenu" [menu]="selectedMenu" [idApplication]="idApplication"
+  [idPadre]="isSubMenu ? selectedMenu?.idPadre ?? null : null" (dataEmitter)="receiveDataUnit($event)">
 </crud-menu>
-
 }
+
+<p-confirmDialog></p-confirmDialog>

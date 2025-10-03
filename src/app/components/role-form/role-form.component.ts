@@ -6,6 +6,8 @@ import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
 import { CheckboxModule } from 'primeng/checkbox';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
+import { ValidationsUtil } from '../../shared/validators/ValidationsUtil';
+import { noSpecialCharactersOnlyValidator, requiredAndNotBlankValidator } from '../../shared/validators/validators';
 
 
 
@@ -32,8 +34,8 @@ export class RoleFormComponent {
 
   constructor(private readonly fb: FormBuilder) {
     this.roleForm = this.fb.group({
-      nombre: ['', [Validators.required, Validators.minLength(3)]],
-      descripcion: ['', [Validators.required, Validators.minLength(3)]],
+      nombre: ['', [Validators.required, requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(100)]],
+      descripcion: ['', [Validators.required, requiredAndNotBlankValidator, noSpecialCharactersOnlyValidator, Validators.maxLength(255)]],
     });
 
     effect(() => {
@@ -48,35 +50,36 @@ export class RoleFormComponent {
     });
   }
 
- onSubmit() {
-  this.submitted = true;
-  if (this.roleForm.valid) {
-    const formValue = { ...this.roleForm.value };
+  onSubmit() {
+    this.submitted = true;
+    if (this.roleForm.valid) {
+      const formValue = { ...this.roleForm.value };
 
-    const existingId = this.role().idRole;
-    if (existingId && existingId > 0) {
-      formValue.idRole = existingId;
+      const existingId = this.role().idRole;
+      if (existingId && existingId > 0) {
+        formValue.idRole = existingId;
+      } else {
+        delete formValue.idRole;
+      }
+
+      this.roleForm.reset();
+      this.submitted = false;
+      this.onConfirm.emit(formValue);
     } else {
-      delete formValue.idRole;
+      this.roleForm.markAllAsTouched();
     }
-
-    this.roleForm.reset();
-    this.submitted = false;
-    this.onConfirm.emit(formValue);
-  } else {
-    console.log("Formulario inválido");
-    this.roleForm.markAllAsTouched();
   }
-}
-
-
 
   onCancelClick() {
     this.roleForm.reset();
     this.submitted = false;
     this.onCancel.emit();
   }
-}
 
+  getErrorMessage(controlName: string) {
+    const control = this.roleForm.get(controlName);
+    return control ? ValidationsUtil.getErrorMessage(control) : 'Campo requerido';
+  }
+}
 
 

@@ -3,10 +3,10 @@
 <p-panel *ngIf="applicationInfo" [header]="'Aplicación: ' + applicationInfo.nombre">
   <div class="p-2">
     <div class="mb-2">
-      <strong>Código de Aplicación:</strong> {{ applicationInfo.idApplication }}
+      <strong>ID Aplicación:</strong> {{ applicationInfo.idApplication }}
     </div>
     <div>
-      <strong>Código:</strong> {{ applicationInfo.codigoApp }}
+      <strong>Código de Aplicación:</strong> {{ applicationInfo.codigoApp }}
     </div>
   </div>
 </p-panel>
@@ -64,10 +64,9 @@
 
       <th>
         <span class="w-full inline-flex">
-          Acciones 
+          Acciones
         </span>
       </th>
-
     </tr>
   </ng-template>
 
@@ -84,18 +83,16 @@
         </p-multiSelect>
       </td>
 
-      <td>{{ role.Descripcion }}</td>
-
-
       <td>
-        <p-button [rounded]="true" [text]="true" (onClick)="saveAssignment(idApplication, role.idRole)">
-          <ng-template #icon>
-            <span pTooltip="Asignar Rol con Unidad(s)" class="material-icons material-symbols-outlined">task_alt</span>
-          </ng-template>
-        </p-button>
+        <div class="flex justify-center items-center h-full w-full">
+          <p-button [rounded]="true" [text]="true" (onClick)="saveAssignment(idApplication, role.idRole)" >
+            <ng-template #icon>
+              <span pTooltip="Asignar Rol con Unidad(s)"
+                class="material-icons material-symbols-outlined"  tooltipPosition="top"> task_alt</span>
+            </ng-template>
+          </p-button>
+        </div>
       </td>
-
-
     </tr>
   </ng-template>
 </p-table>

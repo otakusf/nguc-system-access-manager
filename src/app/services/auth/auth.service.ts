@@ -11,6 +11,8 @@ export class AuthService {
   private token?: string;
   private idenfitication?: string;
   private username?: string;
+  private sub?: string;
+  private email?: string;
 
   constructor(
     @Inject('environment') readonly environment: any,
@@ -97,7 +99,24 @@ export class AuthService {
   }
 
   getEmail() {
-    return `${this.getUserName()}@ucuenca.edu.ec`
+
+    let token = this.getToken();
+    if (!token)
+      throw new Error("No token available");
+
+    if (this.sub)
+      return this.sub
+
+    const decoded = jwtDecode<UcuencaJwtPayload>(token);
+
+    if (decoded.sub) {
+      this.sub = decoded.sub;
+    }
+
+    if (decoded.usuarioData.email)
+      this.email = decoded.usuarioData.email;
+
+    return this.sub ?? this.email ?? `${this.getUserName()}@ucuenca.edu.ec`
   }
 
   cleanSession() {
@@ -109,24 +128,21 @@ export class AuthService {
   }
 
   endSession() {
-    // The timer will clean the token and session data automatically
-    // we just have to redirect to the login
-    // We do it like that so if the user reloads the page instead
-    // of clicking the modal the we are sure that the session data is deleted
-    let baseUrl: string = this.environment.ENV_APP_BASE_URL;
-
-    if (baseUrl.endsWith('/'))
-      baseUrl = baseUrl.slice(0, -1);
-
-    // Save it (just in case) to have a chance to redirct where the user want
-    localStorage.setItem('redirect', this.router.url);
-
+    localStorage.clear();
+    sessionStorage.clear();
     let ssoBaseUrl: string = this.environment.ENV_LOGOUT_URL;
-    if (ssoBaseUrl.endsWith('/'))
+    if (ssoBaseUrl.endsWith('/')) {
       ssoBaseUrl = ssoBaseUrl.slice(0, -1);
-
-    // window.location.href = `${ssoBaseUrl}/auth?app_id=${this.environment.ENV_APP_CODE}&redirect_url=${baseUrl}/sso_callback`;
-    window.location.href = `${ssoBaseUrl}`;
+    }
+    const logoutWindow = window.open(
+      ssoBaseUrl,
+      '_blank',
+      'width=1,height=1,left=0,top=0,scrollbars=no,status=no,resizable=no'
+    );
+    setTimeout(() => {
+      logoutWindow?.close();
+      window.location.href = '/system-access-manager/';
+    }, 500);
   }
 
 }

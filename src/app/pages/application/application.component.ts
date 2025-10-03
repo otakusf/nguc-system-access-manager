@@ -20,12 +20,14 @@ import { CardModule } from 'primeng/card';
 import { DialogModule } from 'primeng/dialog';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { MessageService } from 'primeng/api';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
 import { RoleDTO } from '../../declarations/dto/RoleDTO';
 import { CrudApplicationComponent } from '../../components/crud-application/crud-application.component';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
+import { NotificationService } from '../../services/notification/notification.service';
 
 @Component({
   selector: 'app-application',
@@ -52,10 +54,10 @@ import { CrudApplicationComponent } from '../../components/crud-application/crud
     MultiSelectModule,
     IconFieldModule,
     InputIconModule,
-    CrudApplicationComponent
-
+    CrudApplicationComponent,
+    ConfirmDialogModule
   ],
-
+  providers: [ConfirmationService],
   templateUrl: './application.component.html',
   styleUrl: './application.component.scss'
 })
@@ -72,18 +74,16 @@ export class ApplicationComponent {
 
   constructor(
     private applicationService: ApplicationService,
-    private messageService: MessageService,
-    private router: Router
+    private confirmationService: ConfirmationService,
+    private notificationService: NotificationService,
+    private router: Router,
   ) { }
 
   ngOnInit(): void {
     this.fetchApplications();
-    
-
-
   }
 
-   initApplication(): ApplicationDTO {
+  initApplication(): ApplicationDTO {
     return {
       idApplication: 0,
       nombre: '',
@@ -109,42 +109,33 @@ export class ApplicationComponent {
       },
       error: (error) => {
         console.error('Error al obtener aplicaciones:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron obtener las aplicaciones.' });
+        this.notificationService.error('Error', 'No se pudieron obtener las aplicaciones.');
       }
     });
   }
 
 
   onNewApplication(): void {
+    this.selectedApplication = null;
     this.showAddApplication = true;
     this.visible = true;
   }
 
   onViewMenu(): void {
     if (!this.selectedApplication) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Atención',
-        detail: 'Seleccione una aplicación primero.'
-      });
+      this.notificationService.warn('Atención', 'Seleccione una Aplicación primero.');
       return;
     }
-    console.log('Navegando a Menús con ID:', this.selectedApplication.idApplication); 
+    console.log('Navegando a Menús con ID:', this.selectedApplication.idApplication);
     this.router.navigate([`menu/${this.selectedApplication.idApplication}`]);
   }
 
   onViewRoles(): void {
     if (!this.selectedApplication) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Atención',
-        detail: 'Seleccione una aplicación primero.'
-      });
+      this.notificationService.warn('Atención', 'Seleccione una Aplicación primero.');
       return;
     }
-    console.log('Navegando a Roles con ID:', this.selectedApplication.idApplication); 
+    console.log('Navegando a Roles con ID:', this.selectedApplication.idApplication);
     this.router.navigate(['/role', this.selectedApplication.idApplication]);
   }
 
@@ -154,7 +145,7 @@ export class ApplicationComponent {
     console.log(application);
     this.selectedApplication = { ...application };
     this.showAddApplication = true;
-    
+
   }
 
 
@@ -163,17 +154,40 @@ export class ApplicationComponent {
       next: () => {
         console.log('Aplicación eliminada');
         this.fetchApplications();
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Aplicación eliminada correctamente.' });
+        this.notificationService.success('Éxito', 'Aplicación eliminada correctamente.');
       },
       error: (error) => {
         console.error('Error al eliminar aplicación:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo eliminar la aplicación.' });
+        this.notificationService.error('Error', 'No se pudo eliminar la aplicación.');
       }
     });
   }
 
-   receiveDataUnit(event: any){
-    this.showAddApplication = false;
+  receiveDataUnit(evt: { close: boolean; refresh?: boolean }) {
+    if (evt?.close) {
+      this.showAddApplication = false;
+      this.visible = false;
+      this.selectedApplication = null;
+    }
+    if (evt?.refresh) {
+      this.fetchApplications();
+    }
   }
 
+
+  confirmDelete(id: number) {
+    this.confirmationService.confirm({
+      message: '¿Está seguro de eliminar esta aplicación?',
+      header: 'Confirmación',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí',
+      rejectLabel: 'No',
+      accept: () => {
+        this.deleteApplication(id);
+      },
+      reject: () => {
+        this.notificationService.info('Cancelado', 'La eliminación fue cancelada');
+      }
+    });
+  }
 }

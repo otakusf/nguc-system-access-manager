@@ -1,23 +1,22 @@
 @if (!showUserView){
 
-  <div class="text-2xl font-bold mb-2"> Listado de Roles</div>
- 
+<div class="text-2xl font-bold mb-2"> Listado de Roles</div>
 
-  <p-panel [header]="'Aplicación: ' + (applicationInfo?.nombre || '-')">
+<p-panel [header]="'Aplicación: ' + (applicationInfo?.nombre || '-')">
     <div class="p-2">
-      <div class="mb-2">
-        <strong>Código de Aplicación:</strong> {{ applicationInfo?.idApplication }}
-      </div>
-      <div>
-        <strong>Código:</strong> {{ applicationInfo?.codigoApp }}
-      </div>
+        <div class="mb-2">
+            <strong>ID Aplicación:</strong> {{ applicationInfo?.idApplication }}
+        </div>
+        <div>
+            <strong> Código de Aplicación:</strong> {{ applicationInfo?.codigoApp }}
+        </div>
     </div>
-  </p-panel>
+</p-panel>
 
-<p-table [value]="role()" [rows]="5" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
+<p-table [value]="assignRole()" [rows]="5" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
     [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
-    [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10,25,50]" styleClass="mt-3">
+    [globalFilterFields]="['nombreRol','descripcionRol']" [rowsPerPageOptions]="[5,10,25,50]" styleClass="mt-3">
 
 
     <ng-template #caption>
@@ -35,23 +34,20 @@
                         <i class="pi pi-search"></i>
                     </p-inputicon>
 
-                    <input pInputText type="text" (input)="dt.filterGlobal($any($event.target).value, 'contains')"
-                        placeholder="Buscar" />
+                    <input pInputText type="text" maxlength="50"
+                        (input)="dt.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar" />
                 </p-iconfield>
             </div>
 
             <div class="flex items-center gap-1">
-                 <p-button (onClick)="onNewRole()" label="Agregar" icon="pi pi-plus"></p-button> 
-                <p-button (onClick)="onViewMenu()" label="Agregar Menu" icon="pi pi-align-justify"></p-button>
+                <p-button (onClick)="onNewRole()" label="Agregar Rol" icon="pi pi-plus"></p-button>
+                <p-button (onClick)="onViewMenu()" label="Agregar Menú" icon="pi pi-plus"></p-button>
                 <p-button (onClick)="onViewUsers()" label="Ver Usuario" icon="pi pi-eye"></p-button>
                 <p-button (onClick)="goBackToApplications()" label="Regresar" icon="pi pi-arrow-left"></p-button>
             </div>
-
-
         </div>
 
     </ng-template>
-
 
     <ng-template #header>
         <tr>
@@ -60,14 +56,14 @@
                     ID <p-sortIcon class="ml-auto" field="idRole" />
                 </span>
             </th>
-            <th pSortableColumn="nombre">
+            <th pSortableColumn="nombreRol">
                 <span class="w-full inline-flex">
-                    Nombre <p-sortIcon class="ml-auto" field="nombre" />
+                    Rol <p-sortIcon class="ml-auto" field="nombreRol" />
                 </span>
             </th>
-            <th pSortableColumn="descripcion">
+            <th pSortableColumn="descripcionRol">
                 <span class="w-full inline-flex">
-                    Descripción <p-sortIcon class="ml-auto" field="descripcion" />
+                    Descripción
                 </span>
             </th>
 
@@ -79,36 +75,35 @@
         </tr>
     </ng-template>
 
-    <ng-template #body let-rol>
-        <tr [pSelectableRow]="rol">
-            <td>{{ rol.idRole }}</td>
-            <td>{{ rol.nombre }}</td>
-            <td>{{ rol.descripcion }}</td>
+    <ng-template #body let-assignRole>
+        <tr [pSelectableRow]="assignRole">
+            <td>{{ assignRole.idRole }}</td>
+            <td>{{ assignRole.nombreRol }}</td>
+            <td>{{ assignRole.descripcionRol }}</td>
 
             <td>
-                <p-button [rounded]="true" [text]="true" (onClick)="showRoleEdit(rol)">
+                <p-button [rounded]="true" [text]="true" (onClick)="showRoleEdit(assignRole)">
                     <ng-template #icon>
                         <span class="material-icons material-symbols-outlined">edit</span>
                     </ng-template>
                 </p-button>
 
-                <p-button [rounded]="true" [text]="true" (onClick)="deleteRole(rol.idRole)">
+                <p-button [rounded]="true" [text]="true" (onClick)="confirmDelete(assignRole)">
                     <ng-template #icon>
                         <span class="material-icons material-symbols-outlined">delete</span>
                     </ng-template>
                 </p-button>
             </td>
         </tr>
-
     </ng-template>
 
 </p-table>
 
-<p-dialog header="Crear/Editar Roles" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
-
-    <role-form [role]="roleEdit()" (onConfirm)="onDialogConfirm($event)"></role-form>
-
+<p-dialog [header]="tituloFormulario" maskStyleClass="bg-graywhite/20 backdrop-blur-sm" [(visible)]="visible">
+    <role-form [role]="roleEdit()" (onConfirm)="onDialogConfirm($event)" (onCancel)="visible = false">
+    </role-form>
 </p-dialog>
+
 
 <ng-template #noData>
     <p>No hay Roles disponibles.</p>
@@ -116,10 +111,9 @@
 
 }
 @if (showUserView){
-    <user-role 
-    *ngIf="showUserView && selectedRole" 
-    [idApplication]="idApplication" 
-    [idRole]="selectedRole.idRole"
+<user-role *ngIf="showUserView && selectedRole" [idApplication]="idApplication" [idRole]="selectedRole.idRole"
     (dataEmitter)="receiveDataUnit($event)">
-    </user-role>
+</user-role>
 }
+
+<p-confirmDialog></p-confirmDialog>
