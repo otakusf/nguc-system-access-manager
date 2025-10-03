@@ -9,7 +9,7 @@ export function tokenInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn)
   let authService = inject(AuthService);
 
   // let token = authService.getToken();
-  let token = 'noToken'
+  let token =authService.getToken();
 
   if ( req.url.includes('system-access')) {
     token = authService.getToken();
