@@ -123,7 +123,7 @@ export class ApplicationComponent {
 
   onViewMenu(): void {
     if (!this.selectedApplication) {
-      this.notificationService.warn('Atención', 'Seleccione una aplicación primero.');
+      this.notificationService.warn('Atención', 'Seleccione una Aplicación primero.');
       return;
     }
     console.log('Navegando a Menús con ID:', this.selectedApplication.idApplication);
@@ -132,7 +132,7 @@ export class ApplicationComponent {
 
   onViewRoles(): void {
     if (!this.selectedApplication) {
-      this.notificationService.warn('Atención', 'Seleccione un Rol primero.');
+      this.notificationService.warn('Atención', 'Seleccione una Aplicación primero.');
       return;
     }
     console.log('Navegando a Roles con ID:', this.selectedApplication.idApplication);
