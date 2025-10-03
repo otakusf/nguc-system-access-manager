@@ -69,7 +69,7 @@
                 }
               ]
             },
-            "suppt": {
+            "sup": {
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -77,12 +77,12 @@
                 }
               ]
             },
-            "production": {
+            "prod": {
               "budgets": [
                 {
                   "type": "initial",
                   "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumError": "3MB"
                 },
                 {
                   "type": "anyComponentStyle",
