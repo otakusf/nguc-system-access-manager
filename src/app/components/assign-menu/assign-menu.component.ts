@@ -316,8 +316,4 @@ export class AssignMenuComponent {
     const parent = this.availableMenus().find(m => m.idMenu === menu.idPadre);
     return !(parent?.checked);
   }
-
-
-
-
 }
