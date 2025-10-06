@@ -13,11 +13,14 @@ export class AuthService {
   private username?: string;
   private sub?: string;
   private email?: string;
+  private appUrl: string;
 
   constructor(
     @Inject('environment') readonly environment: any,
     readonly router: Router
-  ) { }
+  ) { 
+       this.appUrl = environment.ENV_APP_BASE_URL;
+  }
 
   setToken(token: string | undefined) {
 
@@ -141,7 +144,7 @@ export class AuthService {
     );
     setTimeout(() => {
       logoutWindow?.close();
-      window.location.href = '/system-access-manager/';
+      window.location.href = this.appUrl;
     }, 500);
   }
 
