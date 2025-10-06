@@ -144,7 +144,7 @@ export class AuthService {
     );
     setTimeout(() => {
       logoutWindow?.close();
-      window.location.href = this.appUrl;
+      window.location.href = `https://${this.appUrl}`;
     }, 500);
   }
 
