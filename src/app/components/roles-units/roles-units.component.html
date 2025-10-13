@@ -11,7 +11,7 @@
   </div>
 </p-panel>
 
-<p-table [value]="unassignedRoles" [rows]="5" [paginator]="true" [showCurrentPageReport]="true"
+<p-table [value]="unassignedRoles" [rows]="10" [paginator]="true" [showCurrentPageReport]="true"
   [tableStyle]="{ 'min-width': '50rem' }" #dt2
   currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
   [globalFilterFields]="['nombre','codigoApp']" [rowsPerPageOptions]="[5,10, 25, 50]" [sortField]="'idApplication'"
