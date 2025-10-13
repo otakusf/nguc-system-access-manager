@@ -29,6 +29,7 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { UnitAssignDTO } from '../../declarations/interfaces/DTOs/unitAssign.dto';
 import { LoadingFrogComponent } from "../../components/loading-frog/loading-frog/loading-frog.component";
 import * as XLSX from 'xlsx';
+import { NotificationService } from '../../services/notification/notification.service';
 
 @Component({
   selector: 'user-role-unit',
@@ -53,6 +54,7 @@ import * as XLSX from 'xlsx';
   templateUrl: './user-role-unit.component.html',
   styleUrl: './user-role-unit.component.scss'
 })
+
 export class UserRoleUnitComponent {
   @Input() idApplication?: number;
   applicationInfo?: ApplicationDTO;
@@ -64,8 +66,13 @@ export class UserRoleUnitComponent {
   unitsByRole: UnitAssignDTO[] = [];
   showConfirmationDialog: boolean = false;
   showSuccessDialog: boolean = false;
+
   users: UserWithAssignments[] = [];
   selectedUser?: UserWithAssignments;
+  selectedUsers: UserWithAssignments[] = [];
+
+
+
   @Output() dataEmitter = new EventEmitter<boolean>();
   allUnits: UnitDTO[] = [];
   roleUnitsMap?: { [roleId: number]: number[] };
@@ -75,11 +82,11 @@ export class UserRoleUnitComponent {
   constructor(
     private applicationService: ApplicationService,
     private userRoleUnitService: UserRoleUnitService,
-    private messageService: MessageService,
     private usersService: UsersService,
     private menuRoleService: MenuRoleService,
     private unitService: UnitService,
-    private roleService: RoleService
+    private roleService: RoleService,
+    private notificationService: NotificationService
   ) { }
 
   ngOnInit(): void {
@@ -108,12 +115,7 @@ export class UserRoleUnitComponent {
   fechAllRolesByApplication(): void {
     this.menuRoleService.findRolesByApplication(this.idApplication!).subscribe({
       next: (roles) => this.rolesDisponibles = roles,
-      error: () => this.messageService.add({
-        key: 'layout-toast',
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudieron obtener todos los roles.'
-      })
+      error: () => this.notificationService.error('Error', 'No se pudieron obtener todos los roles.')
     });
   }
 
@@ -123,13 +125,10 @@ export class UserRoleUnitComponent {
         this.allUnits = units;
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudieron obtener las unidades.'
-        });
+        this.notificationService.error('Error', 'No se pudieron obtener las unidades.');
       }
     });
   }
-
 
   onRolesSelected(): void {
     this.unitsByRole = [];
@@ -154,12 +153,7 @@ export class UserRoleUnitComponent {
     let trimmedEmail = this.email.trim();
 
     if (!trimmedEmail) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Correo requerido',
-        detail: 'Por favor, ingresa un correo electrónico o username válido'
-      });
+      this.notificationService.warn('Email requerido', 'Por favor, ingresa un correo electrónico.');
       return;
     }
 
@@ -168,12 +162,7 @@ export class UserRoleUnitComponent {
     }
 
     if (this.users.some(u => u.email.toLowerCase() === trimmedEmail.toLowerCase())) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'info',
-        summary: 'Usuario ya agregado',
-        detail: 'Este usuario ya está en la lista.'
-      });
+      this.notificationService.info('Usuario ya agregado', 'Este usuario ya está en la lista.');
       return;
     }
 
@@ -190,15 +179,10 @@ export class UserRoleUnitComponent {
         };
 
         if (!this.selectedRole) {
-          // this.users.push(extendedUser);
+
           this.users = [...this.users, extendedUser];
           this.loadingInfo = false;
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'success',
-            summary: 'Usuario encontrado',
-            detail: `Información cargada para ${user.displayName}`
-          });
+          this.notificationService.success('Usuario encontrado', `Información cargada para ${user.displayName}`);
           this.email = '';
           return;
         }
@@ -217,33 +201,18 @@ export class UserRoleUnitComponent {
 
               this.users.push(extendedUser);
               this.loadingInfo = false;
-              this.messageService.add({
-                key: 'layout-toast',
-                severity: 'success',
-                summary: 'Usuario encontrado',
-                detail: `Información cargada para ${user.displayName}`
-              });
+              this.notificationService.success('Usuario encontrado', `Información cargada para ${user.displayName}`);
               this.email = '';
             },
             error: () => {
               this.loadingInfo = false;
-              this.messageService.add({
-                key: 'layout-toast',
-                severity: 'error',
-                summary: 'Error',
-                detail: 'No se pudieron obtener las unidades del usuario.'
-              });
+              this.notificationService.error('Error', 'No se pudieron obtener las unidades asignadas al usuario.');
             }
           });
       },
       error: () => {
         this.loadingInfo = false;
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'No encontrado',
-          detail: 'No se pudo encontrar el usuario con el correo ingresado.'
-        });
+        this.notificationService.error('Usuario no encontrado', 'No se encontró un usuario con ese correo.');
       }
     });
   }
@@ -252,12 +221,7 @@ export class UserRoleUnitComponent {
     this.applicationService.getApplicationById(id).subscribe({
       next: (app) => this.applicationInfo = app,
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo obtener la información del aplicativo.'
-        });
+        this.notificationService.error('Error', 'No se pudo cargar la información de la aplicación.');
       }
     });
   }
@@ -272,12 +236,7 @@ export class UserRoleUnitComponent {
         this.selectedRole = null;
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudieron obtener los roles con unidades.'
-        });
+        this.notificationService.error('Error', 'No se pudieron obtener los roles.');
       }
     });
   }
@@ -323,12 +282,7 @@ export class UserRoleUnitComponent {
     const { email, idApplication, idUnit } = assignment;
 
     if (!email || !idApplication || idUnit === undefined) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'error',
-        summary: 'Datos incompletos',
-        detail: 'Faltan datos para eliminar la unidad.'
-      });
+      this.notificationService.error('Error', 'Faltan datos para eliminar la unidad.');
       return;
     }
 
@@ -341,157 +295,32 @@ export class UserRoleUnitComponent {
     });
   }
 
+
   saveChanges(): void {
     if (!this.selectedRole) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Rol requerido',
-        detail: 'Debes seleccionar un rol antes de guardar.'
-      });
-      return;
+      return this.notificationService.warn('Rol requerido', 'Debes seleccionar un rol antes de guardar.');
     }
 
-    const assignmentsToCreate: UserRoleUnitDTO[] = [];
-    const assignmentsToRemove: UserRoleUnitDTO[] = [];
-
-    const selectedUsers = this.selectedUser ? [this.selectedUser] : [];
-
-    if (selectedUsers.length === 0) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Sin usuarios',
-        detail: 'Debes tener al menos un usuario cargado en la tabla.'
-      });
-      return;
+    if (!this.selectedUsers || this.selectedUsers.length === 0) {
+      return this.notificationService.warn('Sin usuarios', 'Debes seleccionar al menos un usuario en la tabla.');
     }
 
-    selectedUsers.forEach(user => {
-      let nuevas = user.unidadesSeleccionadas ?? [];
-      const antiguas = user.unidadesAsignadas ?? [];
+    const { toCreate, toRemove } = this.buildAssignments(this.selectedUsers);
 
-
-      // if (nuevas.length === 0) {
-      //   nuevas = [0];
-      // }
-
-      nuevas.forEach(unitId => {
-        if (!antiguas.includes(unitId)) {
-          assignmentsToCreate.push({
-            email: user.email,
-            idApplication: this.idApplication!,
-            idRole: this.selectedRole!.idRole!,
-            idUnit: unitId,
-            tipoAplicacion: 'WEB'
-          });
-        }
-      });
-
-      antiguas.forEach(unitId => {
-        if (!nuevas.includes(unitId)) {
-          assignmentsToRemove.push({
-            email: user.email,
-            idApplication: this.idApplication!,
-            idRole: this.selectedRole!.idRole!,
-            idUnit: unitId,
-            tipoAplicacion: 'WEB'
-          });
-        }
-      });
-    });
-    if (assignmentsToCreate.length === 0 && assignmentsToRemove.length === 0) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'info',
-        summary: 'Sin cambios',
-        detail: 'No se detectaron cambios en las asignaciones.'
-      });
-      return;
-    }
-    if (assignmentsToCreate.length > 0 || assignmentsToRemove.length > 0) {
-      this.loadingInfo = true;
+    if (toCreate.length === 0 && toRemove.length === 0) {
+      return this.notificationService.info('Sin cambios', 'No se detectaron cambios en las asignaciones.');
     }
 
-    if (assignmentsToCreate.length > 0) {
-      this.userRoleUnitService.bulkCreateNoValidation(assignmentsToCreate).subscribe({
-        next: () => {
-          selectedUsers.forEach(user => {
-            const nuevasIds = assignmentsToCreate
-              .filter(a => a.email === user.email)
-              .map(a => a.idUnit);
+    this.loadingInfo = true;
 
-            user.unidadesAsignadas = [...new Set([...user.unidadesAsignadas, ...nuevasIds])];
-            user.unidadesSeleccionadas = [...new Set([...(user.unidadesSeleccionadas ?? []), ...nuevasIds])];
-
-            if (!user.roleUnitsMap) user.roleUnitsMap = {};
-            if (!user.roleUnitsMap[this.selectedRole!.idRole!]) {
-              user.roleUnitsMap[this.selectedRole!.idRole!] = [];
-            }
-            user.roleUnitsMap[this.selectedRole!.idRole!] = [
-              ...new Set([...user.roleUnitsMap[this.selectedRole!.idRole!], ...nuevasIds])
-            ];
-          });
-
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'success',
-            summary: 'Éxito',
-            detail: 'Cambios guardados exitosamente.'
-          });
-          this.loadingInfo = false;
-        },
-        error: () => {
-          this.messageService.add({
-            key: 'layout-toast',
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Error al guardar asignaciones.'
-          });
-          this.loadingInfo = false;
-        }
-      });
+    if (toCreate.length > 0) {
+      this.createAssignments(toCreate, this.selectedUsers);
     }
 
-    if (assignmentsToRemove.length > 0) {
-      assignmentsToRemove.forEach(assignment => {
-        this.removeOnlyUnit(assignment, false);
-      });
-
-      selectedUsers.forEach(user => {
-        const eliminadas = assignmentsToRemove
-          .filter(a => a.email === user.email)
-          .map(a => a.idUnit);
-
-        user.unidadesAsignadas = user.unidadesAsignadas.filter(u => !eliminadas.includes(u));
-        user.unidadesSeleccionadas = (user.unidadesSeleccionadas ?? []).filter(u => !eliminadas.includes(u));
-
-        if (user.roleUnitsMap?.[this.selectedRole!.idRole!]) {
-          user.roleUnitsMap[this.selectedRole!.idRole!] =
-            user.roleUnitsMap[this.selectedRole!.idRole!].filter(u => !eliminadas.includes(u));
-        }
-      });
-
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'success',
-        summary: 'Éxito',
-        detail: 'Asignaciones eliminadas exitosamente.'
-      });
-      this.loadingInfo = false;
-    }
-
-    if (assignmentsToCreate.length === 0 && assignmentsToRemove.length === 0) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Sin cambios',
-        detail: 'Debes seleccionar o deseleccionar al menos una unidad para guardar.'
-      });
+    if (toRemove.length > 0) {
+      this.removeAssignments(toRemove, this.selectedUsers);
     }
   }
-
-
 
   goHome(): void {
     this.dataEmitter.emit(false);
@@ -499,21 +328,10 @@ export class UserRoleUnitComponent {
 
   confirmRoleAssignment(): void {
     if (!this.selectedRole || this.unitsByRole.length === 0) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Datos incompletos',
-        detail: 'Por favor, selecciona un rol y asegúrate de que haya unidades asociadas.'
-      });
+      this.notificationService.warn('Rol y unidades requeridos', 'Por favor, selecciona un rol y asegúrate de que haya unidades asociadas.');
       return;
     }
-
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'success',
-      summary: 'Asignación confirmada',
-      detail: `Rol ${this.selectedRole.nombre} asignado con éxito.`
-    });
+    this.notificationService.success('Asignación confirmada', `Rol ${this.selectedRole.nombre} asignado con éxito.`);
   }
 
 
@@ -556,12 +374,7 @@ export class UserRoleUnitComponent {
       );
 
       if (uniqueEmails.length === 0) {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'warn',
-          summary: 'Sin nuevos correos',
-          detail: 'No se encontraron correos nuevos en el archivo.'
-        });
+        this.notificationService.warn('Sin nuevos correos', 'No se encontraron correos nuevos en el archivo.');
         return;
       }
 
@@ -582,20 +395,6 @@ export class UserRoleUnitComponent {
           }
         }
         const baseAssignments = this.selectedRole ? [0] : [];
-        // this.users.push({
-        //   email,
-        //   displayName,
-        //   recoveryEmail: '',
-        //   telephoneNumber: '',
-        //   enabled: true,
-        //   bannerId: '',
-        //   asignado: this.selectedRole !== null,
-        //   unidadesAsignadas: baseAssignments,
-        //   unidadesSeleccionadas: [...baseAssignments],
-        //   roleUnitsMap: this.selectedRole
-        //     ? { [this.selectedRole.idRole!]: [...baseAssignments] }
-        //     : {}
-        // });
         this.users = [
           ...this.users,
           {
@@ -615,12 +414,7 @@ export class UserRoleUnitComponent {
         ];
       });
 
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'success',
-        summary: 'Usuarios cargados',
-        detail: `${uniqueEmails.length} usuarios agregados a la lista.`
-      });
+      this.notificationService.success('Archivo procesado', `Se agregaron ${uniqueEmails.length} usuarios.`);
     };
 
     if (extension === 'csv') {
@@ -630,12 +424,98 @@ export class UserRoleUnitComponent {
     }
   }
 
-
   removeUser(index: number): void {
     this.users.splice(index, 1);
     if (this.selectedUser && this.selectedUser === this.users[index]) {
       this.selectedUser = undefined;
     }
+  }
+
+  userHasRoleFor(user: UserWithAssignments, role: RoleDTO): boolean {
+    if (!user.roleUnitsMap) return false;
+    const assignedUnits = user.roleUnitsMap[role.idRole] || [];
+    return assignedUnits.length > 0;
+  }
+
+
+  //Helpers
+
+  private buildAssignments(users: UserWithAssignments[]) {
+    const toCreate: UserRoleUnitDTO[] = [];
+    const toRemove: UserRoleUnitDTO[] = [];
+
+    users.forEach(user => {
+      const nuevas = user.unidadesSeleccionadas ?? [];
+      const antiguas = user.unidadesAsignadas ?? [];
+
+      nuevas.forEach(unitId => {
+        if (!antiguas.includes(unitId)) {
+          toCreate.push(this.buildAssignment(user.email, unitId));
+        }
+      });
+
+      antiguas.forEach(unitId => {
+        if (!nuevas.includes(unitId)) {
+          toRemove.push(this.buildAssignment(user.email, unitId));
+        }
+      });
+    });
+
+    return { toCreate, toRemove };
+  }
+
+  private buildAssignment(email: string, unitId: number): UserRoleUnitDTO {
+    return {
+      email,
+      idApplication: this.idApplication!,
+      idRole: this.selectedRole!.idRole!,
+      idUnit: unitId,
+      tipoAplicacion: 'WEB'
+    };
+  }
+
+  private createAssignments(toCreate: UserRoleUnitDTO[], users: UserWithAssignments[]): void {
+    this.userRoleUnitService.bulkCreateNoValidation(toCreate).subscribe({
+      next: () => {
+        users.forEach(user => {
+          const nuevasIds = toCreate.filter(a => a.email === user.email).map(a => a.idUnit);
+
+          user.unidadesAsignadas = [...new Set([...user.unidadesAsignadas, ...nuevasIds])];
+          user.unidadesSeleccionadas = [...new Set([...(user.unidadesSeleccionadas ?? []), ...nuevasIds])];
+
+          if (!user.roleUnitsMap) user.roleUnitsMap = {};
+          user.roleUnitsMap[this.selectedRole!.idRole!] = [
+            ...new Set([...(user.roleUnitsMap[this.selectedRole!.idRole!] ?? []), ...nuevasIds])
+          ];
+        });
+
+        this.notificationService.success('Éxito', 'Cambios guardados exitosamente.');
+        this.loadingInfo = false;
+      },
+      error: () => {
+        this.notificationService.error('Error', 'Error al guardar asignaciones.');
+        this.loadingInfo = false;
+      }
+    });
+  }
+
+  private removeAssignments(toRemove: UserRoleUnitDTO[], users: UserWithAssignments[]): void {
+    toRemove.forEach(assignment => this.removeOnlyUnit(assignment, false));
+
+    users.forEach(user => {
+      const eliminadas = toRemove.filter(a => a.email === user.email).map(a => a.idUnit);
+
+      user.unidadesAsignadas = user.unidadesAsignadas.filter(u => !eliminadas.includes(u));
+      user.unidadesSeleccionadas = (user.unidadesSeleccionadas ?? []).filter(u => !eliminadas.includes(u));
+
+      if (user.roleUnitsMap?.[this.selectedRole!.idRole!]) {
+        user.roleUnitsMap[this.selectedRole!.idRole!] =
+          user.roleUnitsMap[this.selectedRole!.idRole!].filter(u => !eliminadas.includes(u));
+      }
+    });
+
+    this.notificationService.success('Éxito', 'Asignaciones eliminadas exitosamente.');
+    this.loadingInfo = false;
   }
 
 }

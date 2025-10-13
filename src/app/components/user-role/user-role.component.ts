@@ -23,11 +23,10 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { UserDTO } from '../../declarations/interfaces/DTOs/user.dto';
 import { UserRoleUnitService } from '../../services/user-role-unit/user-role-unit.service';
-import { MessageService } from 'primeng/api';
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { RoleService } from '../../services/role/role.service';
 import { PanelModule } from 'primeng/panel';
-import { AuthService } from '../../services/auth/auth.service';
+import { NotificationService } from '../../services/notification/notification.service';
 
 @Component({
   selector: 'user-role',
@@ -69,7 +68,7 @@ export class UserRoleComponent {
 
   constructor(
     private userRoleUnitService: UserRoleUnitService,
-    private messageService: MessageService,
+    private notificationService: NotificationService,
     private roleService: RoleService,
   ) { }
 
@@ -92,22 +91,16 @@ export class UserRoleComponent {
     this.userRoleUnitService.getEmailsByApplicationAndRole(this.idApplication, this.idRole).subscribe({
       next: (correos) => {
         if (!correos || correos.length === 0) {
-          this.messageService.add({
-            key: 'layout-toast', severity: 'warn', summary: 'Sin correos', detail: 'No existen correos asignados a este rol.'
-          });
+          this.notificationService.warn('Sin correos', 'No existen correos asignados a este rol.');
           this.user.set([]);
         } else {
           this.user.set(correos.map(email => ({ email } as UserDTO)));
-          this.messageService.add({
-            key: 'layout-toast', severity: 'success', summary: 'Correos cargados', detail: `Se encontraron ${correos.length} correo(s).`
-          });
+          this.notificationService.success('Correos cargados', `Se encontraron ${correos.length} correo(s).`);
         }
       },
       error: (error) => {
         console.error('Error al obtener correos:', error);
-        this.messageService.add({
-          key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'Error al obtener correos asignados.'
-        });
+        this.notificationService.error('Error', 'No se pudieron cargar los correos.');
       }
     });
   }
@@ -118,12 +111,7 @@ export class UserRoleComponent {
         this.roleInfo = role;
       },
       error: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo obtener la información del rol.'
-        });
+        this.notificationService.error('Error', 'No se pudo cargar la información del rol.');
       }
     });
   }

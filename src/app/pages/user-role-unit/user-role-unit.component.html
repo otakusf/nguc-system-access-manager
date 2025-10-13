@@ -45,37 +45,39 @@
 <p-panel header="Información del Usuario" styleClass="mt-3">
 
   <p-table [value]="users" [rows]="10" [paginator]="true" [totalRecords]="users.length" [showCurrentPageReport]="true"
-    [rowsPerPageOptions]="[10,20,50]"
-    [responsiveLayout]="'scroll'"
+    [rowsPerPageOptions]="[10,20,50]" [responsiveLayout]="'scroll'"
     [globalFilterFields]="['displayName','email','recoveryEmail','telephoneNumber','bannerId']"
-    [(selection)]="selectedUser" [selectionMode]="'single'">
+    [(selection)]="selectedUsers" [selectionMode]="'multiple'">
 
     <ng-template pTemplate="header">
 
       <tr>
         <th>Nombre</th>
         <th>Email</th>
-        <th>Email Recuperación</th>
-        <th>Teléfono</th>
-        <th>Habilitado</th>
         <th>Banner ID</th>
+        <th>Rol asignado</th> 
         <th>Acciones</th>
       </tr>
 
     </ng-template>
 
     <ng-template pTemplate="body" let-u let-rowIndex="rowIndex">
-      <tr [pSelectableRow]="u">
+      <tr [pSelectableRow]="u" (click)="onUserSelect(u)">
         <td>{{ u.displayName }}</td>
         <td>
           <p-tag icon="pi pi-envelope" severity="info" [value]="u.email"></p-tag>
         </td>
-        <td>
-          <p-tag icon="pi pi-envelope" severity="info" [value]="u.recoveryEmail"></p-tag>
-        </td>
-        <td>{{ u.telephoneNumber || '-' }}</td>
-        <td>{{ u.enabled ? 'Sí' : 'No' }}</td>
         <td>{{ u.bannerId || '-' }}</td>
+
+        <td>
+        <ng-container *ngIf="selectedRole">
+          <span class="text-green-600 font-bold"
+                *ngIf="userHasRoleFor(u, selectedRole)">Sí</span>
+          <span class="text-red-500"
+                *ngIf="!userHasRoleFor(u, selectedRole)">No</span>
+        </ng-container>
+      </td>
+
         <td class="text-center">
           <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="removeUser(rowIndex)" />
         </td>
@@ -103,18 +105,6 @@
 
 
     <div class="flex-grow">
-      <div *ngIf="selectedRole">
-        <div>
-          <strong>Rol asignado:  </strong>
-          <ng-container *ngIf="selectedUser as user">
-            <span class="text-green-600 font-bold ml-1"
-              *ngIf="(user.roleUnitsMap?.[selectedRole?.idRole!] ?? []).length > 0">SÍ</span>
-            <span class="text-red-500" *ngIf="(user.roleUnitsMap?.[selectedRole?.idRole!] ?? []).length === 0">NO</span>
-          </ng-container>
-          <span *ngIf="!selectedUser" class="text-gray-400 italic">
-          </span>
-        </div>
-      </div>
 
       <p-panel header="Lista de Unidades" styleClass="mt-3">
         <h4 class="font-semibold mt-4 mb-2 text-blue-700">

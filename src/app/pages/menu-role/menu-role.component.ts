@@ -29,6 +29,7 @@ import { ApplicationsMenusComponent } from '../../components/applications-menus/
 import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MenuRoleService } from '../../services/menu-role/menu-role.service';
+import { NotificationService } from '../../services/notification/notification.service';
 
 
 @Component({
@@ -74,8 +75,8 @@ export class MenuRoleComponent {
   constructor(
     private roleService: RoleService,
     private menuRoleService: MenuRoleService,
-    private messageService: MessageService,
     private confirmationService: ConfirmationService,
+    private notificationService: NotificationService,
 
     private router: Router) { }
 
@@ -98,12 +99,12 @@ export class MenuRoleComponent {
     this.roleService.createRole(role).subscribe({
       next: (response) => {
         console.log('Aplicación creada:', response);
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol creado correctamente.' });
+        this.notificationService.success('Éxito', 'Rol creado correctamente.');
         this.loadRoles();
       },
       error: (error) => {
         console.error('Error al crear el Rol:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo crear el Rol.' });
+        this.notificationService.error('Error', 'No se pudo crear el Rol.');
       }
     });
   }
@@ -112,12 +113,12 @@ export class MenuRoleComponent {
     this.roleService.updateRole(role.idRole, role).subscribe({
       next: (response) => {
         console.log('Rol actualizado:', response);
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol actualizado correctamente.' });
+        this.notificationService.success('Éxito', 'Rol actualizado correctamente.');
         this.loadRoles();
       },
       error: (error) => {
         console.error('Error al actualizar el Rol:', error);
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'No se pudo actualizar el Rol.' });
+        this.notificationService.error('Error', 'No se pudo actualizar el Rol.');
       }
     });
   }
@@ -129,7 +130,7 @@ export class MenuRoleComponent {
         this.roles.set([...roles]);
       },
       error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al cargar los roles' });
+        this.notificationService.error('Error', 'Error al cargar los roles');
       }
     });
   }
@@ -166,12 +167,7 @@ export class MenuRoleComponent {
         this.visible = true;
       },
       reject: () => {
-        this.messageService.add({
-          key: 'layout-toast',
-          severity: 'info',
-          summary: 'Cancelado',
-          detail: 'La edición fue cancelada'
-        });
+        this.notificationService.info('info', 'Edición cancelada');
       }
     });
   }
@@ -180,11 +176,11 @@ export class MenuRoleComponent {
   deleteRole(idRole: number) {
     this.roleService.deleteRole(idRole).subscribe({
       next: () => {
-        this.messageService.add({ key: 'layout-toast', severity: 'success', summary: 'Éxito', detail: 'Rol eliminado correctamente' });
+        this.notificationService.success('Éxito', 'Rol eliminado correctamente');
         this.loadRoles();
       },
       error: (error) => {
-        this.messageService.add({ key: 'layout-toast', severity: 'error', summary: 'Error', detail: 'Error al eliminar el rol' });
+        this.notificationService.error('Error', 'Error al eliminar el rol');
       }
     });
   }
@@ -192,12 +188,7 @@ export class MenuRoleComponent {
 
   goBackToApplications(): void {
     this.router.navigate(['/application']);
-    this.messageService.add({
-      key: 'layout-toast',
-      severity: 'info',
-      summary: 'Información',
-      detail: 'Volviendo a la lista de aplicaciones.'
-    });
+    this.notificationService.info('Información', 'Volviendo a la lista de aplicaciones.');
   }
 
   receiveDataUnit(data: any): void {
@@ -208,12 +199,7 @@ export class MenuRoleComponent {
   onViewMenus(): void {
     const role = this.selectedRole();
     if (!role || !role.idRole) {
-      this.messageService.add({
-        key: 'layout-toast',
-        severity: 'warn',
-        summary: 'Advertencia',
-        detail: 'Debe seleccionar un rol válido.'
-      });
+      this.notificationService.warn('Advertencia', 'Debe seleccionar un rol válido.');
       return;
     }
 
@@ -225,7 +211,7 @@ export class MenuRoleComponent {
 
   onViewRoles() {
     this.router.navigate(['/role']);
-    this.messageService.add({ key: 'layout-toast', severity: 'info', summary: 'Información', detail: 'Volviendo a la lista de roles.' });
+    this.notificationService.info('Información', 'Volviendo a la lista de roles.');
   }
 
   confirmDelete(role: RoleDTO): void {
@@ -243,11 +229,7 @@ export class MenuRoleComponent {
             this.deleteRole(role.idRole);
           },
           reject: () => {
-            this.messageService.add({
-              severity: 'info',
-              summary: 'Información',
-              detail: 'Eliminación cancelada'
-            });
+            this.notificationService.info('info', 'Eliminación cancelada');
           }
         });
       } else {
@@ -265,11 +247,7 @@ export class MenuRoleComponent {
       }
     },
     error: () => {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo verificar si el rol tiene menús asociados.'
-      });
+      this.notificationService.error('Error', 'No se pudo verificar si el rol tiene menús asociados.');
     }
   });
 }
@@ -280,7 +258,7 @@ export class MenuRoleComponent {
     if (this.roleEdit() && this.roleEdit().idRole && this.roleEdit().idRole !== 0) {
       return 'Edición de Rol';
     } else {
-      return 'Creación de Rol';
+      return 'Agregrar Rol';
     }
   }
 }
