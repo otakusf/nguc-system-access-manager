@@ -3,13 +3,7 @@ import { environment } from '../../../environments/environment';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { catchError, Observable, throwError } from 'rxjs';
 import { UserRoleUnitDTO } from '../../declarations/interfaces/DTOs/userRoleUnit.dto';
-import { RoleDTO } from '../../declarations/dto/RoleDTO';
-import { ApplicationDTO } from '../../declarations/interfaces/DTOs/application.dto';
-import { Role } from '../../declarations/interfaces/models/role';
 import { UserDTO } from '../../declarations/interfaces/DTOs/user.dto';
-import { Unit } from '../../declarations/interfaces/models/unit';
-import { MenuDTO } from '../../declarations/interfaces/DTOs/menu.dto';
-import { UserRoleUnitRequestDTO } from '../../declarations/interfaces/DTOs/userRoleUnitRequest.dto';
 import { ApplicationAssignmentsDTO } from '../../declarations/interfaces/DTOs/applicationAssignments.dto';
 import { UnitDTO } from '../../declarations/interfaces/DTOs/unit.dto';
 
@@ -57,12 +51,6 @@ export class UserRoleUnitService {
     return this.http.delete<string>(`${this.baseUrl}/deleteById/${id}`, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error eliminando user role unit')));
   }
-
-  // findRolesByApp(idApplication: number): Observable<RoleDTO[]> {
-  //   return this.http.get<RoleDTO[]>(`${this.baseUrl}/findRolesByIdApplication/${idApplication}`, { headers: this.headers })
-  //     .pipe(catchError(error => this.handleError(error, 'Error obteniendo roles por aplicación')));
-  // }
-
   removeRoleAssignment(email: string, idApplication: number, idUnit: number, idRole?: number): Observable<string> {
     let params = new HttpParams()
       .set('email', email)

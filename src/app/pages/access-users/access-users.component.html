@@ -54,7 +54,8 @@
 
       <div class="flex items-center gap-1">
         <p-button (onClick)="onNewSystem()" label="Agregar Sistema" icon="pi pi-plus"></p-button>
-        <p-button (onClick)="onNewUnit()" label="Agregar Unidad" icon="pi pi-plus"></p-button>
+        <!-- <p-button (onClick)="onNewUnit()" label="Agregar Unidad" icon="pi pi-plus"></p-button>
+         NO SE PERMITE LA CREACIÓN DE UNIDADES -->
         <p-button (onClick)="goHome()" label="Regresar" icon="pi pi-arrow-left"></p-button>
       </div>
     </div>
@@ -109,16 +110,9 @@
         <div class="flex items-center gap-2">
           {{ assignment.nombreRol }}
           <p-button class="ml-auto" [rounded]="true" [text]="true" (onClick)="onViewMenus(assignment)"
-            pTooltip="Ver menús">
+            pTooltip="Ver menús"  tooltipPosition="top">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">visibility</span>
-            </ng-template>
-          </p-button>
-
-          <p-button [rounded]="true" [text]="true" (onClick)="confirmDeleteRole(assignment)"
-            pTooltip="Eliminar Asignación" tooltipPosition="top">
-            <ng-template #icon>
-              <span class="material-icons material-symbols-outlined">delete</span>
             </ng-template>
           </p-button>
         </div>
@@ -127,8 +121,8 @@
       <td>
         <div class="flex items-center justify-between w-full">
           <span>{{ assignment.nombreUnidad }}</span>
-          <p-button [rounded]="true" [text]="true" (onClick)="confirmDeleteUnit(assignment)"
-            pTooltip="Eliminar Unidad" tooltipPosition="top">
+          <p-button [rounded]="true" [text]="true" (onClick)="confirmDeleteRole(assignment)"
+            pTooltip="Eliminar Asignación" tooltipPosition="left">
             <ng-template #icon>
               <span class="material-icons material-symbols-outlined">delete</span>
             </ng-template>
