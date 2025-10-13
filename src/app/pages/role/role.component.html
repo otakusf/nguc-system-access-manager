@@ -13,7 +13,7 @@
     </div>
 </p-panel>
 
-<p-table [value]="assignRole()" [rows]="5" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
+<p-table [value]="assignRole()" [rows]="10" [paginator]="true" [selectionMode]="'single'" [(selection)]="selectedRole"
     [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }" #dt
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
     [globalFilterFields]="['nombreRol','descripcionRol']" [rowsPerPageOptions]="[5,10,25,50]" styleClass="mt-3">
