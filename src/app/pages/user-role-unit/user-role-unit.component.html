@@ -32,33 +32,44 @@
         (onClick)="fetchAssignmentsByEmail()" maxlength="50" pTooltip="Buscar usuario" />
     </div>
 
-    <!-- <div class="flex items-center">
+    <div class="flex items-center">
       <label for="excelUpload" class="p-button p-button-outlined p-button-sm cursor-pointer">
         <i class="pi pi-upload mr-2"></i> Importar archivo
       </label>
       <input id="excelUpload" type="file" (change)="handleFileUpload($event)" accept=".xlsx,.csv" hidden />
-    </div> -->
+    </div>
 
   </div>
 </p-fieldset>
 
-<p-panel header="Información del Usuario" styleClass="mt-3">
+<p-panel styleClass="mt-3">
+  <ng-template pTemplate="header">
+    <div class="flex justify-between items-center w-full">
+      <span class="text-lg font-semibold">Información del Usuario</span>
+      <div class="flex gap-2">
+        <p-button label="Seleccionar todos" icon="pi pi-check-square" (onClick)="selectAllUsers()" size="small"
+          severity="primary">
+        </p-button>
+
+        <p-button label="Deseleccionar" icon="pi pi-times" (onClick)="deselectAllUsers()" size="small"
+          severity="secondary">
+        </p-button>
+      </div>
+    </div>
+  </ng-template>
 
   <p-table [value]="users" [rows]="10" [paginator]="true" [totalRecords]="users.length" [showCurrentPageReport]="true"
     [rowsPerPageOptions]="[10,20,50]" [responsiveLayout]="'scroll'"
     [globalFilterFields]="['displayName','email','recoveryEmail','telephoneNumber','bannerId']"
     [(selection)]="selectedUsers" [selectionMode]="'multiple'">
-
     <ng-template pTemplate="header">
-
       <tr>
         <th>Nombre</th>
         <th>Email</th>
         <th>Banner ID</th>
-        <th>Rol asignado</th> 
+        <th>Rol asignado</th>
         <th>Acciones</th>
       </tr>
-
     </ng-template>
 
     <ng-template pTemplate="body" let-u let-rowIndex="rowIndex">
@@ -70,13 +81,11 @@
         <td>{{ u.bannerId || '-' }}</td>
 
         <td>
-        <ng-container *ngIf="selectedRole">
-          <span class="text-green-600 font-bold"
-                *ngIf="userHasRoleFor(u, selectedRole)">Sí</span>
-          <span class="text-red-500"
-                *ngIf="!userHasRoleFor(u, selectedRole)">No</span>
-        </ng-container>
-      </td>
+          <ng-container *ngIf="selectedRole">
+            <span class="text-green-600 font-bold" *ngIf="userHasRoleFor(u, selectedRole)">Sí</span>
+            <span class="text-red-500" *ngIf="!userHasRoleFor(u, selectedRole)">No</span>
+          </ng-container>
+        </td>
 
         <td class="text-center">
           <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="removeUser(rowIndex)" />
@@ -94,12 +103,12 @@
       <ul class="list-none p-0 m-0">
 
         <li *ngFor="let role of rolesDisponibles" (click)="onSelectRole(role)" [ngClass]="{
-      'bg-green-600 text-white': selectedRole?.idRole === role.idRole && userHasRole(role),
-      'bg-blue-600 text-white': selectedRole?.idRole === role.idRole && !userHasRole(role),
-      'cursor-pointer p-2 hover:bg-blue-100': true
-    }">
+    'bg-blue-600 text-white': selectedRole?.idRole === role.idRole,
+    'cursor-pointer p-2 hover:bg-blue-100': true
+  }">
           {{ role.nombre }}
         </li>
+
       </ul>
     </div>
 
