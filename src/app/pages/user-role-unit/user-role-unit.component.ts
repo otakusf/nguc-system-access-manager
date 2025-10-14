@@ -231,7 +231,11 @@ export class UserRoleUnitComponent {
       next: (roles) => {
         this.rolesDisponibles = roles;
 
-        this.selectedRole = null;
+        if (this.rolesDisponibles.length > 0) {
+          this.selectedRole = this.rolesDisponibles[0];
+          this.onSelectRole(this.selectedRole);
+        }
+        // this.selectedRole = null;
       },
       error: () => {
         this.notificationService.error('Error', 'No se pudieron obtener los roles.');
@@ -412,7 +416,7 @@ export class UserRoleUnitComponent {
       const jsonData: any[] = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
       const possibleKeys = [
-        'Correo'
+        'Correo', 'correo', 'Email', 'email', 'email_institucional', 'correo_institucional'
       ];
       const rawEmails: string[] = [];
 
@@ -443,11 +447,10 @@ export class UserRoleUnitComponent {
         let displayName = '';
 
         if (row) {
-          const nombre = row['Nombres'] ||'';
-          
-
-          if (nombre) {
-            displayName = `${nombre}`.trim();
+          const nombres = row['Nombres'] || row['nombres'] || row['Nombre'] || row['nombre'] || '';
+          const apellidos = row['Apellidos'] || row['apellidos'] || row['Apellido'] || row['apellido'] || '';
+          if (nombres || apellidos) {
+            displayName = `${nombres} ${apellidos}`.trim().replace(/\s+/g, ' ');
           }
         }
         const baseAssignments = this.selectedRole ? [0] : [];
@@ -488,6 +491,14 @@ export class UserRoleUnitComponent {
     if (!user.roleUnitsMap) return false;
     const assignedUnits = user.roleUnitsMap[role.idRole] || [];
     return assignedUnits.length > 0;
+  }
+
+  selectAllUsers(): void {
+    this.selectedUsers = [...this.users];
+  }
+
+  deselectAllUsers(): void {
+    this.selectedUsers = [];
   }
 
 
