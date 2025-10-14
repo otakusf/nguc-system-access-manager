@@ -250,13 +250,13 @@ export class AssignMenuComponent {
     }
 
     if (menusToAssign.length === 0 && menusToRemove.length === 0) {
-      this.notificationService.show('info', 'Info', 'No changes to apply.');
+      this.notificationService.show('info', 'Info', 'No hay cambios para guardar.');
     }
   }
 
   goMenuRole() {
     this.router.navigate(['/role', this.idApplication]);
-    this.notificationService.show('info', 'Info', 'Returning to role list.');
+    this.notificationService.show('info', 'Info', 'Volviendo a la lista de roles.');
   }
 
   onToggleMenu(menu: MenuDTO): void {
@@ -316,8 +316,4 @@ export class AssignMenuComponent {
     const parent = this.availableMenus().find(m => m.idMenu === menu.idPadre);
     return !(parent?.checked);
   }
-
-
-
-
 }

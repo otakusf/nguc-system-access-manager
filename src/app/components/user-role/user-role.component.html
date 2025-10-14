@@ -12,7 +12,7 @@
     </div>
 </p-panel>
 
-<p-table [value]="user()" [rows]="5" [paginator]="true" [showCurrentPageReport]="true"
+<p-table [value]="user()" [rows]="10" [paginator]="true" [showCurrentPageReport]="true"
     [tableStyle]="{ 'min-width': '50rem' }" #dt
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entradas"
     [globalFilterFields]="['nombre','descripcion']" [rowsPerPageOptions]="[5,10,25,50]" styleClass="mt-3">

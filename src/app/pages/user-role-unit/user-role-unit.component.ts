@@ -16,7 +16,7 @@ import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 import { UserRoleUnitDTO } from '../../declarations/interfaces/DTOs/userRoleUnit.dto';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
 import { UserWithAssignments } from '../../declarations/interfaces/DTOs/UserWithAssignments';
 import { TagModule } from 'primeng/tag';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -103,11 +103,9 @@ export class UserRoleUnitComponent {
 
     if (this.selectedRole) {
       const assigned = user.roleUnitsMap?.[this.selectedRole.idRole!] ?? [];
-      if (assigned.length > 0) {
-        user.unidadesSeleccionadas = [...assigned];
-      } else {
-        user.unidadesSeleccionadas = [];
-      }
+
+      user.unidadesSeleccionadas = [...assigned];
+      user.unidadesAsignadas = [...assigned];
     }
   }
 
@@ -241,6 +239,7 @@ export class UserRoleUnitComponent {
     });
   }
 
+
   onSelectRole(role: RoleDTO): void {
     this.selectedRole = role;
 
@@ -254,12 +253,20 @@ export class UserRoleUnitComponent {
 
           if (assignedIds.length > 0) {
             user.roleUnitsMap[role.idRole!] = assignedIds;
-            user.unidadesAsignadas = [...assignedIds];
-            user.unidadesSeleccionadas = [...assignedIds];
+
+            if (!user.unidadesAsignadas || user.unidadesAsignadas.length === 0) {
+              user.unidadesAsignadas = [...assignedIds];
+            }
+
+            if (!user.unidadesSeleccionadas || user.unidadesSeleccionadas.length === 0) {
+              user.unidadesSeleccionadas = [...assignedIds];
+            }
           } else {
             user.roleUnitsMap[role.idRole!] = [];
-            user.unidadesAsignadas = [];
-            user.unidadesSeleccionadas = [0];
+
+            if (!user.unidadesSeleccionadas) {
+              user.unidadesSeleccionadas = [];
+            }
           }
 
           user.asignado = user.unidadesSeleccionadas.length > 0;
@@ -295,7 +302,6 @@ export class UserRoleUnitComponent {
     });
   }
 
-
   saveChanges(): void {
     if (!this.selectedRole) {
       return this.notificationService.warn('Rol requerido', 'Debes seleccionar un rol antes de guardar.');
@@ -305,6 +311,19 @@ export class UserRoleUnitComponent {
       return this.notificationService.warn('Sin usuarios', 'Debes seleccionar al menos un usuario en la tabla.');
     }
 
+    const unidadesAplicar = this.selectedUser?.unidadesSeleccionadas ?? [];
+
+    if (unidadesAplicar.length === 0) {
+      return this.notificationService.warn(
+        'Sin unidades',
+        'Debes seleccionar al menos una unidad para asignar.'
+      );
+    }
+
+    this.selectedUsers.forEach(user => {
+      user.unidadesSeleccionadas = [...unidadesAplicar];
+    });
+
     const { toCreate, toRemove } = this.buildAssignments(this.selectedUsers);
 
     if (toCreate.length === 0 && toRemove.length === 0) {
@@ -313,14 +332,49 @@ export class UserRoleUnitComponent {
 
     this.loadingInfo = true;
 
+    const observables: Observable<any>[] = [];
+
     if (toCreate.length > 0) {
-      this.createAssignments(toCreate, this.selectedUsers);
+      observables.push(this.userRoleUnitService.bulkCreateNoValidation(toCreate));
     }
 
     if (toRemove.length > 0) {
-      this.removeAssignments(toRemove, this.selectedUsers);
+      toRemove.forEach(assignment => {
+        observables.push(
+          this.userRoleUnitService.removeRoleAssignment(
+            assignment.email,
+            assignment.idApplication,
+            assignment.idUnit
+          )
+        );
+      });
     }
+
+    forkJoin(observables).subscribe({
+      next: () => {
+
+        this.selectedUsers.forEach(user => {
+          user.roleUnitsMap ??= {};
+          user.roleUnitsMap[this.selectedRole!.idRole!] = [...unidadesAplicar];
+          user.unidadesAsignadas = [...unidadesAplicar];
+        });
+
+        const mensaje = this.selectedUsers.length === 1
+          ? 'Cambios guardados exitosamente.'
+          : `Cambios guardados para ${this.selectedUsers.length} usuarios.`;
+
+        this.notificationService.success('Éxito', mensaje);
+        this.loadingInfo = false;
+        this.selectedUsers = [];
+        this.selectedUser = undefined;
+      },
+      error: () => {
+        this.notificationService.error('Error', 'Error al guardar las asignaciones.');
+        this.loadingInfo = false;
+      }
+    });
   }
+
 
   goHome(): void {
     this.dataEmitter.emit(false);
@@ -357,7 +411,9 @@ export class UserRoleUnitComponent {
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const jsonData: any[] = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
-      const possibleKeys = ['email', 'correo', 'correo electrónico', 'mail', 'email_institucional'];
+      const possibleKeys = [
+        'Correo'
+      ];
       const rawEmails: string[] = [];
 
       jsonData.forEach(row => {
@@ -387,11 +443,11 @@ export class UserRoleUnitComponent {
         let displayName = '';
 
         if (row) {
-          const nombre = row['nombre'] || row['nombres'] || '';
-          const apellido = row['apellido'] || row['apellidos'] || '';
+          const nombre = row['Nombres'] ||'';
+          
 
-          if (nombre || apellido) {
-            displayName = `${nombre} ${apellido}`.trim();
+          if (nombre) {
+            displayName = `${nombre}`.trim();
           }
         }
         const baseAssignments = this.selectedRole ? [0] : [];
@@ -400,9 +456,6 @@ export class UserRoleUnitComponent {
           {
             email,
             displayName,
-            recoveryEmail: '',
-            telephoneNumber: '',
-            enabled: true,
             bannerId: '',
             asignado: this.selectedRole !== null,
             unidadesAsignadas: baseAssignments,
@@ -440,13 +493,14 @@ export class UserRoleUnitComponent {
 
   //Helpers
 
+
   private buildAssignments(users: UserWithAssignments[]) {
     const toCreate: UserRoleUnitDTO[] = [];
     const toRemove: UserRoleUnitDTO[] = [];
 
     users.forEach(user => {
       const nuevas = user.unidadesSeleccionadas ?? [];
-      const antiguas = user.unidadesAsignadas ?? [];
+      const antiguas = user.roleUnitsMap?.[this.selectedRole!.idRole!] ?? [];
 
       nuevas.forEach(unitId => {
         if (!antiguas.includes(unitId)) {
@@ -464,6 +518,7 @@ export class UserRoleUnitComponent {
     return { toCreate, toRemove };
   }
 
+
   private buildAssignment(email: string, unitId: number): UserRoleUnitDTO {
     return {
       email,
@@ -472,50 +527,6 @@ export class UserRoleUnitComponent {
       idUnit: unitId,
       tipoAplicacion: 'WEB'
     };
-  }
-
-  private createAssignments(toCreate: UserRoleUnitDTO[], users: UserWithAssignments[]): void {
-    this.userRoleUnitService.bulkCreateNoValidation(toCreate).subscribe({
-      next: () => {
-        users.forEach(user => {
-          const nuevasIds = toCreate.filter(a => a.email === user.email).map(a => a.idUnit);
-
-          user.unidadesAsignadas = [...new Set([...user.unidadesAsignadas, ...nuevasIds])];
-          user.unidadesSeleccionadas = [...new Set([...(user.unidadesSeleccionadas ?? []), ...nuevasIds])];
-
-          if (!user.roleUnitsMap) user.roleUnitsMap = {};
-          user.roleUnitsMap[this.selectedRole!.idRole!] = [
-            ...new Set([...(user.roleUnitsMap[this.selectedRole!.idRole!] ?? []), ...nuevasIds])
-          ];
-        });
-
-        this.notificationService.success('Éxito', 'Cambios guardados exitosamente.');
-        this.loadingInfo = false;
-      },
-      error: () => {
-        this.notificationService.error('Error', 'Error al guardar asignaciones.');
-        this.loadingInfo = false;
-      }
-    });
-  }
-
-  private removeAssignments(toRemove: UserRoleUnitDTO[], users: UserWithAssignments[]): void {
-    toRemove.forEach(assignment => this.removeOnlyUnit(assignment, false));
-
-    users.forEach(user => {
-      const eliminadas = toRemove.filter(a => a.email === user.email).map(a => a.idUnit);
-
-      user.unidadesAsignadas = user.unidadesAsignadas.filter(u => !eliminadas.includes(u));
-      user.unidadesSeleccionadas = (user.unidadesSeleccionadas ?? []).filter(u => !eliminadas.includes(u));
-
-      if (user.roleUnitsMap?.[this.selectedRole!.idRole!]) {
-        user.roleUnitsMap[this.selectedRole!.idRole!] =
-          user.roleUnitsMap[this.selectedRole!.idRole!].filter(u => !eliminadas.includes(u));
-      }
-    });
-
-    this.notificationService.success('Éxito', 'Asignaciones eliminadas exitosamente.');
-    this.loadingInfo = false;
   }
 
 }
