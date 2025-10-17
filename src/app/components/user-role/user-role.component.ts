@@ -27,6 +27,7 @@ import { RoleDTO } from '../../declarations/interfaces/DTOs/role.dto';
 import { RoleService } from '../../services/role/role.service';
 import { PanelModule } from 'primeng/panel';
 import { NotificationService } from '../../services/notification/notification.service';
+import { ConfirmationService } from 'primeng/api';
 
 @Component({
   selector: 'user-role',
@@ -70,6 +71,7 @@ export class UserRoleComponent {
     private userRoleUnitService: UserRoleUnitService,
     private notificationService: NotificationService,
     private roleService: RoleService,
+    private confirmationService: ConfirmationService
   ) { }
 
 
@@ -116,5 +118,33 @@ export class UserRoleComponent {
     });
   }
 
+  confirmDeleteUserFromRole(user: UserDTO): void {
+    this.confirmationService.confirm({
+      message: `¿Eliminar ${user.email} del rol?`,
+      header: 'Confirmar Eliminación',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'No',
+      accept: () => {
+        this.removeUserFromRole(user);
+      },
+      reject: () => {
+        this.notificationService.info('Cancelado', 'La operación fue cancelada.');
+      }
+    });
+  }
+
+
+ removeUserFromRole(user: UserDTO): void {
+  this.userRoleUnitService.removeRoleAssignment(user.email, this.idApplication, undefined, this.idRole).subscribe({
+    next: () => {
+      this.fetchUsersByAppAndRole();
+    },
+    error: (err) => {
+      console.error('Error al eliminar la asignación:', err);
+      this.notificationService.error('Error', 'No se pudo eliminar la asignación.');
+    }
+  });
+}
 
 }
