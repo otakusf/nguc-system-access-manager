@@ -51,12 +51,21 @@ export class UserRoleUnitService {
     return this.http.delete<string>(`${this.baseUrl}/deleteById/${id}`, { headers: this.headers })
       .pipe(catchError(error => this.handleError(error, 'Error eliminando user role unit')));
   }
-  removeRoleAssignment(email: string, idApplication: number, idUnit: number, idRole?: number): Observable<string> {
+
+   removeRoleAssignment(
+    email: string,
+    idApplication: number,
+    idUnit?: number,
+    idRole?: number
+  ): Observable<string> {
     let params = new HttpParams()
       .set('email', email)
-      .set('idApplication', idApplication)
-      .set('idUnit', idUnit);
-    if (idRole) {
+      .set('idApplication', idApplication);
+
+    if (idUnit !== undefined && idUnit !== null) {
+      params = params.set('idUnit', idUnit);
+    }
+    if (idRole !== undefined && idRole !== null) {
       params = params.set('idRole', idRole);
     }
 
@@ -105,11 +114,13 @@ export class UserRoleUnitService {
   }
 
   getUnitsByAppEmailAndRole(idApp: number, email: string, idRole: number): Observable<UnitDTO[]> {
-  return this.http.get<UnitDTO[]>(`${this.baseUrl}/findUnitsByAppEmailAndRole`, {
-    params: { idApplication: idApp, email, idRole },
-    headers: this.headers
-  });
-}
+    return this.http.get<UnitDTO[]>(`${this.baseUrl}/findUnitsByAppEmailAndRole`, {
+      params: { idApplication: idApp, email, idRole },
+      headers: this.headers
+    });
+  }
+
+ 
 
   private handleError(error: any, message: string) {
     console.error(message, error);

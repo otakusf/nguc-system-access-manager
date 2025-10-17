@@ -53,6 +53,12 @@
                 </span>
             </th>
 
+            <th>
+                <span class="w-full inline-flex">
+                    Acciones
+                </span>
+            </th>
+
 
         </tr>
     </ng-template>
@@ -60,8 +66,20 @@
     <ng-template #body let-user>
         <tr [pSelectableRow]="user">
             <td>{{ user.email }}</td>
+
+
+            <td class="text-center">
+                    <p-button [rounded]="true" [text]="true" (onClick)="confirmDeleteUserFromRole(user)"
+                        pTooltip="Eliminar Asignación" tooltipPosition="left" >
+                        <ng-template #icon>
+                            <span class="material-icons material-symbols-outlined">delete</span>
+                        </ng-template>
+                    </p-button>
+            </td>
         </tr>
 
     </ng-template>
+
+
 
 </p-table>
